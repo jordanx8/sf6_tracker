@@ -51,12 +51,16 @@ jobs:
         shell: pwsh
         run: .venv\Scripts\python scripts/package_release.py "${{ github.ref_name }}"
 
+      - name: Release notes from CHANGELOG.md
+        shell: pwsh
+        run: .venv\Scripts\python scripts/release_notes.py "${{ github.ref_name }}" release/NOTES.md
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: SF6 Tracker ${{ github.ref_name }}
-          generate_release_notes: true
+          body_path: release/NOTES.md
           files: |
             release/sf6_tracker-${{ github.ref_name }}-win64.zip
             release/SHA256SUMS.txt

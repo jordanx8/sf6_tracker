@@ -10,6 +10,12 @@ from sf6_tracker.server import create_app
 from sf6_tracker.settings import Settings
 
 
+# A release always newer than the running app. Tests that use the real running
+# version must not hard-code the "newer" release, because the release workflow
+# stamps __version__ from the tag (v0.3.0 used to be "newer" until it shipped).
+NEWER = f"{int(__version__.split('.')[0]) + 1}.0.0"
+
+
 def release(tag="v0.3.0", url="https://github.com/jordanx8/sf6_tracker/releases/tag/v0.3.0", body="## What's new\n- Calendar"):
     return {"tag_name": tag, "html_url": url, "body": body, "published_at": "2026-12-05T10:00:00Z", "draft": False}
 
@@ -103,13 +109,14 @@ def test_update_settings_defaults_and_round_trip(tmp_path):
 def test_launch_check_runs_exactly_once(tmp_path):
     calls = []
     bus = EventBus()
-    checker = updates.UpdateChecker(Settings(tmp_path / "s.json"), bus, transport=transport(payload=release(), calls=calls))
+    payload = release(tag=f"v{NEWER}")
+    checker = updates.UpdateChecker(Settings(tmp_path / "s.json"), bus, transport=transport(payload=payload, calls=calls))
     checker.start()
     checker.start()  # a second call does nothing
     checker.join(5)
     assert len(calls) == 1
     st = checker.status()
-    assert st["state"] == "available" and st["latest"] == "0.3.0" and st["skipped_version"] is None
+    assert st["state"] == "available" and st["latest"] == NEWER and st["skipped_version"] is None
     assert bus.last["update_status"]["data"]["state"] == "available"
 
 
@@ -127,7 +134,7 @@ def test_api_update_endpoint(tmp_path):
     paths = get_paths(tmp_path / "d")
     settings = Settings(paths.settings)
     bus = EventBus()
-    checker = updates.UpdateChecker(settings, bus, transport=transport(payload=release()))
+    checker = updates.UpdateChecker(settings, bus, transport=transport(payload=release(tag=f"v{NEWER}")))
     app = create_app(paths, bus=bus, settings=settings, updates=checker, static_dir=None)
     with TestClient(app) as c:
         assert c.get("/api/update").json()["state"] == "not_checked"
@@ -135,8 +142,8 @@ def test_api_update_endpoint(tmp_path):
         checker.join(5)
         body = c.get("/api/update").json()
         assert body["state"] == "available" and body["current"] == __version__
-        c.patch("/api/settings", json={"update": {"skipped_version": "0.3.0"}})
-        assert c.get("/api/update").json()["skipped_version"] == "0.3.0"
+        c.patch("/api/settings", json={"update": {"skipped_version": NEWER}})
+        assert c.get("/api/update").json()["skipped_version"] == NEWER
 
 
 # ------------------------------------------------------------ 2.4 open_url allow-list

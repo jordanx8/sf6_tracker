@@ -18,11 +18,14 @@ login sessions, real Buckler captures and screenshots are all excluded by
 ## Cutting a release
 
 1. Bump nothing by hand. The version comes from the tag.
-2. Make sure `master` builds and its tests pass locally:
+2. Add a `## [X.Y.Z] - date` section to `CHANGELOG.md`, written for players. It
+   becomes the release notes, which the app shows under "What's new". The
+   release fails if the section is missing.
+3. Make sure `master` builds and its tests pass locally:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\build.ps1
    ```
-3. Tag and push:
+4. Tag and push:
    ```powershell
    git tag v0.2.0
    git push origin master
@@ -43,9 +46,11 @@ doesn't trigger a release.
    the app with PyInstaller. Failing tests stop the release.
 4. `scripts/package_release.py <tag>` writes `release/sf6_tracker-<tag>-win64.zip`
    (extracts to `sf6_tracker\…`) and `release/SHA256SUMS.txt`.
-5. Publishes a GitHub Release for the tag with both files and auto-generated
-   release notes. Edit the notes on GitHub afterwards if you like; the app shows
-   whatever the release body says.
+5. `scripts/release_notes.py <tag>` takes the tag's section of `CHANGELOG.md`
+   as `release/NOTES.md`.
+6. Publishes a GitHub Release for the tag with both files and those notes. Edit
+   the notes on GitHub afterwards if you like; the app shows whatever the release
+   body says.
 
 To try steps 1, 3 and 4 locally, run them in order. They write `dist/` and
 `release/`, which are ignored by git:
