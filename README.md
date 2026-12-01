@@ -11,6 +11,8 @@ that can import your LPP6 history.
 
 > SF6 Tracker is a fan-made tool. It isn't affiliated with or endorsed by Capcom.
 
+![The Session screen: current MR with this session's trend, sets, momentum, the current matchup and a scouting card for the last opponent](docs/images/session.png)
+
 ## What it shows
 
 ### Session: tonight at a glance
@@ -20,17 +22,27 @@ that can import your LPP6 history.
 - Further down: your last-100 and phase win rates, Master Rating ranking (country, character, overall), battle-stat averages, and Drive and SA gauge usage.
 - An **Opponent names** switch hides names, which is handy when streaming.
 
+The Session screen is shown at the top of this page.
+
 ### Matchups: where you win and where you don't
 - A **heat grid** of your characters against every character you've faced: blue for winning, rose for losing, fainter where you've played fewer games.
 - Click a cell for that matchup's record, sets and latest games. The battle log below narrows to it.
 - A full **battle log** with search, viewable as individual matches, consecutive sets, or totals per opponent, plus win rates by character, league, day and time of day.
 
+![The Matchups screen: a heat grid of win rates by character pairing above the battle log](docs/images/matchups.png)
+
 ### Rank journey: your climb
 - LP or MR over a phase, drawn over the **league bands** (Platinum 5, Diamond 1, ...), with your best and lowest points marked and win streaks highlighted.
+
+![The Rank journey screen: an LP line climbing from Platinum 5 into Diamond 1, with best and low points marked and a win streak shaded](docs/images/journey.png)
 
 ### Calendar: your seasons
 - A heatmap of the **days you played** in each phase, colored by win rate, and the **hours of the day** you play.
 - Phase totals by mode and character, and your end-of-phase league results.
+
+![The Calendar screen: a heatmap of days played colored by win rate, an hour-of-day strip, and phase totals](docs/images/calendar.png)
+
+Screenshots use real match data with player names replaced.
 
 Every screen is filtered with the chips under its title: your character, the
 opponent's character, phase or date range, mode (Ranked, Casual, Battle Hub,
