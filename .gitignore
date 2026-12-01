@@ -36,3 +36,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/
+
+# Screenshots from real data (contain other players' names)
+docs/screens/

@@ -1,8 +1,26 @@
 # SF6 Tracker
 
 A Street Fighter 6 match tracker for Windows that replaces LPP6. It imports your
-LPP6 history, keeps syncing new matches from Buckler's Boot Camp, and shows a
-live monitor, battle analytics, LP/MR history and season history.
+LPP6 history and keeps syncing new matches from Buckler's Boot Camp.
+
+## Screens
+
+All four screens use the Midnight night theme. Each screen's filters are the
+chips under its title.
+
+- **Session:** tonight at a glance. Shows your current LP/MR and the change
+  this session (with a trend line), your sets, a momentum read ("On a roll",
+  "Tilting"), the current matchup, and a scouting card for the opponent you
+  just played: your record against them and their mains. Everything from
+  LPP6's Monitor (last 100, ranking, averages, gauge usage) is further down.
+- **Matchups:** a heat grid of your characters against theirs. Click a cell
+  for that matchup's record, sets and latest games. The full battle log
+  (individual matches, sets, or by opponent) and the win-rate breakdowns are
+  below it.
+- **Rank journey:** LP or MR over time, drawn on league bands, with your best
+  and low points marked and win streaks shaded.
+- **Calendar:** each phase's days played, colored by win rate, plus when in
+  the day you play, phase totals, and the end-of-phase league results.
 
 ```
 backend/    Python: FastAPI API, Buckler sync, LPP6 importer, SQLite store

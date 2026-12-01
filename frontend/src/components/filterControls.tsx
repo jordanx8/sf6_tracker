@@ -1,10 +1,5 @@
 import {
-  Box,
-  Checkbox,
   FormControl,
-  FormControlLabel,
-  FormGroup,
-  FormLabel,
   InputLabel,
   MenuItem,
   Select,
@@ -153,44 +148,5 @@ export function BattleTypeSelect({ value, onChange, allowAll = true }: {
         ))}
       </Select>
     </FormControl>
-  )
-}
-
-export function FilterPanel({ value, onChange, characters, seasons, showOpponent = true, showInput = true }: {
-  value: FilterState
-  onChange: (v: FilterState) => void
-  characters: { id: number; name: string }[]
-  seasons: SeasonList | undefined
-  showOpponent?: boolean
-  showInput?: boolean
-}) {
-  const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch })
-  return (
-    <Stack spacing={2.25}>
-      <CharacterSelect label="My Character" value={value.myCharacter} characters={characters}
-        onChange={(v) => set({ myCharacter: v })} />
-      {showOpponent && (
-        <CharacterSelect label="Opponent Character" value={value.opponentCharacter} characters={characters}
-          onChange={(v) => set({ opponentCharacter: v })} />
-      )}
-      <PhaseSelect value={value.phase} seasons={seasons} dateFrom={value.dateFrom} dateTo={value.dateTo}
-        onChange={(p) => set({ phase: p })} onDates={(dateFrom, dateTo) => set({ dateFrom, dateTo })} />
-      <BattleTypeSelect value={value.battleType} onChange={(v) => set({ battleType: v })} />
-      {showInput && (
-        <Box sx={{ border: '1px solid #444', borderRadius: 1, px: 1.5, py: 0.5 }}>
-          <FormLabel sx={{ fontSize: 11 }}>Opponent Input Type</FormLabel>
-          <FormGroup>
-            <FormControlLabel
-              control={<Checkbox size="small" checked={value.classic} onChange={(e) => set({ classic: e.target.checked })} />}
-              label="Classic"
-            />
-            <FormControlLabel
-              control={<Checkbox size="small" checked={value.modern} onChange={(e) => set({ modern: e.target.checked })} />}
-              label="Modern"
-            />
-          </FormGroup>
-        </Box>
-      )}
-    </Stack>
   )
 }

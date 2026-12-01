@@ -1,45 +1,20 @@
-import CloseIcon from '@mui/icons-material/Close'
 import SearchIcon from '@mui/icons-material/Search'
-import {
-  Alert,
-  Box,
-  IconButton,
-  InputAdornment,
-  Stack,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Box, InputAdornment, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { DataGrid, type GridColDef } from '@mui/x-data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, type Filters, type ViewMode } from '../api/client'
 import type { Battle, RecordStats } from '../api/types'
-import { Empty, OpponentName, RateGauge, ResultBadge, Tag } from '../components/common'
-import { defaultFilters, FilterPanel, phaseLabel, toApiFilters, type FilterState } from '../components/FilterPanel'
-import { ScreenLayout } from '../components/ScreenLayout'
-import { ViewModeSelect } from '../components/ViewModeSelect'
-import { useCharacters, usePersistedFilters, useSeasons, useSettings } from '../hooks/data'
-import { BATTLE_TYPES, charName, dateTime, inputTypeLabel, pct, points, type CharacterMap } from '../lib/format'
-import { colors } from '../theme'
+import { charName, dateTime, inputTypeLabel, pct, points, type CharacterMap } from '../lib/format'
+import { chart, tokens, tooltipStyle } from '../theme'
+import { leagueName } from '../theme/leagues'
+import { Empty, OpponentName, ResultBadge } from './common'
+import { ViewModeSelect } from './ViewModeSelect'
 
-const TABS = ['Battle Log', 'Win Rate', 'League', 'Win Rate Trend', 'Time', 'Detailed win rate'] as const
+// Battle log and win-rate breakdown tabs shared by the Matchups screen.
 
-interface Saved {
-  filters: FilterState
-  mode: ViewMode
-  tab: number
-}
-
-function RecordTable<T extends RecordStats>({ rows, first, firstLabel }: { rows: T[]; first: (r: T) => string; firstLabel: string }) {
+export function RecordTable<T extends RecordStats>({ rows, first, firstLabel }: { rows: T[]; first: (r: T) => string; firstLabel: string }) {
   if (!rows.length) return <Empty>No matches for these filters.</Empty>
   return (
     <Table size="small" stickyHeader>
@@ -65,10 +40,10 @@ function RecordTable<T extends RecordStats>({ rows, first, firstLabel }: { rows:
 }
 
 function ControlChip({ t }: { t: number }) {
-  return <Box component="span" sx={{ fontSize: 10, color: t === 1 ? colors.modern : colors.classic, border: '1px solid #333', px: 0.75 }}>{inputTypeLabel(t)}</Box>
+  return <Box component="span" sx={{ fontSize: 10, color: t === 1 ? tokens.input.modern : tokens.input.classic, border: `1px solid ${tokens.border}`, px: 0.75 }}>{inputTypeLabel(t)}</Box>
 }
 
-function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
+export function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
   filters: Filters
   mode: ViewMode
   setMode: (m: ViewMode) => void
@@ -142,31 +117,31 @@ function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
           density="compact"
           disableColumnMenu
           disableRowSelectionOnClick
-          sx={{ border: 0, '& .MuiDataGrid-row:nth-of-type(odd)': { bgcolor: '#1a1d22' } }}
+          sx={{ border: 0, '& .MuiDataGrid-row:nth-of-type(odd)': { bgcolor: tokens.bg.raised } }}
         />
       </Box>
     </Stack>
   )
 }
 
-function TrendTab({ filters }: { filters: Filters }) {
+export function TrendTab({ filters }: { filters: Filters }) {
   const q = useQuery({ queryKey: ['trend', filters], queryFn: () => api.winRateTrend(filters) })
   if (!q.data?.length) return <Empty>{q.isLoading ? 'Loading...' : 'No matches for these filters.'}</Empty>
   return (
     <ResponsiveContainer width="100%" height={420}>
       <LineChart data={q.data} margin={{ top: 16, right: 24, left: 0, bottom: 0 }}>
-        <CartesianGrid stroke="#2a2a2a" />
-        <XAxis dataKey="date" stroke="#888" fontSize={11} />
-        <YAxis domain={[0, 100]} stroke="#888" fontSize={11} unit="%" />
-        <Tooltip contentStyle={{ background: '#222', border: '1px solid #444' }} formatter={(v) => (v === null ? '-' : `${v}%`)} />
-        <Line type="monotone" dataKey="win_rate" name="Daily win rate" stroke={colors.accent} dot={{ r: 2 }} connectNulls />
-        <Line type="monotone" dataKey="cumulative_win_rate" name="Cumulative" stroke={colors.positive} dot={false} />
+        <CartesianGrid stroke={chart.grid} />
+        <XAxis dataKey="date" stroke={chart.axis} fontSize={11} />
+        <YAxis domain={[0, 100]} stroke={chart.axis} fontSize={11} unit="%" />
+        <Tooltip {...tooltipStyle} formatter={(v) => (v === null ? '-' : `${v}%`)} />
+        <Line type="monotone" dataKey="win_rate" name="Daily win rate" stroke={chart.line} dot={{ r: 2 }} connectNulls />
+        <Line type="monotone" dataKey="cumulative_win_rate" name="Cumulative" stroke={chart.lineSecondary} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   )
 }
 
-function TimeTab({ filters }: { filters: Filters }) {
+export function TimeTab({ filters }: { filters: Filters }) {
   const q = useQuery({ queryKey: ['hour', filters], queryFn: () => api.winRatesByHour(filters) })
   if (!q.data?.length) return <Empty>{q.isLoading ? 'Loading...' : 'No matches for these filters.'}</Empty>
   const data = q.data.map((r) => ({ ...r, label: `${String(r.hour).padStart(2, '0')}:00` }))
@@ -174,11 +149,11 @@ function TimeTab({ filters }: { filters: Filters }) {
     <Stack spacing={2}>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data} margin={{ top: 16, right: 24, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke="#2a2a2a" />
-          <XAxis dataKey="label" stroke="#888" fontSize={11} />
-          <YAxis yAxisId="m" stroke="#888" fontSize={11} />
-          <Tooltip contentStyle={{ background: '#222', border: '1px solid #444' }} />
-          <Bar yAxisId="m" dataKey="matches" name="Matches" fill={colors.accent} />
+          <CartesianGrid stroke={chart.grid} />
+          <XAxis dataKey="label" stroke={chart.axis} fontSize={11} />
+          <YAxis yAxisId="m" stroke={chart.axis} fontSize={11} />
+          <Tooltip {...tooltipStyle} />
+          <Bar yAxisId="m" dataKey="matches" name="Matches" fill={chart.line} />
         </BarChart>
       </ResponsiveContainer>
       <RecordTable rows={data} firstLabel="Hour" first={(r: { label: string }) => r.label} />
@@ -186,7 +161,7 @@ function TimeTab({ filters }: { filters: Filters }) {
   )
 }
 
-function DetailedTab({ filters, chars }: { filters: Filters; chars: CharacterMap }) {
+export function DetailedTab({ filters, chars }: { filters: Filters; chars: CharacterMap }) {
   const q = useQuery({ queryKey: ['matchups', filters], queryFn: () => api.matchups(filters) })
   if (!q.data) return <Empty>Loading...</Empty>
   return (
@@ -205,101 +180,12 @@ function DetailedTab({ filters, chars }: { filters: Filters; chars: CharacterMap
   )
 }
 
-export default function Analytics() {
-  const { data: settings } = useSettings()
-  const { data: seasons } = useSeasons()
-  const { map: chars, list } = useCharacters()
-  const [params, setParams] = useSearchParams()
-  const saved = settings?.filters.analytics as Partial<Saved> | undefined
-  const [state, setState] = useState<Saved | null>(null)
-
-  useEffect(() => {
-    if (state || !seasons) return
-    setState({
-      filters: { ...defaultFilters(seasons.current), ...(saved?.filters ?? {}) },
-      mode: saved?.mode ?? 'matches',
-      tab: saved?.tab ?? 0,
-    })
-  }, [seasons, saved, state])
-  usePersistedFilters('analytics', state, !!state)
-
-  const opponentId = params.get('opponent') ? Number(params.get('opponent')) : null
-  const filters = useMemo(
-    () => (state ? toApiFilters(state.filters, opponentId ? { opponent_short_id: opponentId } : {}) : null),
-    [state, opponentId],
-  )
-  const summary = useQuery({
-    queryKey: ['battles-summary', filters],
-    queryFn: () => api.battles(filters!, 'matches', 0, 1),
-    enabled: !!filters,
-  })
-  const opponentName = opponentId ? (params.get('name') ?? summary.data?.items[0]?.opponent_name ?? `#${opponentId}`) : null
-
-  if (!state || !filters) return <ScreenLayout title="Analytics" panel={null}><Empty>Loading...</Empty></ScreenLayout>
-  const f = state.filters
-  const set = (patch: Partial<Saved>) => setState({ ...state, ...patch })
-  const title = `${f.myCharacter === null ? 'All characters' : charName(chars, f.myCharacter)} vs ${f.opponentCharacter === null ? 'All characters' : charName(chars, f.opponentCharacter)}`
-  const rec = summary.data?.summary
-
-  return (
-    <ScreenLayout
-      title="Analytics"
-      panel={<FilterPanel value={f} onChange={(v) => set({ filters: v })} characters={list} seasons={seasons} />}
-    >
-      <Stack sx={{ height: '100%' }}>
-        <Stack direction="row" sx={{ alignItems: 'center' }}>
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="h6" sx={{ fontSize: 18, fontWeight: 600 }}>{title}</Typography>
-            <Stack direction="row" spacing={0.5} sx={{ mt: 0.5 }}>
-              <Tag>{phaseLabel(f.phase)}</Tag>
-              <Tag>{f.battleType === null ? 'All Match' : BATTLE_TYPES[f.battleType]}</Tag>
-            </Stack>
-          </Box>
-          <Typography sx={{ mr: 1.5 }}>{rec ? rec.matches.toLocaleString() : '-'} Battles</Typography>
-          <RateGauge rate={rec?.win_rate ?? null} size={56} label={pct(rec?.win_rate ?? null)} />
-        </Stack>
-        {opponentId && rec && (
-          <Alert severity="info" sx={{ mt: 1 }}
-            action={<IconButton size="small" aria-label="Clear opponent" onClick={() => setParams({})}><CloseIcon fontSize="small" /></IconButton>}>
-            Head-to-head vs <b>{opponentName}</b>: {rec.wins} W - {rec.losses} L{rec.draws ? ` - ${rec.draws} D` : ''} ({pct(rec.win_rate)})
-            &nbsp;in the selected range
-          </Alert>
-        )}
-        <Tabs value={state.tab} onChange={(_, t) => set({ tab: t })} variant="fullWidth" sx={{ borderBottom: '1px solid #333', my: 1 }}>
-          {TABS.map((t) => <Tab key={t} label={t} sx={{ textTransform: 'none' }} />)}
-        </Tabs>
-        <Box sx={{ flex: 1, minHeight: 0 }}>
-          {state.tab === 0 && (
-            <BattleLogTab filters={filters} mode={state.mode} setMode={(m) => set({ mode: m })} chars={chars}
-              onOpponent={(id, name) => setParams({ opponent: String(id), name })} />
-          )}
-          {state.tab === 1 && <WinRateByCharacter filters={filters} chars={chars} />}
-          {state.tab === 2 && <LeagueTab filters={filters} />}
-          {state.tab === 3 && <TrendTab filters={filters} />}
-          {state.tab === 4 && <TimeTab filters={filters} />}
-          {state.tab === 5 && <DetailedTab filters={filters} chars={chars} />}
-        </Box>
-      </Stack>
-    </ScreenLayout>
-  )
-}
-
-function WinRateByCharacter({ filters, chars }: { filters: Filters; chars: CharacterMap }) {
+export function WinRateByCharacter({ filters, chars }: { filters: Filters; chars: CharacterMap }) {
   const q = useQuery({ queryKey: ['wr-chars', filters], queryFn: () => api.winRatesByCharacter(filters) })
   return <RecordTable rows={q.data ?? []} firstLabel="Opponent Character" first={(r: { character_id: number }) => charName(chars, r.character_id)} />
 }
 
-const LEAGUES = ['Rookie', 'Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond']
-
-export function leagueName(rank: number | null | undefined): string {
-  if (rank === null || rank === undefined) return '-'
-  if (rank >= 36) return rank === 36 ? 'Master' : `Rank ${rank}`
-  const tier = Math.floor((rank - 1) / 5)
-  const step = ((rank - 1) % 5) + 1
-  return tier < LEAGUES.length ? `${LEAGUES[tier]} ${step}` : `Rank ${rank}`
-}
-
-function LeagueTab({ filters }: { filters: Filters }) {
+export function LeagueTab({ filters }: { filters: Filters }) {
   const q = useQuery({ queryKey: ['wr-league', filters], queryFn: () => api.winRatesByLeague(filters) })
   return <RecordTable rows={q.data ?? []} firstLabel="Opponent League" first={(r: { league_rank: number }) => leagueName(r.league_rank)} />
 }

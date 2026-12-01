@@ -43,7 +43,10 @@ export function signed(n: number | null | undefined): string {
 }
 
 export function pct(n: number | null | undefined, digits = 2): string {
-  return n === null || n === undefined ? '-' : `${n.toFixed(digits).replace(/\.?0+$/, '')}%`
+  if (n === null || n === undefined) return '-'
+  const s = n.toFixed(digits)
+  // Trim trailing decimal zeros only (never the zeros of a whole number like 100).
+  return `${s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s}%`
 }
 
 /** Placeholder LP (-1) / MR (0) values are shown as a dash. */
