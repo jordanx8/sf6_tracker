@@ -23,7 +23,7 @@ Keep the LPP6 folder and the backup in `%LOCALAPPDATA%\sf6_tracker\backups\`.
 ## To do after logging in to Buckler
 
 - [x] `sf6_tracker capture-buckler` succeeds for every endpoint (8/8). `docs/buckler-endpoints.md` updated.
-- [ ] Play a match. It appears in SF6 Tracker within one sync cycle and is not duplicated after a re-import.
+- [x] Play a match. It appears in SF6 Tracker within one sync cycle and is not duplicated after a re-import. (2026-12-01: 7 live Ranked matches each stored within about a minute, no duplicates.)
 - [ ] Monitor: current LP and MR equal LPP6's `current_lp.txt` / `current_mr.txt`.
 - [ ] Monitor: opponent name, character, LP and MR equal LPP6's Opponent Data.
 - [x] Monitor: MR ranking (region / character / all) equals LPP6's Master Rating Ranking.

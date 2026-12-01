@@ -22,6 +22,7 @@ DEFAULTS: dict[str, Any] = {
     "sync": {"interval_sec": 45},
     "filters": {},  # per-screen saved filters, e.g. {"analytics": {...}, "points": {...}}
     "nav": {"panel_open": True, "last_screen": "monitor"},
+    "update": {"check_on_launch": True, "skipped_version": None},
 }
 
 

@@ -164,7 +164,7 @@ export function ScoutingCard({ data, chars, showName, onOpen }: {
           </Typography>
         </Box>
         <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-          <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>Your record</Typography>
+          <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>Overall record</Typography>
           <Num size={24}><span data-testid="scouting-record">{o.head_to_head.wins} - {o.head_to_head.losses}</span></Num>
         </Box>
       </Stack>

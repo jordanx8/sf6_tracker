@@ -1,114 +1,120 @@
 # SF6 Tracker
 
-A Street Fighter 6 match tracker for Windows that replaces LPP6. It imports your
-LPP6 history and keeps syncing new matches from Buckler's Boot Camp.
+**A Street Fighter 6 ranked companion for Windows.** SF6 Tracker follows your
+matches as you play: LP and MR, your form this session, and who you just faced.
+It also keeps your whole match history on your own PC, so you can dig into
+matchups, track your climb and see how each season went.
 
-## Screens
+It reads your data from Capcom's Buckler's Boot Camp site using your own login,
+and stores everything locally. It's a free, unofficial replacement for LPP6
+that can import your LPP6 history.
 
-All four screens use the Midnight night theme. Each screen's filters are the
-chips under its title.
+> SF6 Tracker is a fan-made tool. It isn't affiliated with or endorsed by Capcom.
 
-- **Session:** tonight at a glance. Shows your current LP/MR and the change
-  this session (with a trend line), your sets, a momentum read ("On a roll",
-  "Tilting"), the current matchup, and a scouting card for the opponent you
-  just played: your record against them and their mains. Everything from
-  LPP6's Monitor (last 100, ranking, averages, gauge usage) is further down.
-- **Matchups:** a heat grid of your characters against theirs. Click a cell
-  for that matchup's record, sets and latest games. The full battle log
-  (individual matches, sets, or by opponent) and the win-rate breakdowns are
-  below it.
-- **Rank journey:** LP or MR over time, drawn on league bands, with your best
-  and low points marked and win streaks shaded.
-- **Calendar:** each phase's days played, colored by win rate, plus when in
-  the day you play, phase totals, and the end-of-phase league results.
+## What it shows
 
-```
-backend/    Python: FastAPI API, Buckler sync, LPP6 importer, SQLite store
-frontend/   React + TypeScript (Vite) UI
-openspec/   Specs and change proposals
-scripts/    Build scripts
-docs/       Migration, Buckler endpoints, cutover checklist
-```
+### Session: tonight at a glance
+- Your current **LP or MR** and how much you've gained or lost this session, with a trend line.
+- **Sets** played this session, your **momentum** ("On a roll: 3 wins in a row", "Tilting") and the current matchup's win rate.
+- A **scouting card** for the opponent you just played: their character, LP/MR, your overall record against them, and their mains this phase with peak MR.
+- Further down: your last-100 and phase win rates, Master Rating ranking (country, character, overall), battle-stat averages, and Drive and SA gauge usage.
+- An **Opponent names** switch hides names, which is handy when streaming.
 
-Your data never lives in this repo. It is kept in `%LOCALAPPDATA%\sf6_tracker\`
-(the match database, backups, the Buckler login session, settings and logs).
-Set `SF6_TRACKER_DATA_DIR` to use a different folder, for example a scratch
-folder while developing.
+### Matchups: where you win and where you don't
+- A **heat grid** of your characters against every character you've faced: blue for winning, rose for losing, fainter where you've played fewer games.
+- Click a cell for that matchup's record, sets and latest games. The battle log below narrows to it.
+- A full **battle log** with search, viewable as individual matches, consecutive sets, or totals per opponent, plus win rates by character, league, day and time of day.
 
-## Development setup
+### Rank journey: your climb
+- LP or MR over a phase, drawn over the **league bands** (Platinum 5, Diamond 1, ...), with your best and lowest points marked and win streaks highlighted.
 
-Requirements: Python 3.12+ and Node 20+.
+### Calendar: your seasons
+- A heatmap of the **days you played** in each phase, colored by win rate, and the **hours of the day** you play.
+- Phase totals by mode and character, and your end-of-phase league results.
 
-```powershell
-# Backend
-python -m venv .venv
-.venv\Scripts\python -m pip install -e "backend[dev]" --config-settings editable_mode=compat
-.venv\Scripts\python -m pytest backend
+Every screen is filtered with the chips under its title: your character, the
+opponent's character, phase or date range, mode (Ranked, Casual, Battle Hub,
+Custom Room) and their input type (Classic or Modern).
 
-# Frontend
-cd frontend
-npm install
-npm test
-```
+## Getting started
 
-## Running in development
+### Requirements
+- Windows 10 or 11, with the Microsoft Edge WebView2 Runtime (already included in Windows 11; the app links to it if it's missing).
+- A CAPCOM ID linked to your Street Fighter 6 account.
 
-In two terminals:
+### Install
+1. Download the latest `sf6_tracker-vX.Y.Z-win64.zip` from the
+   [Releases page](https://github.com/jordanx8/sf6_tracker/releases/latest).
+2. Extract it somewhere permanent, for example `%LOCALAPPDATA%\Programs\SF6 Tracker`.
+3. Run `sf6_tracker.exe`. Pin it to Start or the taskbar if you like.
 
-```powershell
-# 1. Backend API on http://127.0.0.1:8765
-.venv\Scripts\python -m sf6_tracker serve
+The app isn't code-signed, so Windows may show "Windows protected your PC" the
+first time. Choose **More info → Run anyway**.
 
-# 2. Frontend with hot reload on http://localhost:5173 (proxies /api to the backend)
-cd frontend
-npm run dev
-```
+### First launch
+1. **Coming from LPP6?** The app offers to import your LPP6 history and fills in
+   the `lpp6` folder on your Desktop. Your LPP6 folder is only read, never
+   changed, and it's backed up first. See [Importing from LPP6](docs/migration.md).
+2. **Log in to Buckler.** Click **Log in to Buckler**. A login window opens on
+   Capcom's own page. Sign in, complete any verification it shows, then pick
+   your platform. The window closes by itself and syncing starts.
 
-To run the real desktop window against a production frontend build:
+From then on, keep the app open while you play. New matches appear within
+about a minute, and the Session screen updates on its own.
 
-```powershell
-cd frontend; npm run build; cd ..
-.venv\Scripts\python -m sf6_tracker
-```
+## Everyday use
 
-Use a throwaway data folder while developing, so you don't touch your real data:
+- **Start a fresh session:** use the **Since** chip on the Session screen, then
+  "Start a new session now". This resets the session stats and the LP/MR change.
+- **LP or MR:** use the toggle at the top of Session and Rank journey.
+- **Refresh now:** use the circular-arrows button in the left rail. Normally
+  the app checks Buckler every 45 seconds; you can change that in Settings.
+- **Session expired:** Capcom logins expire from time to time. When that
+  happens, a **Log in to Buckler** button appears; log in again the same way.
+- **Offline:** everything still works from your stored history. The status bar
+  at the bottom says when the data isn't live.
 
-```powershell
-$env:SF6_TRACKER_DATA_DIR = "$PWD\local\appdata"
-```
+## Updates
 
-## Importing LPP6 data
+When the app starts, it checks once for a newer release on GitHub. If there is
+one, a banner offers **What's new**, **Download** (opens the release page) and
+**Skip this version**. To update, close the app, download the new zip, and
+replace the program folder with the new one. Your data isn't in that folder,
+so nothing is lost.
 
-See [docs/migration.md](docs/migration.md).
+You can turn the check off in **Settings → Updates**.
 
-## Building and installing
+## Your data and privacy
 
-Build the desktop app (frontend, then tests, then a PyInstaller one-folder package):
+- **Everything stays on your PC**, in `%LOCALAPPDATA%\sf6_tracker`: your match
+  history, LPP6 backups, settings, logs and the Buckler login session.
+- **Your password is never seen or stored.** You type it into Capcom's own page;
+  the app keeps only the session cookies needed to stay logged in.
+- **The app only talks to:**
+  - Buckler's Boot Camp (`streetfighter.com`), to read your profile and matches.
+  - GitHub, once per launch, for the update check. That request carries no personal data.
+- **To remove everything:** delete the program folder and `%LOCALAPPDATA%\sf6_tracker`.
+  Back up that data folder first if you want to keep your history.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1
-```
+## Troubleshooting
 
-The result is `dist\sf6_tracker\` (about 150 MB). It contains `sf6_tracker.exe`
-plus its runtime. Python and Node are **not** needed on the machine that runs it.
+| Problem | What to do |
+|---|---|
+| The login window keeps showing a Cloudflare check | Complete it in that window. If it loops, close the window and try again from the login button. |
+| Logged in but nothing syncs | After the Capcom login, make sure you picked your platform on Buckler's "select platform" page. |
+| "Fail fetch" in the status bar | Buckler may be down or under maintenance. The app retries automatically, backing off up to 5 minutes. |
+| "Couldn't check for updates" in Settings | You're offline, or GitHub is rate-limiting. The app works normally; download releases from the Releases page instead. |
+| Nothing opens when you launch it | It may already be running; launching again brings the open window to the front. Logs are in `%LOCALAPPDATA%\sf6_tracker\logs`. |
 
-**Install:** copy the `dist\sf6_tracker` folder anywhere, for example
-`%LOCALAPPDATA%\Programs\SF6 Tracker`, and pin `sf6_tracker.exe` to Start or the
-taskbar. Only one copy runs at a time. Launching it again brings the open window
-to the front.
+Found a bug or have an idea? [Open an issue](https://github.com/jordanx8/sf6_tracker/issues).
 
-**First launch:** the app offers to import your LPP6 folder. Use the log-in
-button to sign in to Buckler in a browser window, which closes by itself once
-you're logged in. The login window is an ordinary Edge (WebView2) window, so
-you complete any Capcom or Cloudflare verification there yourself.
+## For developers
 
-**Update:** close the app, then replace the program folder with a newer build.
-Your data is not in the program folder. It lives in
-`%LOCALAPPDATA%\sf6_tracker\`, so updating or reinstalling never touches it.
+SF6 Tracker is a Python (FastAPI, SQLite) backend with a React + TypeScript
+frontend, packaged as a Windows desktop app with pywebview and PyInstaller.
 
-**Uninstall:** delete the program folder. To also delete your data, delete
-`%LOCALAPPDATA%\sf6_tracker\`. Back it up first if you want to keep your match history.
-
-**Requirements:** Windows 10/11 with the Microsoft Edge WebView2 Runtime
-(included with Windows 11). If it's missing, the app says so and links to
-Microsoft's download page.
+- [Development setup](docs/development.md): building, running and testing
+- [Releasing](docs/releasing.md): tag-driven GitHub releases
+- [Buckler endpoints](docs/buckler-endpoints.md): what the app reads, and how
+- [Importing from LPP6](docs/migration.md): how the import and its verification work
+- `openspec/`: specs and change history

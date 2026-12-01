@@ -2,6 +2,7 @@
 
 interface NativeApi {
   pick_folder?: () => Promise<string | null>
+  open_url?: (url: string) => Promise<boolean>
 }
 
 declare global {
@@ -16,4 +17,14 @@ export function hasNativeBridge(): boolean {
 
 export async function pickFolder(): Promise<string | null> {
   return (await window.pywebview?.api?.pick_folder?.()) ?? null
+}
+
+/** Open a GitHub page in the system browser (desktop) or a new tab (dev). */
+export async function openExternal(url: string): Promise<void> {
+  if (!url.startsWith('https://github.com/')) return
+  if (window.pywebview?.api?.open_url) {
+    await window.pywebview.api.open_url(url)
+  } else {
+    window.open(url, '_blank', 'noopener')
+  }
 }

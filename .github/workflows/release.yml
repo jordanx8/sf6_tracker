@@ -1,0 +1,62 @@
+# Build and publish a GitHub Release when a version tag is pushed.
+#
+#   git tag v0.2.0
+#   git push origin v0.2.0
+#
+# See docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Stamp version from tag
+        shell: pwsh
+        run: python scripts/set_version.py "${{ github.ref_name }}"
+
+      - name: Install backend
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --upgrade pip
+          .venv\Scripts\python -m pip install -e "backend[dev]" --config-settings editable_mode=compat
+
+      - name: Build app (frontend, tests, PyInstaller)
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\build.ps1
+
+      - name: Package zip and checksum
+        shell: pwsh
+        run: .venv\Scripts\python scripts/package_release.py "${{ github.ref_name }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: SF6 Tracker ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release/sf6_tracker-${{ github.ref_name }}-win64.zip
+            release/SHA256SUMS.txt

@@ -13,6 +13,7 @@ import { api } from './api/client'
 import type { SyncStatus } from './api/types'
 import { ImportDialog } from './components/ImportDialog'
 import { SettingsDialog } from './components/SettingsDialog'
+import { UpdateBanner } from './components/UpdateBanner'
 import { useLiveEvents, useMeta, useSettings, useSyncStatus, useUpdateSettings } from './hooks/data'
 import { timeOnly } from './lib/format'
 import { LEGACY_SCREENS, resolveScreen, SCREEN_LABELS, type ScreenId } from './lib/nav'
@@ -133,6 +134,7 @@ export default function App() {
 
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: tokens.bg.page }}>
+      <UpdateBanner />
       <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
         <Stack sx={{ width: 56, bgcolor: tokens.bg.rail, alignItems: 'center', py: 1.5, borderRight: `1px solid ${tokens.border}` }} spacing={1}>
           {RAIL.map((s) => <RailLink key={s.id} id={s.id} icon={s.icon} />)}

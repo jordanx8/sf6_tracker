@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sf6-tracker"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Street Fighter 6 match tracker (LPP6 replacement)"
 requires-python = ">=3.12"
 dependencies = [
@@ -20,6 +20,9 @@ dev = ["pytest>=8", "pyinstaller>=6.10"]
 
 [project.scripts]
 sf6_tracker = "sf6_tracker.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "sf6_tracker.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["sf6_tracker*"]

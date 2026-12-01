@@ -48,7 +48,7 @@
 
 - [x] 7.1 Visual pass at 1600x1000 against the real imported data: each screen's headline is visible without scrolling and nothing overlaps; record screenshots in `docs/screens/`
 - [x] 7.2 "Nothing missing" pass: tick every LPP6 statistic listed in `docs/cutover-checklist.md` against the new screens
-- [ ] 7.3 Rebuild the packaged app with `scripts/build.ps1` and launch it on the real data folder; verify all four screens load and the Session screen updates after a sync
+- [x] 7.3 Rebuild the packaged app with `scripts/build.ps1` and launch it on the real data folder; verify all four screens load and the Session screen updates after a sync
 
 ## Workflow follow-up
 

@@ -27,6 +27,7 @@ from .stats import winrates
 from .stats.battlelog import ViewMode, battle_log
 from .stats.filters import Filters
 from .stats.points import PointType, point_history
+from .updates import UpdateChecker
 
 log = logging.getLogger(__name__)
 
@@ -88,7 +89,7 @@ def frontend_dir() -> Path | None:
 
 def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventBus | None = None,
                settings: Settings | None = None, app_started_at: int | None = None,
-               static_dir: Path | None = None) -> FastAPI:
+               static_dir: Path | None = None, updates: UpdateChecker | None = None) -> FastAPI:
     conn = open_store(paths.db)  # runs migrations once
     conn.close()
 
@@ -98,6 +99,7 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     app.state.settings = settings or Settings(paths.settings)
     app.state.sync = sync or NoSync()
     app.state.started_at = app_started_at or int(time.time())
+    app.state.updates = updates or UpdateChecker(app.state.settings, app.state.bus)
 
     def db() -> Iterator:
         c = connect(paths.db)
@@ -214,6 +216,12 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
         app.state.sync.start_login()
         return app.state.sync.status()
 
+    # ------------------------------------------------------------------- updates
+
+    @app.get("/api/update")
+    def update_status() -> dict[str, Any]:
+        return app.state.updates.status()
+
     # ------------------------------------------------------------------- events
 
     @app.get("/api/events")
@@ -244,7 +252,9 @@ def serve_dev(paths: DataPaths, port: int = 8765, sync: bool = True) -> int:
 
         worker = SyncWorker(paths, bus, settings)
         worker.start()
-    app = create_app(paths, sync=worker, bus=bus, settings=settings)
+    updates = UpdateChecker(settings, bus)
+    app = create_app(paths, sync=worker, bus=bus, settings=settings, updates=updates)
+    updates.start()  # once, at launch
     try:
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
     finally:

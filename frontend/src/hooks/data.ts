@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
 import { api } from '../api/client'
-import type { SettingsData, SyncStatus } from '../api/types'
+import type { SettingsData, SyncStatus, UpdateStatus } from '../api/types'
 import type { CharacterMap } from '../lib/format'
 
 export function useMeta() {
@@ -51,6 +51,10 @@ export function usePersistedFilters<T>(screen: string, value: T, ready: boolean)
   }, [json, ready, screen])
 }
 
+export function useUpdateStatus() {
+  return useQuery({ queryKey: ['update'], queryFn: api.update, staleTime: Infinity })
+}
+
 export function useSyncStatus() {
   return useQuery({ queryKey: ['sync'], queryFn: api.syncStatus, refetchInterval: 30_000 })
 }
@@ -66,8 +70,11 @@ export function useLiveEvents() {
       es.addEventListener('sync_status', (e) => {
         qc.setQueryData<SyncStatus>(['sync'], JSON.parse((e as MessageEvent).data))
       })
+      es.addEventListener('update_status', (e) => {
+        qc.setQueryData<UpdateStatus>(['update'], JSON.parse((e as MessageEvent).data))
+      })
       es.addEventListener('data_changed', () => {
-        qc.invalidateQueries({ predicate: (q) => !['settings', 'sync'].includes(String(q.queryKey[0])) })
+        qc.invalidateQueries({ predicate: (q) => !['settings', 'sync', 'update'].includes(String(q.queryKey[0])) })
       })
       es.addEventListener('settings_changed', () => qc.invalidateQueries({ queryKey: ['monitor'] }))
       es.onerror = () => {

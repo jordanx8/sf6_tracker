@@ -1,3 +1,4 @@
+import os
 import sys
 
 import pytest
@@ -16,7 +17,7 @@ def test_simulated_missing_webview2(monkeypatch):
     assert opened == [desktop.WEBVIEW2_URL]
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+@pytest.mark.skipif(sys.platform != "win32" or bool(os.environ.get("CI")), reason="checks this PC's WebView2 install")
 def test_webview2_present_on_this_machine(monkeypatch):
     monkeypatch.delenv(desktop.SIMULATE_NO_WEBVIEW2, raising=False)
     assert desktop.webview2_installed() is True

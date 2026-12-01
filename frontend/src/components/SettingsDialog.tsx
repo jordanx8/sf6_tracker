@@ -1,6 +1,26 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useMeta, useSettings, useUpdateSettings } from '../hooks/data'
+import { useMeta, useSettings, useUpdateSettings, useUpdateStatus } from '../hooks/data'
+import { updateSummary } from './UpdateBanner'
+
+/** Version, the launch-check switch (saved immediately) and the last check result. */
+export function UpdateSection() {
+  const { data: settings } = useSettings()
+  const { data: status } = useUpdateStatus()
+  const update = useUpdateSettings()
+  const on = settings?.update.check_on_launch ?? true
+  return (
+    <Stack spacing={0.5}>
+      <Typography variant="subtitle2">Updates</Typography>
+      <Typography variant="body2" data-testid="app-version">SF6 Tracker v{status?.current ?? '-'}</Typography>
+      <FormControlLabel
+        control={<Switch size="small" checked={on} onChange={(e) => update.mutate({ update: { check_on_launch: e.target.checked } })} />}
+        label="Check for updates at launch"
+      />
+      <Typography variant="body2" color="text.secondary" data-testid="update-summary">{updateSummary(status)}</Typography>
+    </Stack>
+  )
+}
 
 export function SettingsDialog({ open, onClose, onImport }: { open: boolean; onClose: () => void; onImport: () => void }) {
   const { data: settings } = useSettings()
@@ -33,7 +53,7 @@ export function SettingsDialog({ open, onClose, onImport }: { open: boolean; onC
             </Typography>
             <Button variant="outlined" onClick={() => { onClose(); onImport() }}>Import from LPP6...</Button>
           </Stack>
-          <Typography variant="caption" color="text.secondary">SF6 Tracker {meta?.version}</Typography>
+          <UpdateSection />
         </Stack>
       </DialogContent>
       <DialogActions>

@@ -16,6 +16,7 @@ import type {
   HourRow,
   LeagueRow,
   TrendRow,
+  UpdateStatus,
   MatchupGrid,
 } from './types'
 
@@ -75,4 +76,5 @@ export const api = {
   syncStatus: () => request<SyncStatus>('GET', '/api/sync/status'),
   refresh: () => request<SyncStatus>('POST', '/api/sync/refresh'),
   login: () => request<SyncStatus>('POST', '/api/sync/login'),
+  update: () => request<UpdateStatus>('GET', '/api/update'),
 }

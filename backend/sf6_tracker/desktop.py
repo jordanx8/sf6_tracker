@@ -133,11 +133,29 @@ def wait_healthy(url: str, timeout: float = 20.0) -> bool:
     return False
 
 
+def is_allowed_url(url) -> bool:
+    from .updates import RELEASE_PAGE_PREFIX
+
+    return (
+        isinstance(url, str)
+        and url.startswith(RELEASE_PAGE_PREFIX)
+        and not any(ch.isspace() for ch in url)
+    )
+
+
 class JsApi:
     """Functions exposed to the React UI as ``window.pywebview.api``."""
 
     def __init__(self) -> None:
         self._window = None  # private: pywebview must not introspect the native window
+
+    def open_url(self, url):
+        """Open a GitHub page in the system browser (update notice "Download")."""
+        if not is_allowed_url(url):
+            log.warning("Refused to open non-GitHub URL")
+            return False
+        webbrowser.open(url)
+        return True
 
     def pick_folder(self):
         import webview
@@ -173,7 +191,10 @@ def _run(paths: DataPaths) -> int:
     bus = EventBus()
     settings = Settings(paths.settings)
     worker = SyncWorker(paths, bus, settings)
-    app = create_app(paths, sync=worker, bus=bus, settings=settings)
+    from .updates import UpdateChecker
+
+    updates = UpdateChecker(settings, bus)
+    app = create_app(paths, sync=worker, bus=bus, settings=settings, updates=updates)
 
     port = free_port()
     url = f"http://127.0.0.1:{port}"
@@ -185,6 +206,7 @@ def _run(paths: DataPaths) -> int:
         message_box("SF6 Tracker could not start its local server. See the log in\n" + str(paths.logs))
         return 1
     worker.start()
+    updates.start()  # once, at launch (design D3)
     log.info("SF6 Tracker started on %s", url)
 
     win = settings.get()["window"]

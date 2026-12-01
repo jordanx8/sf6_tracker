@@ -198,6 +198,7 @@ export interface SettingsData {
   sync: { interval_sec: number }
   filters: Record<string, Record<string, unknown>>
   nav: { panel_open: boolean; last_screen: string }
+  update: { check_on_launch: boolean; skipped_version: string | null }
 }
 
 export interface ImportStatus {
@@ -232,4 +233,16 @@ export interface SyncStatus {
   next_run_at: number | null
   message?: string | null
   progress?: number | null
+}
+
+export interface UpdateStatus {
+  state: 'not_checked' | 'disabled' | 'checking' | 'up_to_date' | 'available' | 'failed'
+  current: string
+  latest: string | null
+  url: string | null
+  notes: string | null
+  published_at: string | null
+  checked_at: number | null
+  error: string | null
+  skipped_version: string | null
 }
