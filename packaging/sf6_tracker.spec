@@ -19,7 +19,9 @@ a = Analysis(
     pathex=[os.path.join(ROOT, "backend")],
     datas=datas,
     hiddenimports=hiddenimports,
-    excludes=["tkinter", "pytest", "matplotlib", "numpy", "pandas"],
+    # PIL: a dev-only dependency (scripts/make_icon.py) that pygments' optional
+    # image formatter would otherwise drag in (~13 MB).
+    excludes=["tkinter", "pytest", "matplotlib", "numpy", "pandas", "PIL"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

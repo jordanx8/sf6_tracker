@@ -66,3 +66,9 @@ def test_build_ships_dotnet_config_next_to_exe():
     assert '<loadFromRemoteSources enabled="true" />' in config
     build = (root / "scripts" / "build.ps1").read_text(encoding="utf-8")
     assert r"dist\sf6_tracker\sf6_tracker.exe.config" in build
+
+
+def test_build_excludes_dev_only_pillow():
+    """Pillow is only for scripts/make_icon.py; it must not be packaged into the app."""
+    spec = (Path(__file__).resolve().parents[2] / "packaging" / "sf6_tracker.spec").read_text(encoding="utf-8")
+    assert '"PIL"' in spec.split("excludes=")[1].split("]")[0]
