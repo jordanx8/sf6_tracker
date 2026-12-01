@@ -6,6 +6,7 @@ import type { UpdateStatus } from '../api/types'
 import { useUpdateSettings, useUpdateStatus } from '../hooks/data'
 import { openExternal } from '../lib/native'
 import { tokens } from '../theme'
+import { Markdown } from './Markdown'
 
 /** Announce only a newer release the user hasn't skipped or dismissed this run. */
 export function shouldAnnounce(status: UpdateStatus | undefined, dismissed: boolean): boolean {
@@ -23,11 +24,14 @@ export function ReleaseNotesDialog({ open, onClose, version, notes }: {
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>What's new in v{version}</DialogTitle>
       <DialogContent>
-        {/* Plain text only: release notes are never rendered as HTML. */}
-        <Typography component="div" data-testid="release-notes"
-          sx={{ whiteSpace: 'pre-wrap', fontSize: 13, color: tokens.text.secondary, fontFamily: tokens.font.sans }}>
-          {notes?.trim() || 'No release notes were published for this version.'}
-        </Typography>
+        {/* Markdown rendered as React elements: HTML in the notes is shown as text, never rendered. */}
+        {notes?.trim() ? (
+          <Markdown source={notes} testId="release-notes" />
+        ) : (
+          <Typography data-testid="release-notes" sx={{ fontSize: 13, color: tokens.text.secondary }}>
+            No release notes were published for this version.
+          </Typography>
+        )}
       </DialogContent>
       <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
     </Dialog>

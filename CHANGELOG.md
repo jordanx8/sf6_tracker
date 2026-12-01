@@ -3,6 +3,14 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
+## [Unreleased]
+
+### Changed
+- "What's new" in the update notice now shows release notes formatted (headings, lists, bold text, GitHub links) instead of raw Markdown.
+
+### Fixed
+- The download is about 13 MB smaller: an image library used only to draw the icon was being packaged into the app.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

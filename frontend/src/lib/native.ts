@@ -19,9 +19,14 @@ export async function pickFolder(): Promise<string | null> {
   return (await window.pywebview?.api?.pick_folder?.()) ?? null
 }
 
+/** Only GitHub pages may be opened (mirrors desktop.is_allowed_url). */
+export function isAllowedUrl(url: string): boolean {
+  return url.startsWith('https://github.com/') && !/\s/.test(url)
+}
+
 /** Open a GitHub page in the system browser (desktop) or a new tab (dev). */
 export async function openExternal(url: string): Promise<void> {
-  if (!url.startsWith('https://github.com/')) return
+  if (!isAllowedUrl(url)) return
   if (window.pywebview?.api?.open_url) {
     await window.pywebview.api.open_url(url)
   } else {

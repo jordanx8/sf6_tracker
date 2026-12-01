@@ -1,11 +1,12 @@
 import { ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { UpdateStatus } from '../api/types'
 import { theme } from '../theme'
+import { parseBlocks } from './Markdown'
 import { ReleaseNotesDialog, shouldAnnounce, UpdateBannerView, updateSummary } from './UpdateBanner'
 
 const base: UpdateStatus = {
@@ -61,7 +62,9 @@ describe('UpdateBannerView', () => {
   it("opens the release notes from What's new", async () => {
     wrap(<UpdateBannerView status={base} onSkip={() => {}} onDownload={() => {}} onDismiss={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: "What's new" }))
-    expect(await screen.findByTestId('release-notes')).toHaveTextContent('- Calendar')
+    const notes = await screen.findByTestId('release-notes')
+    expect(within(notes).getByRole('heading', { name: "What's new" })).toBeInTheDocument()
+    expect(within(notes).getByRole('listitem')).toHaveTextContent('Calendar')
   })
 
   it('disables Download without a GitHub release URL', () => {
@@ -78,6 +81,40 @@ describe('ReleaseNotesDialog', () => {
     expect(el).toHaveTextContent(notes)
     expect(el.querySelector('img')).toBeNull()
     expect(el.querySelector('b')).toBeNull()
+  })
+
+  it('renders the changelog Markdown as headings, lists and emphasis', () => {
+    const notes = [
+      '### Added',
+      '- App **icon** with `code`',
+      '- Second item',
+      '  continued',
+      '',
+      '### Changed',
+      '1. First',
+      '',
+      'See [the release](https://github.com/jordanx8/sf6_tracker) or [elsewhere](https://evil.example/x).',
+    ].join('\n')
+    wrap(<ReleaseNotesDialog open onClose={() => {}} version="0.3.0" notes={notes} />)
+    const el = screen.getByTestId('release-notes')
+    expect(within(el).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Added', 'Changed'])
+    expect(within(el).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'App icon with code', 'Second item continued', 'First',
+    ])
+    expect(el.querySelector('strong')).toHaveTextContent('icon')
+    expect(el.querySelector('code')).toHaveTextContent('code')
+    expect(el.textContent).not.toContain('###')
+    expect(within(el).getByRole('button', { name: 'the release' })).toBeInTheDocument()
+    expect(within(el).queryByRole('button', { name: 'elsewhere' })).toBeNull()
+    expect(el).toHaveTextContent('or elsewhere.')
+  })
+
+  it('groups lines into blocks', () => {
+    expect(parseBlocks(['# T', '', 'para one', 'para two', '- a', '- b'].join('\n'))).toEqual([
+      { kind: 'heading', level: 1, text: 'T' },
+      { kind: 'paragraph', text: 'para one para two' },
+      { kind: 'list', ordered: false, items: ['a', 'b'] },
+    ])
   })
 })
 

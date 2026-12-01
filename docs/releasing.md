@@ -18,7 +18,8 @@ login sessions, real Buckler captures and screenshots are all excluded by
 ## Cutting a release
 
 1. Bump nothing by hand. The version comes from the tag.
-2. Add a `## [X.Y.Z] - date` section to `CHANGELOG.md`, written for players. It
+2. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - date` (or add
+   that section), written for players. It
    becomes the release notes, which the app shows under "What's new". The
    release fails if the section is missing.
 3. Make sure `master` builds and its tests pass locally:
