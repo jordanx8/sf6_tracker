@@ -26,7 +26,7 @@ Only one instance of the app SHALL run at a time. Launching it again SHALL bring
 - **THEN** no second instance starts and the existing window is focused
 
 ### Requirement: Navigation shell
-The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, and Calendar. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Midnight theme.
+The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, and Calendar. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Versus theme, and SHALL show the app icon at the top of the rail.
 
 #### Scenario: Switch screens
 - **WHEN** the user clicks the Matchups icon
@@ -35,6 +35,11 @@ The app SHALL present a left navigation rail with entries for Session, Matchups,
 #### Scenario: Change a filter from a chip
 - **WHEN** the user clicks the phase chip on a screen and picks Phase 13
 - **THEN** the chip reads "Phase 13" and the screen's figures update to Phase 13
+
+#### Scenario: App icon in the rail
+- **WHEN** any screen is open
+- **THEN** the app icon is shown at the top of the rail, above the Session entry
+
 
 ### Requirement: Status bar
 The app SHALL show a status line with the latest sync activity and its time (for example, "Finish fetch" with a timestamp), and SHALL show errors there.
