@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Build output
+build/
+dist/
+
+# User data - never commit
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.pkl
+browser-profile/
+backups/
+data/
+logs/
+*.log
+settings.json
+local/
+
+# Captured Buckler responses that have not been scrubbed
+backend/tests/fixtures/buckler/raw/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

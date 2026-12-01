@@ -1,0 +1,84 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef } from 'react'
+import { api } from '../api/client'
+import type { SettingsData, SyncStatus } from '../api/types'
+import type { CharacterMap } from '../lib/format'
+
+export function useMeta() {
+  return useQuery({ queryKey: ['meta'], queryFn: api.meta, staleTime: 60_000 })
+}
+
+export function useCharacters(): { map: CharacterMap; list: { id: number; name: string }[] } {
+  const { data } = useMeta()
+  return useMemo(() => {
+    const chars = data?.characters ?? []
+    const map: CharacterMap = new Map(chars.map((c) => [c.character_id, c]))
+    const list = chars.map((c) => ({ id: c.character_id, name: c.name })).sort((a, b) => a.name.localeCompare(b.name))
+    return { map, list }
+  }, [data])
+}
+
+export function useSeasons() {
+  return useQuery({ queryKey: ['seasons'], queryFn: api.seasons, staleTime: 60_000 })
+}
+
+export function useSettings() {
+  return useQuery({ queryKey: ['settings'], queryFn: api.settings, staleTime: Infinity })
+}
+
+export function useUpdateSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: Record<string, unknown>) => api.updateSettings(patch),
+    onSuccess: (data) => qc.setQueryData<SettingsData>(['settings'], data),
+  })
+}
+
+/** Persist a value into settings.filters[screen], debounced. */
+export function usePersistedFilters<T>(screen: string, value: T, ready: boolean) {
+  const update = useUpdateSettings()
+  const first = useRef(true)
+  const json = JSON.stringify(value)
+  useEffect(() => {
+    if (!ready) return
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const t = setTimeout(() => update.mutate({ filters: { [screen]: JSON.parse(json) } }), 400)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [json, ready, screen])
+}
+
+export function useSyncStatus() {
+  return useQuery({ queryKey: ['sync'], queryFn: api.syncStatus, refetchInterval: 30_000 })
+}
+
+/** Subscribe to backend Server-Sent Events and keep queries fresh. */
+export function useLiveEvents() {
+  const qc = useQueryClient()
+  useEffect(() => {
+    let es: EventSource | null = null
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const connect = () => {
+      es = new EventSource('/api/events')
+      es.addEventListener('sync_status', (e) => {
+        qc.setQueryData<SyncStatus>(['sync'], JSON.parse((e as MessageEvent).data))
+      })
+      es.addEventListener('data_changed', () => {
+        qc.invalidateQueries({ predicate: (q) => !['settings', 'sync'].includes(String(q.queryKey[0])) })
+      })
+      es.addEventListener('settings_changed', () => qc.invalidateQueries({ queryKey: ['monitor'] }))
+      es.onerror = () => {
+        es?.close()
+        retry = setTimeout(connect, 3000)
+      }
+    }
+    connect()
+    return () => {
+      es?.close()
+      if (retry) clearTimeout(retry)
+    }
+  }, [qc])
+}

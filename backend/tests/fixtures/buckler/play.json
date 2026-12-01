@@ -1,0 +1,2080 @@
+{
+ "pageProps": {
+  "fighter_banner_info": {
+   "allow_cross_play": true,
+   "battle_input_type": 0,
+   "custom_room_invite_setting": 1,
+   "enjoy_total_point": 4123,
+   "favorite_character_id": 22,
+   "favorite_character_league_info": {
+    "league_point": 373157,
+    "league_rank": 36,
+    "master_league": 40,
+    "master_rating": 1600,
+    "master_rating_ranking": 75642,
+    "league_rank_info": {
+     "league_rank_name": "Master",
+     "league_rank_number": 1
+    }
+   },
+   "favorite_character_play_point": {
+    "battle_hub": 128445,
+    "fighting_ground": 355687,
+    "world_tour": 220
+   },
+   "friend_request_flag": false,
+   "friendship": 1,
+   "home_id": 186,
+   "inside_rank": 2,
+   "is_circle_invite": true,
+   "is_circle_member": false,
+   "last_play_at": 1796094875,
+   "max_content_play_time": {
+    "content_type": 8,
+    "play_time": 4720513
+   },
+   "mobile_linkage": false,
+   "online_status_info": {
+    "battlehub_admission_restriction": 0,
+    "battlehub_id": "redacted",
+    "battlehub_platform_id": 0,
+    "battlehub_region_id": 0,
+    "battlehub_server_no": 0,
+    "custom_room_master_short_id": 0,
+    "custom_room_platform_id": 0,
+    "custom_room_publish_setting": 1,
+    "custom_room_region_id": 0,
+    "custom_room_required_network_connection_quality": 0,
+    "custom_room_required_pass_code": false,
+    "custom_room_room_id": "redacted",
+    "online_status": 1,
+    "online_status_data": {
+     "online_status_name": "Offline",
+     "online_status_type": 1
+    },
+    "battlehub_region_name": "",
+    "battlehub_formated_server_no": "0000"
+   },
+   "personal_info": {
+    "fighter_id": "TestPlayer",
+    "platform_id": 2,
+    "short_id": 1000000001,
+    "platform_name": "redacted",
+    "platform_tool_name": "playstation"
+   },
+   "play_time_zone": {
+    "end_hour": 22,
+    "end_minute": 30,
+    "start_hour": 22,
+    "start_minute": 0
+   },
+   "profile_comment": {
+    "profile_tag_id": 7,
+    "tag_option_id": 0,
+    "profile_tag_name": "Wants to Improve",
+    "profile_tag_option": "redacted"
+   },
+   "title_plate": 10922,
+   "home_name": "Home Country",
+   "favorite_character_name": "Akuma",
+   "favorite_character_alpha": "AKUMA",
+   "favorite_character_tool_name": "gouki",
+   "title_data": {
+    "title_data_id": 10922,
+    "title_data_grade_id": 1,
+    "title_data_grade_name": "銅",
+    "title_data_plate_id": 7231,
+    "title_data_plate_name": "7231-d8954dad2c88c912f18a87cf8fc543",
+    "title_data_val": "Baller"
+   },
+   "is_my_data": true
+  },
+  "play": {
+   "base_info": {
+    "content_play_time_list": [
+     {
+      "content_type": 1,
+      "play_time": 169997,
+      "content_type_name": "World Tour"
+     },
+     {
+      "content_type": 2,
+      "play_time": 2626190,
+      "content_type_name": "Ranked Matches"
+     }
+    ],
+    "enjoy_fight_point": 3960,
+    "enjoy_total_point": 4123,
+    "enjoy_user_point": 163
+   },
+   "battle_stats": {
+    "battle_hub_match_play_count": 5491,
+    "casual_match_play_count": 566,
+    "corner_time": 7.7,
+    "cornered_time": 9.5,
+    "custom_room_match_play_count": 3532,
+    "drive_impact": 0.1,
+    "drive_impact_to_drive_impact": 0,
+    "drive_parry": 0.7,
+    "drive_reversal": 0.1,
+    "gauge_rate_ca": 0.1587,
+    "gauge_rate_drive_arts": 0.1922,
+    "gauge_rate_drive_guard": 0.0847,
+    "gauge_rate_drive_impact": 0.013,
+    "gauge_rate_drive_other": 0.3107,
+    "gauge_rate_drive_reversal": 0.0117,
+    "gauge_rate_drive_rush_from_cancel": 0.3276,
+    "gauge_rate_drive_rush_from_parry": 0.0597,
+    "gauge_rate_sa_lv1": 0.238,
+    "gauge_rate_sa_lv2": 0.1269,
+    "gauge_rate_sa_lv3": 0.4761,
+    "just_parry": 0.2,
+    "punish_counter": 0.1,
+    "rank_match_play_count": 16784,
+    "received_drive_impact": 0.1,
+    "received_drive_impact_to_drive_impact": 0,
+    "received_punish_counter": 0.1,
+    "received_stun": 0,
+    "received_throw_count": 2.3,
+    "received_throw_drive_parry": 0,
+    "rival_ai_achieved_challenge_count": 0,
+    "rival_ai_highest_league_rank": 1,
+    "stun": 0.1,
+    "target_clear_count": 791,
+    "throw_count": 2.4,
+    "throw_drive_parry": 0.4,
+    "throw_tech": 0.2,
+    "total_all_character_play_point": 945291,
+    "rival_ai_highest_league_rank_txt": "Rookie 1"
+   },
+   "character_league_infos": [
+    {
+     "character_id": 1,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Ryu",
+     "character_alpha": "RYU",
+     "character_tool_name": "ryu",
+     "character_sort": 12
+    },
+    {
+     "character_id": 2,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Luke",
+     "character_alpha": "LUKE",
+     "character_tool_name": "luke",
+     "character_sort": 2
+    },
+    {
+     "character_id": 3,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Kimberly",
+     "character_alpha": "KIMBERLY",
+     "character_tool_name": "kimberly",
+     "character_sort": 5
+    },
+    {
+     "character_id": 4,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Chun-Li",
+     "character_alpha": "CHUN-LI",
+     "character_tool_name": "chunli",
+     "character_sort": 17
+    },
+    {
+     "character_id": 5,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Manon",
+     "character_alpha": "MANON",
+     "character_tool_name": "manon",
+     "character_sort": 4
+    },
+    {
+     "character_id": 6,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Zangief",
+     "character_alpha": "ZANGIEF",
+     "character_tool_name": "zangief",
+     "character_sort": 18
+    },
+    {
+     "character_id": 7,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "JP",
+     "character_alpha": "JP",
+     "character_tool_name": "jp",
+     "character_sort": 8
+    },
+    {
+     "character_id": 8,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Dhalsim",
+     "character_alpha": "DHALSIM",
+     "character_tool_name": "dhalsim",
+     "character_sort": 19
+    },
+    {
+     "character_id": 9,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Cammy",
+     "character_alpha": "CAMMY",
+     "character_tool_name": "cammy",
+     "character_sort": 11
+    },
+    {
+     "character_id": 10,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Ken",
+     "character_alpha": "KEN",
+     "character_tool_name": "ken",
+     "character_sort": 16
+    },
+    {
+     "character_id": 11,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Dee Jay",
+     "character_alpha": "DEE JAY",
+     "character_tool_name": "deejay",
+     "character_sort": 10
+    },
+    {
+     "character_id": 12,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Lily",
+     "character_alpha": "LILY",
+     "character_tool_name": "lily",
+     "character_sort": 7
+    },
+    {
+     "character_id": 13,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "A.K.I.",
+     "character_alpha": "A.K.I.",
+     "character_tool_name": "aki",
+     "character_sort": 21
+    },
+    {
+     "character_id": 14,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Rashid",
+     "character_alpha": "RASHID",
+     "character_tool_name": "rashid",
+     "character_sort": 20
+    },
+    {
+     "character_id": 15,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Blanka",
+     "character_alpha": "BLANKA",
+     "character_tool_name": "blanka",
+     "character_sort": 14
+    },
+    {
+     "character_id": 16,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Juri",
+     "character_alpha": "JURI",
+     "character_tool_name": "juri",
+     "character_sort": 9
+    },
+    {
+     "character_id": 17,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Marisa",
+     "character_alpha": "MARISA",
+     "character_tool_name": "marisa",
+     "character_sort": 6
+    },
+    {
+     "character_id": 18,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Guile",
+     "character_alpha": "GUILE",
+     "character_tool_name": "guile",
+     "character_sort": 15
+    },
+    {
+     "character_id": 19,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Ed",
+     "character_alpha": "ED",
+     "character_tool_name": "ed",
+     "character_sort": 22
+    },
+    {
+     "character_id": 20,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Edmond Honda",
+     "character_alpha": "E. HONDA",
+     "character_tool_name": "honda",
+     "character_sort": 13
+    },
+    {
+     "character_id": 21,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Jamie",
+     "character_alpha": "JAMIE",
+     "character_tool_name": "jamie",
+     "character_sort": 3
+    },
+    {
+     "character_id": 22,
+     "is_played": true,
+     "league_info": {
+      "league_point": 373157,
+      "league_rank": 36,
+      "master_league": 40,
+      "master_rating": 1600,
+      "master_rating_ranking": 75642
+     },
+     "character_name": "Akuma",
+     "character_alpha": "AKUMA",
+     "character_tool_name": "gouki",
+     "character_sort": 23
+    },
+    {
+     "character_id": 25,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Sagat",
+     "character_alpha": "SAGAT",
+     "character_tool_name": "sagat",
+     "character_sort": 28
+    },
+    {
+     "character_id": 26,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "M. Bison",
+     "character_alpha": "M. BISON",
+     "character_tool_name": "vega",
+     "character_sort": 24
+    },
+    {
+     "character_id": 27,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Terry",
+     "character_alpha": "TERRY",
+     "character_tool_name": "terry",
+     "character_sort": 25
+    },
+    {
+     "character_id": 28,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Mai",
+     "character_alpha": "MAI",
+     "character_tool_name": "mai",
+     "character_sort": 26
+    },
+    {
+     "character_id": 29,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Elena",
+     "character_alpha": "ELENA",
+     "character_tool_name": "elena",
+     "character_sort": 27
+    },
+    {
+     "character_id": 30,
+     "is_played": false,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "C. Viper",
+     "character_alpha": "C. VIPER",
+     "character_tool_name": "cviper",
+     "character_sort": 29
+    },
+    {
+     "character_id": 31,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Alex",
+     "character_alpha": "ALEX",
+     "character_tool_name": "alex",
+     "character_sort": 30
+    },
+    {
+     "character_id": 254,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Random",
+     "character_alpha": "RANDOM",
+     "character_tool_name": "random",
+     "character_sort": 254
+    },
+    {
+     "character_id": 32,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Ingrid",
+     "character_alpha": "INGRID",
+     "character_tool_name": "ingrid",
+     "character_sort": 31
+    },
+    {
+     "character_id": 33,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Yasmine",
+     "character_alpha": "YASMINE",
+     "character_tool_name": "yasmine",
+     "character_sort": 32
+    },
+    {
+     "character_id": 34,
+     "is_played": true,
+     "league_info": {
+      "league_point": -1,
+      "league_rank": 39,
+      "master_league": 0,
+      "master_rating": 0,
+      "master_rating_ranking": 0
+     },
+     "character_name": "Arjun",
+     "character_alpha": "ARJUN",
+     "character_tool_name": "arjun",
+     "character_sort": 33
+    }
+   ],
+   "character_play_point_infos": [
+    {
+     "character_id": 1,
+     "play_point": {
+      "battle_hub": 960,
+      "fighting_ground": 3027,
+      "world_tour": 30
+     },
+     "character_name": "Ryu",
+     "character_alpha": "RYU",
+     "character_tool_name": "ryu",
+     "character_sort": 12
+    },
+    {
+     "character_id": 2,
+     "play_point": {
+      "battle_hub": 2665,
+      "fighting_ground": 14270,
+      "world_tour": 520
+     },
+     "character_name": "Luke",
+     "character_alpha": "LUKE",
+     "character_tool_name": "luke",
+     "character_sort": 2
+    },
+    {
+     "character_id": 3,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 105,
+      "world_tour": 0
+     },
+     "character_name": "Kimberly",
+     "character_alpha": "KIMBERLY",
+     "character_tool_name": "kimberly",
+     "character_sort": 5
+    },
+    {
+     "character_id": 4,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 52,
+      "world_tour": 2
+     },
+     "character_name": "Chun-Li",
+     "character_alpha": "CHUN-LI",
+     "character_tool_name": "chunli",
+     "character_sort": 17
+    },
+    {
+     "character_id": 5,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 49,
+      "world_tour": 0
+     },
+     "character_name": "Manon",
+     "character_alpha": "MANON",
+     "character_tool_name": "manon",
+     "character_sort": 4
+    },
+    {
+     "character_id": 6,
+     "play_point": {
+      "battle_hub": 5,
+      "fighting_ground": 4372,
+      "world_tour": 0
+     },
+     "character_name": "Zangief",
+     "character_alpha": "ZANGIEF",
+     "character_tool_name": "zangief",
+     "character_sort": 18
+    },
+    {
+     "character_id": 7,
+     "play_point": {
+      "battle_hub": 930,
+      "fighting_ground": 2910,
+      "world_tour": 0
+     },
+     "character_name": "JP",
+     "character_alpha": "JP",
+     "character_tool_name": "jp",
+     "character_sort": 8
+    },
+    {
+     "character_id": 8,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 5388,
+      "world_tour": 0
+     },
+     "character_name": "Dhalsim",
+     "character_alpha": "DHALSIM",
+     "character_tool_name": "dhalsim",
+     "character_sort": 19
+    },
+    {
+     "character_id": 9,
+     "play_point": {
+      "battle_hub": 40,
+      "fighting_ground": 1974,
+      "world_tour": 0
+     },
+     "character_name": "Cammy",
+     "character_alpha": "CAMMY",
+     "character_tool_name": "cammy",
+     "character_sort": 11
+    },
+    {
+     "character_id": 10,
+     "play_point": {
+      "battle_hub": 96455,
+      "fighting_ground": 100580,
+      "world_tour": 1557
+     },
+     "character_name": "Ken",
+     "character_alpha": "KEN",
+     "character_tool_name": "ken",
+     "character_sort": 16
+    },
+    {
+     "character_id": 11,
+     "play_point": {
+      "battle_hub": 60,
+      "fighting_ground": 92,
+      "world_tour": 0
+     },
+     "character_name": "Dee Jay",
+     "character_alpha": "DEE JAY",
+     "character_tool_name": "deejay",
+     "character_sort": 10
+    },
+    {
+     "character_id": 12,
+     "play_point": {
+      "battle_hub": 90,
+      "fighting_ground": 25,
+      "world_tour": 1
+     },
+     "character_name": "Lily",
+     "character_alpha": "LILY",
+     "character_tool_name": "lily",
+     "character_sort": 7
+    },
+    {
+     "character_id": 13,
+     "play_point": {
+      "battle_hub": 90,
+      "fighting_ground": 157,
+      "world_tour": 0
+     },
+     "character_name": "A.K.I.",
+     "character_alpha": "A.K.I.",
+     "character_tool_name": "aki",
+     "character_sort": 21
+    },
+    {
+     "character_id": 14,
+     "play_point": {
+      "battle_hub": 60,
+      "fighting_ground": 1987,
+      "world_tour": 0
+     },
+     "character_name": "Rashid",
+     "character_alpha": "RASHID",
+     "character_tool_name": "rashid",
+     "character_sort": 20
+    },
+    {
+     "character_id": 15,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 36,
+      "world_tour": 0
+     },
+     "character_name": "Blanka",
+     "character_alpha": "BLANKA",
+     "character_tool_name": "blanka",
+     "character_sort": 14
+    },
+    {
+     "character_id": 16,
+     "play_point": {
+      "battle_hub": 20,
+      "fighting_ground": 195,
+      "world_tour": 0
+     },
+     "character_name": "Juri",
+     "character_alpha": "JURI",
+     "character_tool_name": "juri",
+     "character_sort": 9
+    },
+    {
+     "character_id": 17,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 358,
+      "world_tour": 0
+     },
+     "character_name": "Marisa",
+     "character_alpha": "MARISA",
+     "character_tool_name": "marisa",
+     "character_sort": 6
+    },
+    {
+     "character_id": 18,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 3706,
+      "world_tour": 0
+     },
+     "character_name": "Guile",
+     "character_alpha": "GUILE",
+     "character_tool_name": "guile",
+     "character_sort": 15
+    },
+    {
+     "character_id": 19,
+     "play_point": {
+      "battle_hub": 3890,
+      "fighting_ground": 28481,
+      "world_tour": 0
+     },
+     "character_name": "Ed",
+     "character_alpha": "ED",
+     "character_tool_name": "ed",
+     "character_sort": 22
+    },
+    {
+     "character_id": 20,
+     "play_point": {
+      "battle_hub": 120,
+      "fighting_ground": 2576,
+      "world_tour": 0
+     },
+     "character_name": "Edmond Honda",
+     "character_alpha": "E. HONDA",
+     "character_tool_name": "honda",
+     "character_sort": 13
+    },
+    {
+     "character_id": 21,
+     "play_point": {
+      "battle_hub": 255,
+      "fighting_ground": 126,
+      "world_tour": 0
+     },
+     "character_name": "Jamie",
+     "character_alpha": "JAMIE",
+     "character_tool_name": "jamie",
+     "character_sort": 3
+    },
+    {
+     "character_id": 22,
+     "play_point": {
+      "battle_hub": 128445,
+      "fighting_ground": 355687,
+      "world_tour": 220
+     },
+     "character_name": "Akuma",
+     "character_alpha": "AKUMA",
+     "character_tool_name": "gouki",
+     "character_sort": 23
+    },
+    {
+     "character_id": 25,
+     "play_point": {
+      "battle_hub": 90,
+      "fighting_ground": 10060,
+      "world_tour": 780
+     },
+     "character_name": "Sagat",
+     "character_alpha": "SAGAT",
+     "character_tool_name": "sagat",
+     "character_sort": 28
+    },
+    {
+     "character_id": 26,
+     "play_point": {
+      "battle_hub": 3300,
+      "fighting_ground": 8193,
+      "world_tour": 0
+     },
+     "character_name": "M. Bison",
+     "character_alpha": "M. BISON",
+     "character_tool_name": "vega",
+     "character_sort": 24
+    },
+    {
+     "character_id": 27,
+     "play_point": {
+      "battle_hub": 1560,
+      "fighting_ground": 12957,
+      "world_tour": 0
+     },
+     "character_name": "Terry",
+     "character_alpha": "TERRY",
+     "character_tool_name": "terry",
+     "character_sort": 25
+    },
+    {
+     "character_id": 28,
+     "play_point": {
+      "battle_hub": 300,
+      "fighting_ground": 4881,
+      "world_tour": 0
+     },
+     "character_name": "Mai",
+     "character_alpha": "MAI",
+     "character_tool_name": "mai",
+     "character_sort": 26
+    },
+    {
+     "character_id": 29,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 2762,
+      "world_tour": 0
+     },
+     "character_name": "Elena",
+     "character_alpha": "ELENA",
+     "character_tool_name": "elena",
+     "character_sort": 27
+    },
+    {
+     "character_id": 30,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 25,
+      "world_tour": 0
+     },
+     "character_name": "C. Viper",
+     "character_alpha": "C. VIPER",
+     "character_tool_name": "cviper",
+     "character_sort": 29
+    },
+    {
+     "character_id": 31,
+     "play_point": {
+      "battle_hub": 3330,
+      "fighting_ground": 1304,
+      "world_tour": 0
+     },
+     "character_name": "Alex",
+     "character_alpha": "ALEX",
+     "character_tool_name": "alex",
+     "character_sort": 30
+    },
+    {
+     "character_id": 32,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 2093,
+      "world_tour": 0
+     },
+     "character_name": "Ingrid",
+     "character_alpha": "INGRID",
+     "character_tool_name": "ingrid",
+     "character_sort": 31
+    },
+    {
+     "character_id": 33,
+     "play_point": {
+      "battle_hub": 1320,
+      "fighting_ground": 1463,
+      "world_tour": 0
+     },
+     "character_name": "Yasmine",
+     "character_alpha": "YASMINE",
+     "character_tool_name": "yasmine",
+     "character_sort": 32
+    },
+    {
+     "character_id": 34,
+     "play_point": {
+      "battle_hub": 0,
+      "fighting_ground": 1822,
+      "world_tour": 0
+     },
+     "character_name": "Arjun",
+     "character_alpha": "ARJUN",
+     "character_tool_name": "arjun",
+     "character_sort": 33
+    }
+   ],
+   "character_win_rates": [
+    {
+     "battle_count": 0,
+     "character_id": 1,
+     "win_count": 0,
+     "character_name": "Ryu",
+     "character_alpha": "RYU",
+     "character_tool_name": "ryu",
+     "character_sort": 12
+    },
+    {
+     "battle_count": 0,
+     "character_id": 2,
+     "win_count": 0,
+     "character_name": "Luke",
+     "character_alpha": "LUKE",
+     "character_tool_name": "luke",
+     "character_sort": 2
+    },
+    {
+     "battle_count": 0,
+     "character_id": 3,
+     "win_count": 0,
+     "character_name": "Kimberly",
+     "character_alpha": "KIMBERLY",
+     "character_tool_name": "kimberly",
+     "character_sort": 5
+    },
+    {
+     "battle_count": 0,
+     "character_id": 4,
+     "win_count": 0,
+     "character_name": "Chun-Li",
+     "character_alpha": "CHUN-LI",
+     "character_tool_name": "chunli",
+     "character_sort": 17
+    },
+    {
+     "battle_count": 0,
+     "character_id": 5,
+     "win_count": 0,
+     "character_name": "Manon",
+     "character_alpha": "MANON",
+     "character_tool_name": "manon",
+     "character_sort": 4
+    },
+    {
+     "battle_count": 0,
+     "character_id": 6,
+     "win_count": 0,
+     "character_name": "Zangief",
+     "character_alpha": "ZANGIEF",
+     "character_tool_name": "zangief",
+     "character_sort": 18
+    },
+    {
+     "battle_count": 0,
+     "character_id": 7,
+     "win_count": 0,
+     "character_name": "JP",
+     "character_alpha": "JP",
+     "character_tool_name": "jp",
+     "character_sort": 8
+    },
+    {
+     "battle_count": 0,
+     "character_id": 8,
+     "win_count": 0,
+     "character_name": "Dhalsim",
+     "character_alpha": "DHALSIM",
+     "character_tool_name": "dhalsim",
+     "character_sort": 19
+    },
+    {
+     "battle_count": 0,
+     "character_id": 9,
+     "win_count": 0,
+     "character_name": "Cammy",
+     "character_alpha": "CAMMY",
+     "character_tool_name": "cammy",
+     "character_sort": 11
+    },
+    {
+     "battle_count": 0,
+     "character_id": 10,
+     "win_count": 0,
+     "character_name": "Ken",
+     "character_alpha": "KEN",
+     "character_tool_name": "ken",
+     "character_sort": 16
+    },
+    {
+     "battle_count": 0,
+     "character_id": 11,
+     "win_count": 0,
+     "character_name": "Dee Jay",
+     "character_alpha": "DEE JAY",
+     "character_tool_name": "deejay",
+     "character_sort": 10
+    },
+    {
+     "battle_count": 0,
+     "character_id": 12,
+     "win_count": 0,
+     "character_name": "Lily",
+     "character_alpha": "LILY",
+     "character_tool_name": "lily",
+     "character_sort": 7
+    },
+    {
+     "battle_count": 0,
+     "character_id": 13,
+     "win_count": 0,
+     "character_name": "A.K.I.",
+     "character_alpha": "A.K.I.",
+     "character_tool_name": "aki",
+     "character_sort": 21
+    },
+    {
+     "battle_count": 0,
+     "character_id": 14,
+     "win_count": 0,
+     "character_name": "Rashid",
+     "character_alpha": "RASHID",
+     "character_tool_name": "rashid",
+     "character_sort": 20
+    },
+    {
+     "battle_count": 0,
+     "character_id": 15,
+     "win_count": 0,
+     "character_name": "Blanka",
+     "character_alpha": "BLANKA",
+     "character_tool_name": "blanka",
+     "character_sort": 14
+    },
+    {
+     "battle_count": 0,
+     "character_id": 16,
+     "win_count": 0,
+     "character_name": "Juri",
+     "character_alpha": "JURI",
+     "character_tool_name": "juri",
+     "character_sort": 9
+    },
+    {
+     "battle_count": 0,
+     "character_id": 17,
+     "win_count": 0,
+     "character_name": "Marisa",
+     "character_alpha": "MARISA",
+     "character_tool_name": "marisa",
+     "character_sort": 6
+    },
+    {
+     "battle_count": 0,
+     "character_id": 18,
+     "win_count": 0,
+     "character_name": "Guile",
+     "character_alpha": "GUILE",
+     "character_tool_name": "guile",
+     "character_sort": 15
+    },
+    {
+     "battle_count": 0,
+     "character_id": 19,
+     "win_count": 0,
+     "character_name": "Ed",
+     "character_alpha": "ED",
+     "character_tool_name": "ed",
+     "character_sort": 22
+    },
+    {
+     "battle_count": 0,
+     "character_id": 20,
+     "win_count": 0,
+     "character_name": "Edmond Honda",
+     "character_alpha": "E. HONDA",
+     "character_tool_name": "honda",
+     "character_sort": 13
+    },
+    {
+     "battle_count": 0,
+     "character_id": 21,
+     "win_count": 0,
+     "character_name": "Jamie",
+     "character_alpha": "JAMIE",
+     "character_tool_name": "jamie",
+     "character_sort": 3
+    },
+    {
+     "battle_count": 62,
+     "character_id": 22,
+     "win_count": 33,
+     "character_name": "Akuma",
+     "character_alpha": "AKUMA",
+     "character_tool_name": "gouki",
+     "character_sort": 23
+    },
+    {
+     "battle_count": 0,
+     "character_id": 25,
+     "win_count": 0,
+     "character_name": "Sagat",
+     "character_alpha": "SAGAT",
+     "character_tool_name": "sagat",
+     "character_sort": 28
+    },
+    {
+     "battle_count": 0,
+     "character_id": 26,
+     "win_count": 0,
+     "character_name": "M. Bison",
+     "character_alpha": "M. BISON",
+     "character_tool_name": "vega",
+     "character_sort": 24
+    },
+    {
+     "battle_count": 0,
+     "character_id": 27,
+     "win_count": 0,
+     "character_name": "Terry",
+     "character_alpha": "TERRY",
+     "character_tool_name": "terry",
+     "character_sort": 25
+    },
+    {
+     "battle_count": 0,
+     "character_id": 28,
+     "win_count": 0,
+     "character_name": "Mai",
+     "character_alpha": "MAI",
+     "character_tool_name": "mai",
+     "character_sort": 26
+    },
+    {
+     "battle_count": 0,
+     "character_id": 29,
+     "win_count": 0,
+     "character_name": "Elena",
+     "character_alpha": "ELENA",
+     "character_tool_name": "elena",
+     "character_sort": 27
+    },
+    {
+     "battle_count": 0,
+     "character_id": 30,
+     "win_count": 0,
+     "character_name": "C. Viper",
+     "character_alpha": "C. VIPER",
+     "character_tool_name": "cviper",
+     "character_sort": 29
+    },
+    {
+     "battle_count": 0,
+     "character_id": 31,
+     "win_count": 0,
+     "character_name": "Alex",
+     "character_alpha": "ALEX",
+     "character_tool_name": "alex",
+     "character_sort": 30
+    },
+    {
+     "battle_count": 0,
+     "character_id": 254,
+     "win_count": 0,
+     "character_name": "Random",
+     "character_alpha": "RANDOM",
+     "character_tool_name": "random",
+     "character_sort": 254
+    },
+    {
+     "battle_count": 0,
+     "character_id": 32,
+     "win_count": 0,
+     "character_name": "Ingrid",
+     "character_alpha": "INGRID",
+     "character_tool_name": "ingrid",
+     "character_sort": 31
+    },
+    {
+     "battle_count": 0,
+     "character_id": 33,
+     "win_count": 0,
+     "character_name": "Yasmine",
+     "character_alpha": "YASMINE",
+     "character_tool_name": "yasmine",
+     "character_sort": 32
+    },
+    {
+     "battle_count": 0,
+     "character_id": 34,
+     "win_count": 0,
+     "character_name": "Arjun",
+     "character_alpha": "ARJUN",
+     "character_tool_name": "arjun",
+     "character_sort": 33
+    },
+    {
+     "battle_count": 62,
+     "character_id": 253,
+     "win_count": 33,
+     "character_name": "Any",
+     "character_alpha": "ANY",
+     "character_tool_name": "all",
+     "character_sort": 1
+    }
+   ],
+   "character_win_rates_by_rival_character": [
+    {
+     "character_id": 1,
+     "rival_character_win_rates": [
+      {
+       "battle_count": 0,
+       "rival_character_id": 1,
+       "win_count": 0,
+       "rival_character_name": "Ryu",
+       "rival_character_alpha": "RYU",
+       "rival_character_tool_name": "ryu",
+       "rival_character_sort": 12
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 2,
+       "win_count": 0,
+       "rival_character_name": "Luke",
+       "rival_character_alpha": "LUKE",
+       "rival_character_tool_name": "luke",
+       "rival_character_sort": 2
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 3,
+       "win_count": 0,
+       "rival_character_name": "Kimberly",
+       "rival_character_alpha": "KIMBERLY",
+       "rival_character_tool_name": "kimberly",
+       "rival_character_sort": 5
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 4,
+       "win_count": 0,
+       "rival_character_name": "Chun-Li",
+       "rival_character_alpha": "CHUN-LI",
+       "rival_character_tool_name": "chunli",
+       "rival_character_sort": 17
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 5,
+       "win_count": 0,
+       "rival_character_name": "Manon",
+       "rival_character_alpha": "MANON",
+       "rival_character_tool_name": "manon",
+       "rival_character_sort": 4
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 6,
+       "win_count": 0,
+       "rival_character_name": "Zangief",
+       "rival_character_alpha": "ZANGIEF",
+       "rival_character_tool_name": "zangief",
+       "rival_character_sort": 18
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 7,
+       "win_count": 0,
+       "rival_character_name": "JP",
+       "rival_character_alpha": "JP",
+       "rival_character_tool_name": "jp",
+       "rival_character_sort": 8
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 8,
+       "win_count": 0,
+       "rival_character_name": "Dhalsim",
+       "rival_character_alpha": "DHALSIM",
+       "rival_character_tool_name": "dhalsim",
+       "rival_character_sort": 19
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 9,
+       "win_count": 0,
+       "rival_character_name": "Cammy",
+       "rival_character_alpha": "CAMMY",
+       "rival_character_tool_name": "cammy",
+       "rival_character_sort": 11
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 10,
+       "win_count": 0,
+       "rival_character_name": "Ken",
+       "rival_character_alpha": "KEN",
+       "rival_character_tool_name": "ken",
+       "rival_character_sort": 16
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 11,
+       "win_count": 0,
+       "rival_character_name": "Dee Jay",
+       "rival_character_alpha": "DEE JAY",
+       "rival_character_tool_name": "deejay",
+       "rival_character_sort": 10
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 12,
+       "win_count": 0,
+       "rival_character_name": "Lily",
+       "rival_character_alpha": "LILY",
+       "rival_character_tool_name": "lily",
+       "rival_character_sort": 7
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 13,
+       "win_count": 0,
+       "rival_character_name": "A.K.I.",
+       "rival_character_alpha": "A.K.I.",
+       "rival_character_tool_name": "aki",
+       "rival_character_sort": 21
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 14,
+       "win_count": 0,
+       "rival_character_name": "Rashid",
+       "rival_character_alpha": "RASHID",
+       "rival_character_tool_name": "rashid",
+       "rival_character_sort": 20
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 15,
+       "win_count": 0,
+       "rival_character_name": "Blanka",
+       "rival_character_alpha": "BLANKA",
+       "rival_character_tool_name": "blanka",
+       "rival_character_sort": 14
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 16,
+       "win_count": 0,
+       "rival_character_name": "Juri",
+       "rival_character_alpha": "JURI",
+       "rival_character_tool_name": "juri",
+       "rival_character_sort": 9
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 17,
+       "win_count": 0,
+       "rival_character_name": "Marisa",
+       "rival_character_alpha": "MARISA",
+       "rival_character_tool_name": "marisa",
+       "rival_character_sort": 6
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 18,
+       "win_count": 0,
+       "rival_character_name": "Guile",
+       "rival_character_alpha": "GUILE",
+       "rival_character_tool_name": "guile",
+       "rival_character_sort": 15
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 19,
+       "win_count": 0,
+       "rival_character_name": "Ed",
+       "rival_character_alpha": "ED",
+       "rival_character_tool_name": "ed",
+       "rival_character_sort": 22
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 20,
+       "win_count": 0,
+       "rival_character_name": "Edmond Honda",
+       "rival_character_alpha": "E. HONDA",
+       "rival_character_tool_name": "honda",
+       "rival_character_sort": 13
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 21,
+       "win_count": 0,
+       "rival_character_name": "Jamie",
+       "rival_character_alpha": "JAMIE",
+       "rival_character_tool_name": "jamie",
+       "rival_character_sort": 3
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 22,
+       "win_count": 0,
+       "rival_character_name": "Akuma",
+       "rival_character_alpha": "AKUMA",
+       "rival_character_tool_name": "gouki",
+       "rival_character_sort": 23
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 25,
+       "win_count": 0,
+       "rival_character_name": "Sagat",
+       "rival_character_alpha": "SAGAT",
+       "rival_character_tool_name": "sagat",
+       "rival_character_sort": 28
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 26,
+       "win_count": 0,
+       "rival_character_name": "M. Bison",
+       "rival_character_alpha": "M. BISON",
+       "rival_character_tool_name": "vega",
+       "rival_character_sort": 24
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 27,
+       "win_count": 0,
+       "rival_character_name": "Terry",
+       "rival_character_alpha": "TERRY",
+       "rival_character_tool_name": "terry",
+       "rival_character_sort": 25
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 28,
+       "win_count": 0,
+       "rival_character_name": "Mai",
+       "rival_character_alpha": "MAI",
+       "rival_character_tool_name": "mai",
+       "rival_character_sort": 26
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 29,
+       "win_count": 0,
+       "rival_character_name": "Elena",
+       "rival_character_alpha": "ELENA",
+       "rival_character_tool_name": "elena",
+       "rival_character_sort": 27
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 30,
+       "win_count": 0,
+       "rival_character_name": "C. Viper",
+       "rival_character_alpha": "C. VIPER",
+       "rival_character_tool_name": "cviper",
+       "rival_character_sort": 29
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 31,
+       "win_count": 0,
+       "rival_character_name": "Alex",
+       "rival_character_alpha": "ALEX",
+       "rival_character_tool_name": "alex",
+       "rival_character_sort": 30
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 254,
+       "win_count": 0,
+       "rival_character_name": "Random",
+       "rival_character_alpha": "RANDOM",
+       "rival_character_tool_name": "random",
+       "rival_character_sort": 254
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 32,
+       "win_count": 0,
+       "rival_character_name": "Ingrid",
+       "rival_character_alpha": "INGRID",
+       "rival_character_tool_name": "ingrid",
+       "rival_character_sort": 31
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 33,
+       "win_count": 0,
+       "rival_character_name": "Yasmine",
+       "rival_character_alpha": "YASMINE",
+       "rival_character_tool_name": "yasmine",
+       "rival_character_sort": 32
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 34,
+       "win_count": 0,
+       "rival_character_name": "Arjun",
+       "rival_character_alpha": "ARJUN",
+       "rival_character_tool_name": "arjun",
+       "rival_character_sort": 33
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 253,
+       "win_count": 0,
+       "rival_character_name": "Any",
+       "rival_character_alpha": "ANY",
+       "rival_character_tool_name": "all",
+       "rival_character_sort": 1
+      }
+     ],
+     "character_name": "Ryu",
+     "character_tool_name": "ryu",
+     "character_alpha": "RYU",
+     "character_sort": 12
+    },
+    {
+     "character_id": 2,
+     "rival_character_win_rates": [
+      {
+       "battle_count": 0,
+       "rival_character_id": 1,
+       "win_count": 0,
+       "rival_character_name": "Ryu",
+       "rival_character_alpha": "RYU",
+       "rival_character_tool_name": "ryu",
+       "rival_character_sort": 12
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 2,
+       "win_count": 0,
+       "rival_character_name": "Luke",
+       "rival_character_alpha": "LUKE",
+       "rival_character_tool_name": "luke",
+       "rival_character_sort": 2
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 3,
+       "win_count": 0,
+       "rival_character_name": "Kimberly",
+       "rival_character_alpha": "KIMBERLY",
+       "rival_character_tool_name": "kimberly",
+       "rival_character_sort": 5
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 4,
+       "win_count": 0,
+       "rival_character_name": "Chun-Li",
+       "rival_character_alpha": "CHUN-LI",
+       "rival_character_tool_name": "chunli",
+       "rival_character_sort": 17
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 5,
+       "win_count": 0,
+       "rival_character_name": "Manon",
+       "rival_character_alpha": "MANON",
+       "rival_character_tool_name": "manon",
+       "rival_character_sort": 4
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 6,
+       "win_count": 0,
+       "rival_character_name": "Zangief",
+       "rival_character_alpha": "ZANGIEF",
+       "rival_character_tool_name": "zangief",
+       "rival_character_sort": 18
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 7,
+       "win_count": 0,
+       "rival_character_name": "JP",
+       "rival_character_alpha": "JP",
+       "rival_character_tool_name": "jp",
+       "rival_character_sort": 8
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 8,
+       "win_count": 0,
+       "rival_character_name": "Dhalsim",
+       "rival_character_alpha": "DHALSIM",
+       "rival_character_tool_name": "dhalsim",
+       "rival_character_sort": 19
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 9,
+       "win_count": 0,
+       "rival_character_name": "Cammy",
+       "rival_character_alpha": "CAMMY",
+       "rival_character_tool_name": "cammy",
+       "rival_character_sort": 11
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 10,
+       "win_count": 0,
+       "rival_character_name": "Ken",
+       "rival_character_alpha": "KEN",
+       "rival_character_tool_name": "ken",
+       "rival_character_sort": 16
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 11,
+       "win_count": 0,
+       "rival_character_name": "Dee Jay",
+       "rival_character_alpha": "DEE JAY",
+       "rival_character_tool_name": "deejay",
+       "rival_character_sort": 10
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 12,
+       "win_count": 0,
+       "rival_character_name": "Lily",
+       "rival_character_alpha": "LILY",
+       "rival_character_tool_name": "lily",
+       "rival_character_sort": 7
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 13,
+       "win_count": 0,
+       "rival_character_name": "A.K.I.",
+       "rival_character_alpha": "A.K.I.",
+       "rival_character_tool_name": "aki",
+       "rival_character_sort": 21
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 14,
+       "win_count": 0,
+       "rival_character_name": "Rashid",
+       "rival_character_alpha": "RASHID",
+       "rival_character_tool_name": "rashid",
+       "rival_character_sort": 20
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 15,
+       "win_count": 0,
+       "rival_character_name": "Blanka",
+       "rival_character_alpha": "BLANKA",
+       "rival_character_tool_name": "blanka",
+       "rival_character_sort": 14
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 16,
+       "win_count": 0,
+       "rival_character_name": "Juri",
+       "rival_character_alpha": "JURI",
+       "rival_character_tool_name": "juri",
+       "rival_character_sort": 9
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 17,
+       "win_count": 0,
+       "rival_character_name": "Marisa",
+       "rival_character_alpha": "MARISA",
+       "rival_character_tool_name": "marisa",
+       "rival_character_sort": 6
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 18,
+       "win_count": 0,
+       "rival_character_name": "Guile",
+       "rival_character_alpha": "GUILE",
+       "rival_character_tool_name": "guile",
+       "rival_character_sort": 15
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 19,
+       "win_count": 0,
+       "rival_character_name": "Ed",
+       "rival_character_alpha": "ED",
+       "rival_character_tool_name": "ed",
+       "rival_character_sort": 22
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 20,
+       "win_count": 0,
+       "rival_character_name": "Edmond Honda",
+       "rival_character_alpha": "E. HONDA",
+       "rival_character_tool_name": "honda",
+       "rival_character_sort": 13
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 21,
+       "win_count": 0,
+       "rival_character_name": "Jamie",
+       "rival_character_alpha": "JAMIE",
+       "rival_character_tool_name": "jamie",
+       "rival_character_sort": 3
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 22,
+       "win_count": 0,
+       "rival_character_name": "Akuma",
+       "rival_character_alpha": "AKUMA",
+       "rival_character_tool_name": "gouki",
+       "rival_character_sort": 23
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 25,
+       "win_count": 0,
+       "rival_character_name": "Sagat",
+       "rival_character_alpha": "SAGAT",
+       "rival_character_tool_name": "sagat",
+       "rival_character_sort": 28
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 26,
+       "win_count": 0,
+       "rival_character_name": "M. Bison",
+       "rival_character_alpha": "M. BISON",
+       "rival_character_tool_name": "vega",
+       "rival_character_sort": 24
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 27,
+       "win_count": 0,
+       "rival_character_name": "Terry",
+       "rival_character_alpha": "TERRY",
+       "rival_character_tool_name": "terry",
+       "rival_character_sort": 25
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 28,
+       "win_count": 0,
+       "rival_character_name": "Mai",
+       "rival_character_alpha": "MAI",
+       "rival_character_tool_name": "mai",
+       "rival_character_sort": 26
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 29,
+       "win_count": 0,
+       "rival_character_name": "Elena",
+       "rival_character_alpha": "ELENA",
+       "rival_character_tool_name": "elena",
+       "rival_character_sort": 27
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 30,
+       "win_count": 0,
+       "rival_character_name": "C. Viper",
+       "rival_character_alpha": "C. VIPER",
+       "rival_character_tool_name": "cviper",
+       "rival_character_sort": 29
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 31,
+       "win_count": 0,
+       "rival_character_name": "Alex",
+       "rival_character_alpha": "ALEX",
+       "rival_character_tool_name": "alex",
+       "rival_character_sort": 30
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 254,
+       "win_count": 0,
+       "rival_character_name": "Random",
+       "rival_character_alpha": "RANDOM",
+       "rival_character_tool_name": "random",
+       "rival_character_sort": 254
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 32,
+       "win_count": 0,
+       "rival_character_name": "Ingrid",
+       "rival_character_alpha": "INGRID",
+       "rival_character_tool_name": "ingrid",
+       "rival_character_sort": 31
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 33,
+       "win_count": 0,
+       "rival_character_name": "Yasmine",
+       "rival_character_alpha": "YASMINE",
+       "rival_character_tool_name": "yasmine",
+       "rival_character_sort": 32
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 34,
+       "win_count": 0,
+       "rival_character_name": "Arjun",
+       "rival_character_alpha": "ARJUN",
+       "rival_character_tool_name": "arjun",
+       "rival_character_sort": 33
+      },
+      {
+       "battle_count": 0,
+       "rival_character_id": 253,
+       "win_count": 0,
+       "rival_character_name": "Any",
+       "rival_character_alpha": "ANY",
+       "rival_character_tool_name": "all",
+       "rival_character_sort": 1
+      }
+     ],
+     "character_name": "Luke",
+     "character_tool_name": "luke",
+     "character_alpha": "LUKE",
+     "character_sort": 2
+    }
+   ],
+   "current_season_id": 14,
+   "season_ids": [
+    14,
+    13,
+    12,
+    11,
+    10,
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ]
+  },
+  "sid": 1000000001,
+  "week_list": [
+   {
+    "value": "0",
+    "label": "Sun"
+   },
+   {
+    "value": "1",
+    "label": "Mon"
+   },
+   {
+    "value": "2",
+    "label": "Tue"
+   },
+   {
+    "value": "3",
+    "label": "Wed"
+   },
+   {
+    "value": "4",
+    "label": "Thu"
+   },
+   {
+    "value": "5",
+    "label": "Fri"
+   },
+   {
+    "value": "6",
+    "label": "Sat"
+   }
+  ],
+  "series_list": [
+   {
+    "value": "1",
+    "label": "Street Fighter",
+    "short": "I"
+   },
+   {
+    "value": "2",
+    "label": "Street Fighter II",
+    "short": "II"
+   },
+   {
+    "value": "3",
+    "label": "Street Fighter Alpha",
+    "short": "Alpha"
+   },
+   {
+    "value": "4",
+    "label": "Street Fighter Alpha 2",
+    "short": "Alpha 2"
+   },
+   {
+    "value": "5",
+    "label": "Street Fighter Alpha 3",
+    "short": "Alpha 3"
+   },
+   {
+    "value": "6",
+    "label": "Street Fighter III",
+    "short": "III"
+   },
+   {
+    "value": "7",
+    "label": "Street Fighter IV",
+    "short": "IV"
+   },
+   {
+    "value": "8",
+    "label": "Street Fighter V",
+    "short": "V"
+   }
+  ],
+  "common": {
+   "statusCode": 200,
+   "isError": false,
+   "loginUser": {
+    "platformId": 1,
+    "shortId": 1000000001,
+    "fighterId": "TestPlayer",
+    "flg": true,
+    "regionId": 2
+   },
+   "appEnv": "prd"
+  },
+  "__lang": "en"
+ },
+ "__N_SSP": true
+}

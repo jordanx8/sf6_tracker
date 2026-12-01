@@ -1,0 +1,1622 @@
+{
+ "fighter_banner_info": {
+  "allow_cross_play": true,
+  "battle_input_type": 0,
+  "custom_room_invite_setting": 1,
+  "enjoy_total_point": 4123,
+  "favorite_character_id": 22,
+  "favorite_character_league_info": {
+   "league_point": 373157,
+   "league_rank": 36,
+   "master_league": 40,
+   "master_rating": 1600,
+   "master_rating_ranking": 75756,
+   "league_rank_info": {
+    "league_rank_name": "Master",
+    "league_rank_number": 1
+   }
+  },
+  "favorite_character_play_point": {
+   "battle_hub": 128445,
+   "fighting_ground": 355687,
+   "world_tour": 220
+  },
+  "friend_request_flag": false,
+  "friendship": 1,
+  "home_id": 186,
+  "inside_rank": 2,
+  "is_circle_invite": true,
+  "is_circle_member": false,
+  "last_play_at": 1796094875,
+  "main_circle": {
+   "circle_id": "redacted",
+   "circle_name": "redacted",
+   "data_exist": true,
+   "emblem": {
+    "emblem_base": 11,
+    "emblem_base_color": 9,
+    "emblem_frame": 2,
+    "emblem_frame_color": 1,
+    "emblem_pattern": 15,
+    "emblem_pattern_color": 10,
+    "emblem_pattern_horizontal_inversion": false,
+    "emblem_pattern_vertical_inversion": false,
+    "emblem_processing": 1,
+    "emblem_symbol1": 40001,
+    "emblem_symbol1_clipping": false,
+    "emblem_symbol1_color": 9,
+    "emblem_symbol1_horizontal_inversion": false,
+    "emblem_symbol1_vertical_inversion": false,
+    "emblem_symbol2": 40082,
+    "emblem_symbol2_clipping": false,
+    "emblem_symbol2_color": 1,
+    "emblem_symbol2_horizontal_inversion": false,
+    "emblem_symbol2_vertical_inversion": false
+   },
+   "leader": {
+    "fighter_id": "TestPlayer",
+    "platform_id": 2,
+    "short_id": 1000000001
+   }
+  },
+  "max_content_play_time": {
+   "content_type": 8,
+   "play_time": 4720513
+  },
+  "mobile_linkage": false,
+  "online_status_info": {
+   "battlehub_admission_restriction": 0,
+   "battlehub_id": "redacted",
+   "battlehub_platform_id": 0,
+   "battlehub_region_id": 0,
+   "battlehub_server_no": 0,
+   "custom_room_master_short_id": 0,
+   "custom_room_platform_id": 0,
+   "custom_room_publish_setting": 1,
+   "custom_room_region_id": 0,
+   "custom_room_required_network_connection_quality": 0,
+   "custom_room_required_pass_code": false,
+   "custom_room_room_id": "redacted",
+   "online_status": 1,
+   "online_status_data": {
+    "online_status_name": "Offline",
+    "online_status_type": 1
+   },
+   "battlehub_region_name": "",
+   "battlehub_formated_server_no": "0000"
+  },
+  "personal_info": {
+   "fighter_id": "TestPlayer",
+   "platform_id": 2,
+   "short_id": 1000000001,
+   "platform_name": "PlayStation",
+   "platform_tool_name": "playstation"
+  },
+  "play_time_zone": {
+   "end_hour": 22,
+   "end_minute": 30,
+   "start_hour": 22,
+   "start_minute": 0
+  },
+  "profile_comment": {
+   "profile_tag_id": 7,
+   "tag_option_id": 0,
+   "profile_tag_name": "Wants to Improve",
+   "profile_tag_option": "redacted"
+  },
+  "title_plate": 10922,
+  "home_name": "redacted",
+  "favorite_character_name": "Akuma",
+  "favorite_character_alpha": "AKUMA",
+  "favorite_character_tool_name": "gouki",
+  "title_data": {
+   "title_data_id": 10922,
+   "title_data_grade_id": 1,
+   "title_data_grade_name": "銅",
+   "title_data_plate_id": 7231,
+   "title_data_plate_name": "redacted",
+   "title_data_val": "redacted"
+  },
+  "is_my_data": true
+ },
+ "current_page": 1,
+ "replay_list": [
+  {
+   "battle_version": 20005000,
+   "is_registered": false,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 0,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373107,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": false,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1592,
+    "master_rating_ranking": 80295,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     1,
+     1
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 1,
+    "character_id": 7,
+    "home_id": 186,
+    "league_point": 83905,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 30,
+      "emblem_base_color": 1,
+      "emblem_frame": 2,
+      "emblem_frame_color": 4,
+      "emblem_pattern": 4,
+      "emblem_pattern_color": 17,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 35012,
+      "emblem_symbol1": 40194,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40001,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "Opponent5",
+      "platform_id": 5,
+      "short_id": 2000000005
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1599,
+    "master_rating_ranking": 77741,
+    "player": {
+     "fighter_id": "Opponent5",
+     "platform_id": 5,
+     "short_id": 2000000005,
+     "platform_name": "CrossPlatform",
+     "platform_tool_name": "cross"
+    },
+    "playing_character_id": 7,
+    "round_results": [
+     0,
+     0
+    ],
+    "title_plate": 10373,
+    "character_name": "JP",
+    "character_tool_name": "jp",
+    "playing_character_name": "JP",
+    "playing_character_tool_name": "jp",
+    "title_data": {
+     "title_data_id": 10373,
+     "title_data_grade_id": 3,
+     "title_data_grade_name": "金",
+     "title_data_plate_id": 7138,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]モダン"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "778CRJFCR",
+   "uploaded_at": 1796089133,
+   "views": 0,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": false,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 0,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373057,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": false,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1583,
+    "master_rating_ranking": 84587,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     1,
+     0,
+     7
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 1,
+    "character_id": 7,
+    "home_id": 186,
+    "league_point": 83945,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 30,
+      "emblem_base_color": 1,
+      "emblem_frame": 2,
+      "emblem_frame_color": 4,
+      "emblem_pattern": 4,
+      "emblem_pattern_color": 17,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 35012,
+      "emblem_symbol1": 40194,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40001,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "Opponent5",
+      "platform_id": 5,
+      "short_id": 2000000005
+     }
+    },
+    "master_league": 40,
+    "master_rating": 1608,
+    "master_rating_ranking": 57040,
+    "player": {
+     "fighter_id": "Opponent5",
+     "platform_id": 5,
+     "short_id": 2000000005,
+     "platform_name": "CrossPlatform",
+     "platform_tool_name": "cross"
+    },
+    "playing_character_id": 7,
+    "round_results": [
+     0,
+     1,
+     0
+    ],
+    "title_plate": 10373,
+    "character_name": "JP",
+    "character_tool_name": "jp",
+    "playing_character_name": "JP",
+    "playing_character_tool_name": "jp",
+    "title_data": {
+     "title_data_id": 10373,
+     "title_data_grade_id": 3,
+     "title_data_grade_name": "金",
+     "title_data_plate_id": 7138,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]モダン"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "PNAGYMP38",
+   "uploaded_at": 1796089022,
+   "views": 0,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": false,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 0,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373097,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": false,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1591,
+    "master_rating_ranking": 80721,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     1,
+     0,
+     0
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 1,
+    "character_id": 7,
+    "home_id": 186,
+    "league_point": 83695,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 30,
+      "emblem_base_color": 1,
+      "emblem_frame": 2,
+      "emblem_frame_color": 4,
+      "emblem_pattern": 4,
+      "emblem_pattern_color": 17,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 35012,
+      "emblem_symbol1": 40194,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40001,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "Opponent5",
+      "platform_id": 5,
+      "short_id": 2000000005
+     }
+    },
+    "master_league": 40,
+    "master_rating": 1600,
+    "master_rating_ranking": 74752,
+    "player": {
+     "fighter_id": "Opponent5",
+     "platform_id": 5,
+     "short_id": 2000000005,
+     "platform_name": "CrossPlatform",
+     "platform_tool_name": "cross"
+    },
+    "playing_character_id": 7,
+    "round_results": [
+     0,
+     8,
+     6
+    ],
+    "title_plate": 10373,
+    "character_name": "JP",
+    "character_tool_name": "jp",
+    "playing_character_name": "JP",
+    "playing_character_tool_name": "jp",
+    "title_data": {
+     "title_data_id": 10373,
+     "title_data_grade_id": 3,
+     "title_data_grade_name": "金",
+     "title_data_plate_id": 7138,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]モダン"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "YV3YUTCHR",
+   "uploaded_at": 1796088840,
+   "views": 0,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": false,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 0,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373047,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": false,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1583,
+    "master_rating_ranking": 84579,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     0,
+     1,
+     1
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 0,
+    "character_id": 1,
+    "home_id": 999,
+    "league_point": 47789,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": false,
+     "emblem": {
+      "emblem_base": 0,
+      "emblem_base_color": 0,
+      "emblem_frame": 0,
+      "emblem_frame_color": 0,
+      "emblem_pattern": 0,
+      "emblem_pattern_color": 0,
+      "emblem_pattern_horizontal_inversion": false,
+      "emblem_pattern_vertical_inversion": false,
+      "emblem_processing": 0,
+      "emblem_symbol1": 0,
+      "emblem_symbol1_clipping": false,
+      "emblem_symbol1_color": 0,
+      "emblem_symbol1_horizontal_inversion": false,
+      "emblem_symbol1_vertical_inversion": false,
+      "emblem_symbol2": 0,
+      "emblem_symbol2_clipping": false,
+      "emblem_symbol2_color": 0,
+      "emblem_symbol2_horizontal_inversion": false,
+      "emblem_symbol2_vertical_inversion": false
+     },
+     "leader": {
+      "fighter_id": "Opponent17",
+      "platform_id": 0,
+      "short_id": 2000000017
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1563,
+    "master_rating_ranking": 99624,
+    "player": {
+     "fighter_id": "Opponent18",
+     "platform_id": 1,
+     "short_id": 2000000018,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 1,
+    "round_results": [
+     1,
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10001,
+    "character_name": "Ryu",
+    "character_tool_name": "ryu",
+    "playing_character_name": "Ryu",
+    "playing_character_tool_name": "ryu",
+    "title_data": {
+     "title_data_id": 10001,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 122,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "TX8QNBRPE",
+   "uploaded_at": 1796088422,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 372997,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1575,
+    "master_rating_ranking": 89838,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     2000000017,
+     6,
+     1
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 1,
+    "home_id": 999,
+    "league_point": 47829,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 2000000017,
+      "emblem_base_color": 2000000017,
+      "emblem_frame": 2000000017,
+      "emblem_frame_color": 2000000017,
+      "emblem_pattern": 2000000017,
+      "emblem_pattern_color": 2000000017,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 2000000017,
+      "emblem_symbol1": 2000000017,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 2000000017,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 2000000017,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 2000000017,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "Opponent17",
+      "platform_id": 2000000017,
+      "short_id": 2000000017
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1571,
+    "master_rating_ranking": 92845,
+    "player": {
+     "fighter_id": "Opponent18",
+     "platform_id": 1,
+     "short_id": 2000000018,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 1,
+    "round_results": [
+     1,
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10001,
+    "character_name": "Ryu",
+    "character_tool_name": "ryu",
+    "playing_character_name": "Ryu",
+    "playing_character_tool_name": "ryu",
+    "title_data": {
+     "title_data_id": 10001,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 122,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "4PRUA3PG4",
+   "uploaded_at": 1796088285,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373037,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1583,
+    "master_rating_ranking": 84574,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     5,
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 1,
+    "home_id": 999,
+    "league_point": 47579,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 2000000017,
+      "emblem_base_color": 2000000017,
+      "emblem_frame": 2000000017,
+      "emblem_frame_color": 2000000017,
+      "emblem_pattern": 2000000017,
+      "emblem_pattern_color": 2000000017,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 2000000017,
+      "emblem_symbol1": 2000000017,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 2000000017,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 2000000017,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 2000000017,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "Opponent17",
+      "platform_id": 2000000017,
+      "short_id": 2000000017
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1563,
+    "master_rating_ranking": 99604,
+    "player": {
+     "fighter_id": "Opponent18",
+     "platform_id": 1,
+     "short_id": 2000000018,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 1,
+    "round_results": [
+     2000000017,
+     1,
+     1
+    ],
+    "title_plate": 10001,
+    "character_name": "Ryu",
+    "character_tool_name": "ryu",
+    "playing_character_name": "Ryu",
+    "playing_character_tool_name": "ryu",
+    "title_data": {
+     "title_data_id": 10001,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 122,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "HAPHT4QYS",
+   "uploaded_at": 1796088140,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 372987,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1578,
+    "master_rating_ranking": 87769,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     5,
+     7
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 6,
+    "home_id": 186,
+    "league_point": 25210,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 30,
+      "emblem_base_color": 10,
+      "emblem_frame": 1,
+      "emblem_frame_color": 3,
+      "emblem_pattern": 1,
+      "emblem_pattern_color": 1,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40146,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 1,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40122,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 8,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": true
+     },
+     "leader": {
+      "fighter_id": "Opponent29",
+      "platform_id": 5,
+      "short_id": 2000000029
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1445,
+    "master_rating_ranking": 372312,
+    "player": {
+     "fighter_id": "Opponent30",
+     "platform_id": 5,
+     "short_id": 2000000030,
+     "platform_name": "CrossPlatform",
+     "platform_tool_name": "cross"
+    },
+    "playing_character_id": 6,
+    "round_results": [
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10174,
+    "character_name": "Zangief",
+    "character_tool_name": "zangief",
+    "playing_character_name": "Zangief",
+    "playing_character_tool_name": "zangief",
+    "title_data": {
+     "title_data_id": 10174,
+     "title_data_grade_id": 3,
+     "title_data_grade_name": "金",
+     "title_data_plate_id": 7028,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "BUPWVNVWK",
+   "uploaded_at": 1796087543,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 372937,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1573,
+    "master_rating_ranking": 91259,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     1,
+     8
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 6,
+    "home_id": 186,
+    "league_point": 25250,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 30,
+      "emblem_base_color": 10,
+      "emblem_frame": 1,
+      "emblem_frame_color": 3,
+      "emblem_pattern": 1,
+      "emblem_pattern_color": 1,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40146,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 1,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40122,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 8,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": true
+     },
+     "leader": {
+      "fighter_id": "Opponent29",
+      "platform_id": 5,
+      "short_id": 2000000029
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1450,
+    "master_rating_ranking": 363551,
+    "player": {
+     "fighter_id": "Opponent30",
+     "platform_id": 5,
+     "short_id": 2000000030,
+     "platform_name": "CrossPlatform",
+     "platform_tool_name": "cross"
+    },
+    "playing_character_id": 6,
+    "round_results": [
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10174,
+    "character_name": "Zangief",
+    "character_tool_name": "zangief",
+    "playing_character_name": "Zangief",
+    "playing_character_tool_name": "zangief",
+    "title_data": {
+     "title_data_id": 10174,
+     "title_data_grade_id": 3,
+     "title_data_grade_name": "金",
+     "title_data_plate_id": 7028,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "7TWN8XDX3",
+   "uploaded_at": 1796087439,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 372977,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1582,
+    "master_rating_ranking": 74241,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     2000000017,
+     2000000017
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 27,
+    "home_id": 84,
+    "league_point": 65868,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 5,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 18,
+      "emblem_pattern_color": 9,
+      "emblem_pattern_horizontal_inversion": true,
+      "emblem_pattern_vertical_inversion": true,
+      "emblem_processing": 35007,
+      "emblem_symbol1": 40022,
+      "emblem_symbol1_clipping": true,
+      "emblem_symbol1_color": 4,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40001,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 4,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "Opponent37",
+      "platform_id": 5,
+      "short_id": 2000000037
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1545,
+    "master_rating_ranking": 106691,
+    "player": {
+     "fighter_id": "Opponent38",
+     "platform_id": 2,
+     "short_id": 2000000038,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 27,
+    "round_results": [
+     1,
+     1
+    ],
+    "title_plate": 10018,
+    "character_name": "Terry",
+    "character_tool_name": "terry",
+    "playing_character_name": "Terry",
+    "playing_character_tool_name": "terry",
+    "title_data": {
+     "title_data_id": 10018,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 6,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "YLJ8LAR95",
+   "uploaded_at": 1795469059,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  },
+  {
+   "battle_version": 20005000,
+   "is_registered": 2000000017,
+   "player1_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 22,
+    "home_id": 186,
+    "league_point": 373017,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 9,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 15,
+      "emblem_pattern_color": 10,
+      "emblem_pattern_horizontal_inversion": 2000000017,
+      "emblem_pattern_vertical_inversion": 2000000017,
+      "emblem_processing": 1,
+      "emblem_symbol1": 40001,
+      "emblem_symbol1_clipping": 2000000017,
+      "emblem_symbol1_color": 9,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40082,
+      "emblem_symbol2_clipping": 2000000017,
+      "emblem_symbol2_color": 1,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "TestPlayer",
+      "platform_id": 2,
+      "short_id": 1000000001
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1591,
+    "master_rating_ranking": 69990,
+    "player": {
+     "fighter_id": "TestPlayer",
+     "platform_id": 2,
+     "short_id": 1000000001,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 22,
+    "round_results": [
+     2000000017,
+     6,
+     2000000017
+    ],
+    "title_plate": 10922,
+    "character_name": "Akuma",
+    "character_tool_name": "gouki",
+    "playing_character_name": "Akuma",
+    "playing_character_tool_name": "gouki",
+    "title_data": {
+     "title_data_id": 10922,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 7231,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "player2_info": {
+    "allow_cross_play": true,
+    "battle_input_type": 2000000017,
+    "character_id": 27,
+    "home_id": 84,
+    "league_point": 65618,
+    "league_rank": 36,
+    "main_circle": {
+     "circle_id": "redacted",
+     "circle_name": "redacted",
+     "data_exist": 2000000017,
+     "emblem": {
+      "emblem_base": 11,
+      "emblem_base_color": 5,
+      "emblem_frame": 2,
+      "emblem_frame_color": 1,
+      "emblem_pattern": 18,
+      "emblem_pattern_color": 9,
+      "emblem_pattern_horizontal_inversion": true,
+      "emblem_pattern_vertical_inversion": true,
+      "emblem_processing": 35007,
+      "emblem_symbol1": 40022,
+      "emblem_symbol1_clipping": true,
+      "emblem_symbol1_color": 4,
+      "emblem_symbol1_horizontal_inversion": 2000000017,
+      "emblem_symbol1_vertical_inversion": 2000000017,
+      "emblem_symbol2": 40001,
+      "emblem_symbol2_clipping": true,
+      "emblem_symbol2_color": 4,
+      "emblem_symbol2_horizontal_inversion": 2000000017,
+      "emblem_symbol2_vertical_inversion": 2000000017
+     },
+     "leader": {
+      "fighter_id": "Opponent37",
+      "platform_id": 5,
+      "short_id": 2000000037
+     }
+    },
+    "master_league": 36,
+    "master_rating": 1536,
+    "master_rating_ranking": 117802,
+    "player": {
+     "fighter_id": "Opponent38",
+     "platform_id": 2,
+     "short_id": 2000000038,
+     "platform_name": "PlayStation",
+     "platform_tool_name": "playstation"
+    },
+    "playing_character_id": 27,
+    "round_results": [
+     1,
+     2000000017,
+     1
+    ],
+    "title_plate": 10018,
+    "character_name": "Terry",
+    "character_tool_name": "terry",
+    "playing_character_name": "Terry",
+    "playing_character_tool_name": "terry",
+    "title_data": {
+     "title_data_id": 10018,
+     "title_data_grade_id": 1,
+     "title_data_grade_name": "銅",
+     "title_data_plate_id": 6,
+     "title_data_plate_name": "redacted",
+     "title_data_val": "redacted"
+    },
+    "battle_input_type_name": "[t]クラシック"
+   },
+   "replay_battle_sub_type": 1,
+   "replay_battle_type": 1,
+   "replay_id": "6TSG5PL3F",
+   "uploaded_at": 1795468941,
+   "views": 2000000017,
+   "replay_battle_type_name": "Ranked Match",
+   "replay_battle_sub_type_name": "[t]サブタイプなし"
+  }
+ ],
+ "total_page": 10,
+ "sid": 1000000001,
+ "common": {
+  "statusCode": 200,
+  "isError": 2000000017,
+  "loginUser": {
+   "platformId": 1,
+   "shortId": 1000000001,
+   "fighterId": "TestPlayer",
+   "flg": true,
+   "regionId": 2
+  },
+  "appEnv": "prd"
+ },
+ "__lang": "en"
+}

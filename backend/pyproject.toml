@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sf6-tracker"
+version = "0.1.0"
+description = "Street Fighter 6 match tracker (LPP6 replacement)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "pydantic>=2.8",
+    "pywebview>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.10"]
+
+[project.scripts]
+sf6_tracker = "sf6_tracker.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["sf6_tracker*"]
+
+[tool.setuptools.package-data]
+sf6_tracker = ["migrations/*.sql", "refdata/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

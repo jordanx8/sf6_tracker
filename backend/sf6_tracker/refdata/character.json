@@ -1,0 +1,226 @@
+[
+ {
+  "character_id": 1,
+  "alpha": "RYU",
+  "tool_name": "ryu",
+  "sort": 12,
+  "name": "RYU"
+ },
+ {
+  "character_id": 2,
+  "alpha": "LUKE",
+  "tool_name": "luke",
+  "sort": 2,
+  "name": "LUKE"
+ },
+ {
+  "character_id": 3,
+  "alpha": "KIMBERLY",
+  "tool_name": "kimberly",
+  "sort": 5,
+  "name": "KIMBERLY"
+ },
+ {
+  "character_id": 4,
+  "alpha": "CHUN-LI",
+  "tool_name": "chunli",
+  "sort": 17,
+  "name": "CHUN-LI"
+ },
+ {
+  "character_id": 5,
+  "alpha": "MANON",
+  "tool_name": "manon",
+  "sort": 4,
+  "name": "MANON"
+ },
+ {
+  "character_id": 6,
+  "alpha": "ZANGIEF",
+  "tool_name": "zangief",
+  "sort": 18,
+  "name": "ZANGIEF"
+ },
+ {
+  "character_id": 7,
+  "alpha": "JP",
+  "tool_name": "jp",
+  "sort": 8,
+  "name": "JP"
+ },
+ {
+  "character_id": 8,
+  "alpha": "DHALSIM",
+  "tool_name": "dhalsim",
+  "sort": 19,
+  "name": "DHALSIM"
+ },
+ {
+  "character_id": 9,
+  "alpha": "CAMMY",
+  "tool_name": "cammy",
+  "sort": 11,
+  "name": "CAMMY"
+ },
+ {
+  "character_id": 10,
+  "alpha": "KEN",
+  "tool_name": "ken",
+  "sort": 16,
+  "name": "KEN"
+ },
+ {
+  "character_id": 11,
+  "alpha": "DEE JAY",
+  "tool_name": "deejay",
+  "sort": 10,
+  "name": "DEE JAY"
+ },
+ {
+  "character_id": 12,
+  "alpha": "LILY",
+  "tool_name": "lily",
+  "sort": 7,
+  "name": "LILY"
+ },
+ {
+  "character_id": 13,
+  "alpha": "A.K.I.",
+  "tool_name": "aki",
+  "sort": 21,
+  "name": "A.K.I."
+ },
+ {
+  "character_id": 14,
+  "alpha": "RASHID",
+  "tool_name": "rashid",
+  "sort": 20,
+  "name": "RASHID"
+ },
+ {
+  "character_id": 15,
+  "alpha": "BLANKA",
+  "tool_name": "blanka",
+  "sort": 14,
+  "name": "BLANKA"
+ },
+ {
+  "character_id": 16,
+  "alpha": "JURI",
+  "tool_name": "juri",
+  "sort": 9,
+  "name": "JURI"
+ },
+ {
+  "character_id": 17,
+  "alpha": "MARISA",
+  "tool_name": "marisa",
+  "sort": 6,
+  "name": "MARISA"
+ },
+ {
+  "character_id": 18,
+  "alpha": "GUILE",
+  "tool_name": "guile",
+  "sort": 15,
+  "name": "GUILE"
+ },
+ {
+  "character_id": 19,
+  "alpha": "ED",
+  "tool_name": "ed",
+  "sort": 22,
+  "name": "ED"
+ },
+ {
+  "character_id": 20,
+  "alpha": "E.HONDA",
+  "tool_name": "honda",
+  "sort": 13,
+  "name": "E.HONDA"
+ },
+ {
+  "character_id": 21,
+  "alpha": "JAMIE",
+  "tool_name": "jamie",
+  "sort": 3,
+  "name": "JAMIE"
+ },
+ {
+  "character_id": 22,
+  "alpha": "GOUKI",
+  "tool_name": "gouki",
+  "sort": 23,
+  "name": "AKUMA"
+ },
+ {
+  "character_id": 26,
+  "alpha": "VEGA",
+  "tool_name": "vega",
+  "sort": 24,
+  "name": "M.BISON"
+ },
+ {
+  "character_id": 27,
+  "alpha": "TERRY",
+  "tool_name": "terry",
+  "sort": 25,
+  "name": "TERRY"
+ },
+ {
+  "character_id": 28,
+  "alpha": "MAI",
+  "tool_name": "mai",
+  "sort": 26,
+  "name": "MAI"
+ },
+ {
+  "character_id": 29,
+  "alpha": "ELENA",
+  "tool_name": "elena",
+  "sort": 26,
+  "name": "ELENA"
+ },
+ {
+  "character_id": 25,
+  "alpha": "SAGAT",
+  "tool_name": "sagat",
+  "sort": 28,
+  "name": "SAGAT"
+ },
+ {
+  "character_id": 30,
+  "alpha": "C.VIPER",
+  "tool_name": "cviper",
+  "sort": 29,
+  "name": "C.VIPER"
+ },
+ {
+  "character_id": 31,
+  "alpha": "ALEX",
+  "tool_name": "alex",
+  "sort": 30,
+  "name": "ALEX"
+ },
+ {
+  "character_id": 32,
+  "alpha": "INGRID",
+  "tool_name": "ingrid",
+  "sort": 31,
+  "name": "INGRID"
+ },
+ {
+  "character_id": 33,
+  "alpha": "YASMINE",
+  "tool_name": "yasmine",
+  "sort": 32,
+  "name": "YASMINE"
+ },
+ {
+  "character_id": 34,
+  "alpha": "ARJUN",
+  "tool_name": "arjun",
+  "sort": 33,
+  "name": "ARJUN"
+ }
+]
