@@ -23,5 +23,9 @@ Write-Host '==> Packaging with PyInstaller'
 & .venv\Scripts\python -m PyInstaller --noconfirm --clean --distpath dist --workpath build packaging\sf6_tracker.spec
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
 
+# .NET config next to the exe: lets pythonnet load its DLLs even when the files carry
+# Windows' "downloaded from the internet" mark (see packaging\sf6_tracker.exe.config).
+Copy-Item packaging\sf6_tracker.exe.config dist\sf6_tracker\sf6_tracker.exe.config -Force
+
 Write-Host ''
 Write-Host "Done: $root\dist\sf6_tracker\sf6_tracker.exe"

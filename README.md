@@ -116,6 +116,7 @@ You can turn the check off in **Settings → Updates**.
 | Logged in but nothing syncs | After the Capcom login, make sure you picked your platform on Buckler's "select platform" page. |
 | "Fail fetch" in the status bar | Buckler may be down or under maintenance. The app retries automatically, backing off up to 5 minutes. |
 | "Couldn't check for updates" in Settings | You're offline, or GitHub is rate-limiting. The app works normally; download releases from the Releases page instead. |
+| v0.2.0 crashes at launch with "Failed to resolve Python.Runtime.Loader.Initialize" | Windows blocked the downloaded files. Use v0.2.1 or later, which fixes this. For v0.2.0, right-click the zip → Properties → **Unblock** before extracting. |
 | Nothing opens when you launch it | It may already be running; launching again brings the open window to the front. Logs are in `%LOCALAPPDATA%\sf6_tracker\logs`. |
 
 Found a bug or have an idea? [Open an issue](https://github.com/jordanx8/sf6_tracker/issues).

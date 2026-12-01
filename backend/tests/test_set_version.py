@@ -57,3 +57,12 @@ def test_package_release_rejects_bad_tag_or_missing_build(tmp_path):
         package_release.package("0.2.0", app=tmp_path, out=tmp_path / "r")
     with pytest.raises(FileNotFoundError):
         package_release.package("v0.2.0", app=tmp_path / "nope", out=tmp_path / "r")
+
+
+def test_build_ships_dotnet_config_next_to_exe():
+    """Downloaded releases are internet-marked; .NET must be allowed to load bundled DLLs."""
+    root = Path(__file__).resolve().parents[2]
+    config = (root / "packaging" / "sf6_tracker.exe.config").read_text(encoding="utf-8")
+    assert '<loadFromRemoteSources enabled="true" />' in config
+    build = (root / "scripts" / "build.ps1").read_text(encoding="utf-8")
+    assert r"dist\sf6_tracker\sf6_tracker.exe.config" in build

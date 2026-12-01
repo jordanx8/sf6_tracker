@@ -29,10 +29,11 @@ def transport(status=200, payload=None, calls=None, exc=None):
 def test_version_is_single_source(tmp_path):
     import importlib.metadata as md
 
-    assert __version__ == "0.2.0" == md.version("sf6-tracker")
+    assert updates.parse_version(__version__) is not None
+    assert md.version("sf6-tracker") == __version__
     app = create_app(get_paths(tmp_path / "d"), static_dir=None)
     with TestClient(app) as c:
-        assert c.get("/api/health").json()["version"] == "0.2.0"
+        assert c.get("/api/health").json()["version"] == __version__
 
 
 # ------------------------------------------------------------ 2.2 comparison + check

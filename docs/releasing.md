@@ -77,6 +77,13 @@ launch". It runs once per launch, sends no user data (User-Agent
 `sf6-tracker-update-check`, no cookies or tokens), and failures are shown only in
 Settings.
 
+**Downloaded-file mark:** extracting a downloaded zip marks every file as "from
+the internet", and .NET Framework won't load marked DLLs by default. That broke
+v0.2.0 ("Failed to resolve Python.Runtime.Loader.Initialize"). Since v0.2.1,
+`scripts/build.ps1` puts `sf6_tracker.exe.config` (from `packaging/`) next to the
+exe, with `loadFromRemoteSources` enabled for this app only. A test checks the
+build still ships it.
+
 **Windows SmartScreen:** the exe isn't code-signed, so the first launch of a new
 download may show "Windows protected your PC". Choose More info → Run anyway.
 
