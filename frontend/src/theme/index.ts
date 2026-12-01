@@ -4,7 +4,7 @@ import { tokens } from './tokens'
 export { tokens, resultColor, deltaColor } from './tokens'
 export { chart, tooltipStyle } from './chart'
 
-// The MUI theme is derived entirely from the Midnight tokens.
+// The MUI theme is derived entirely from the Versus tokens.
 export const theme = createTheme({
   palette: {
     mode: 'dark',

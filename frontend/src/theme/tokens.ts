@@ -1,30 +1,35 @@
-// Midnight design tokens (design D1). Screens and charts use these roles,
+// Versus design tokens (versus-theme-and-icon D1): blue is you, red is them. Screens and charts use these roles,
 // never raw colors. Contrast is checked in theme.test.ts.
 
 export const tokens = {
   bg: {
-    page: '#0d1220',
-    card: '#141b2e',
-    raised: '#1a2238',
-    rail: '#0a0f1b',
+    page: '#08090d',
+    card: '#13141a',
+    raised: '#1c1e26',
+    rail: '#0c0d12',
   },
-  border: '#24304a',
-  borderStrong: '#3a4870',
+  border: '#262833',
+  borderStrong: '#33364a',
   text: {
-    primary: '#dbe4f5',
-    secondary: '#9aa8c7',
-    muted: '#7f8db0',
+    primary: '#eef1f8',
+    secondary: '#a7adbd',
+    muted: '#80879a',
   },
-  accent: '#4f8cff',
-  win: '#4f8cff',
-  loss: '#e2647a',
-  gain: '#4fd1a5',
-  live: '#4fd1a5',
-  draw: '#8a94ad',
-  warn: '#f2b75b',
+  accent: '#3d8bff',
+  win: '#3d8bff',
+  loss: '#ff4057',
+  /** The user's side of any you-versus-opponent comparison. */
+  you: '#3d8bff',
+  /** The opponent's side (names, scouting card, their wins). */
+  them: '#ff4057',
+  gain: '#4ade80',
+  live: '#4ade80',
+  draw: '#8a8f9e',
+  warn: '#ffc857',
+  highlight: '#94dbfb',
   input: {
     modern: '#b48cff',
-    classic: '#9aa8c7',
+    classic: '#a7adbd',
   },
   font: {
     sans: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif',

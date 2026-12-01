@@ -1,5 +1,5 @@
 // Heat-grid / calendar color scale (design D4).
-// 50% is neutral; below leans to the loss color, above to the win color.
+// 50% is neutral; below leans to the opponent color, above to the you color.
 // Fewer matches -> fainter (closer to the card surface).
 import { tokens } from '../theme/tokens'
 import { contrastRatio, mix } from './contrast'
@@ -25,7 +25,7 @@ export function heatCell(winRate: number | null, matches: number): HeatCell {
     return { background: tokens.bg.card, color: tokens.text.muted, confidence: 0, lean: 0 }
   }
   const lean = Math.max(-1, Math.min(1, (winRate - 50) / 35))
-  const target = lean >= 0 ? tokens.win : tokens.loss
+  const target = lean >= 0 ? tokens.you : tokens.them
   const full = mix(tokens.bg.raised, target, Math.abs(lean) * 0.6)
   const confidence = confidenceFor(matches)
   const background = mix(tokens.bg.card, full, confidence)

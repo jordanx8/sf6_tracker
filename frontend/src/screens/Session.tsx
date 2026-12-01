@@ -153,7 +153,7 @@ export function ScoutingCard({ data, chars, showName, onOpen }: {
   if (!o) return <Card title="Last opponent"><Empty>No matches yet.</Empty></Card>
   const mains = topMains(o.character_usage, data.phase)
   return (
-    <Card title="Last opponent" accent>
+    <Card title="Last opponent" outline={tokens.them} testId="scouting-card">
       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 2 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: 17, fontWeight: 500 }}>
@@ -165,7 +165,13 @@ export function ScoutingCard({ data, chars, showName, onOpen }: {
         </Box>
         <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
           <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>Overall record</Typography>
-          <Num size={24}><span data-testid="scouting-record">{o.head_to_head.wins} - {o.head_to_head.losses}</span></Num>
+          <Num size={24}>
+            <span data-testid="scouting-record">
+              <Box component="span" sx={{ color: tokens.you }} data-testid="record-you">{o.head_to_head.wins}</Box>
+              {' - '}
+              <Box component="span" sx={{ color: tokens.them }} data-testid="record-them">{o.head_to_head.losses}</Box>
+            </span>
+          </Num>
         </Box>
       </Stack>
       <Typography sx={{ fontSize: 12, color: tokens.text.muted, mt: 1.5 }}>Mains this phase</Typography>

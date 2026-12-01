@@ -60,7 +60,7 @@ function DrillDown({ filters, sel, chars, onClear }: { filters: Filters; sel: Se
         <Stack key={b.replay_id} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.4 }}>
           <ResultBadge result={b.result} />
           <Num>{b.my_round_wins}-{b.opponent_round_wins}</Num>
-          <Typography sx={{ fontSize: 13, color: tokens.accent, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.opponent_name}</Typography>
+          <Typography sx={{ fontSize: 13, color: tokens.them, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.opponent_name}</Typography>
         </Stack>
       ))}
     </Card>
@@ -130,7 +130,7 @@ export default function Matchups() {
       {opponentId && rec && (
         <Alert severity="info" sx={{ mb: 1.5 }}
           action={<IconButton size="small" aria-label="Clear opponent" onClick={() => setParams({})}><CloseIcon fontSize="small" /></IconButton>}>
-          Head-to-head vs <b>{opponentName}</b>: {rec.wins} W - {rec.losses} L{rec.draws ? ` - ${rec.draws} D` : ''} ({pct(rec.win_rate)}) in the selected range
+          Head-to-head vs <Box component="b" sx={{ color: tokens.them }}>{opponentName}</Box>: {rec.wins} W - {rec.losses} L{rec.draws ? ` - ${rec.draws} D` : ''} ({pct(rec.win_rate)}) in the selected range
         </Alert>
       )}
       <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'minmax(0, 1.7fr) minmax(300px, 1fr)', alignItems: 'stretch' }}>

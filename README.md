@@ -25,7 +25,7 @@ that can import your LPP6 history.
 The Session screen is shown at the top of this page.
 
 ### Matchups: where you win and where you don't
-- A **heat grid** of your characters against every character you've faced: blue for winning, rose for losing, fainter where you've played fewer games.
+- A **heat grid** of your characters against every character you've faced: blue for winning, red for losing, fainter where you've played fewer games.
 - Click a cell for that matchup's record, sets and latest games. The battle log below narrows to it.
 - A full **battle log** with search, viewable as individual matches, consecutive sets, or totals per opponent, plus win rates by character, league, day and time of day.
 

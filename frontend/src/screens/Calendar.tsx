@@ -157,7 +157,7 @@ export default function Calendar() {
           <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'minmax(0, 1.7fr) minmax(280px, 1fr)', alignItems: 'stretch' }}>
             <Card title={`Days played · ${played} of ${elapsed}${elapsed < days.length ? ' so far' : ''}`} accent>
               <DayHeatmap days={days} />
-              <Typography sx={{ fontSize: 11, color: tokens.text.muted, mt: 1 }}>Color = win rate (blue winning, rose losing) · fainter = fewer games · hover a day for details</Typography>
+              <Typography sx={{ fontSize: 11, color: tokens.text.muted, mt: 1 }}>Color = win rate (blue winning, red losing) · fainter = fewer games · hover a day for details</Typography>
               <Typography sx={{ fontSize: 12, color: tokens.text.muted, mt: 2, mb: 0.75 }}>Hour of day</Typography>
               <HourStrip rows={hours.data ?? []} />
             </Card>

@@ -77,3 +77,16 @@ Python or Node installed. Close any running copy first, because Windows locks
 the exe.
 
 To publish a release, see [releasing.md](releasing.md).
+
+## App icon
+
+The icon source is `packaging\icon\icon.svg`. After changing it, update the
+matching geometry in `scripts\make_icon.py` and regenerate the outputs:
+
+```powershell
+.venv\Scripts\python scripts\make_icon.py
+```
+
+This writes `packaging\icon\sf6_tracker.ico` (16 to 256 px, used for the exe),
+`frontend\public\favicon.png` and `frontend\src\assets\app-icon.svg` (the left
+rail). The outputs are committed, so normal builds don't need Pillow.

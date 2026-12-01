@@ -11,6 +11,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api } from './api/client'
 import type { SyncStatus } from './api/types'
+import { AppMark } from './components/AppMark'
 import { ImportDialog } from './components/ImportDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import { UpdateBanner } from './components/UpdateBanner'
@@ -137,6 +138,7 @@ export default function App() {
       <UpdateBanner />
       <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
         <Stack sx={{ width: 56, bgcolor: tokens.bg.rail, alignItems: 'center', py: 1.5, borderRight: `1px solid ${tokens.border}` }} spacing={1}>
+          <AppMark />
           {RAIL.map((s) => <RailLink key={s.id} id={s.id} icon={s.icon} />)}
           <Box sx={{ flex: 1 }} />
           <LoginButton status={sync} />

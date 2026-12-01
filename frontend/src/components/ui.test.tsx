@@ -8,7 +8,8 @@ import type { BattleLogResponse, Character, MonitorData, SeasonList } from '../a
 import { Headline, MomentumCard, ScoutingCard, SetStrip } from '../screens/Session'
 import { JourneyChart } from '../screens/Journey'
 import { momentum } from '../lib/momentum'
-import { theme } from '../theme'
+import { theme, tokens } from '../theme'
+import { AppMark } from './AppMark'
 import { Num, OpponentName, ResultBadge, SetMarker } from './common'
 import { defaultFilters, toApiFilters, type FilterState } from './filterControls'
 import { FilterChips } from './FilterChips'
@@ -31,6 +32,16 @@ const seasons: SeasonList = {
     { phase_id: 13, start_at: 1785567600, end_at: 1793516399, closed: true, has_snapshot: true },
   ],
 }
+
+// ------------------------------------------------------------ app icon
+
+describe('AppMark', () => {
+  it('shows the app icon with an accessible name', () => {
+    wrap(<AppMark />)
+    const img = screen.getByRole('img', { name: 'SF6 Tracker' })
+    expect(img.getAttribute('src')).toMatch(/app-icon|svg/)
+  })
+})
 
 // ------------------------------------------------------------ 1.3 / 1.5
 
@@ -194,6 +205,18 @@ describe('Session pieces', () => {
     expect(screen.getByTestId('scouting-record')).toHaveTextContent('6 - 3')
     expect(screen.getByTestId('scouting-mains')).toHaveTextContent('INGRID 1,718 (peak 1,740)')
     expect(screen.getByTestId('opponent-name')).toHaveTextContent('Opponent_A')
+  })
+
+  it('scouting card is outlined in the opponent color and splits the record you/them', () => {
+    wrap(<ScoutingCard data={monitor} chars={CHARS} showName />)
+    const toRgb = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16)
+      return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`
+    }
+    expect(getComputedStyle(screen.getByTestId('scouting-card')).borderColor).toBe(toRgb(tokens.them))
+    expect(getComputedStyle(screen.getByTestId('record-you')).color).toBe(toRgb(tokens.you))
+    expect(getComputedStyle(screen.getByTestId('record-them')).color).toBe(toRgb(tokens.them))
+    expect(getComputedStyle(screen.getByTestId('opponent-name')).color).toBe(toRgb(tokens.them))
   })
 
   it('scouting card respects the name toggle', () => {

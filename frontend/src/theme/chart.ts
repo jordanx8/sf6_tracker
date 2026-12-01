@@ -1,4 +1,5 @@
 // Token values in the shapes Recharts and inline SVG want.
+import { mix } from '../lib/contrast'
 import { tokens } from './tokens'
 
 export const chart = {
@@ -14,13 +15,22 @@ export const chart = {
     borderRadius: tokens.radius.control,
     fontSize: 12,
   },
-  band: ['#17213a', '#141b2e'] as const, // alternating league band fills
+  // Alternating league band fills: two near-black steps between card and raised.
+  band: [mix(tokens.bg.card, tokens.bg.raised, 0.6), tokens.bg.card] as const,
   bandLabel: tokens.text.muted,
   streak: tokens.gain,
   best: tokens.gain,
   low: tokens.loss,
   // Categorical series for gauge breakdowns (Drive / SA usage).
-  series: ['#4f8cff', '#e2647a', '#f2b75b', '#4fd1a5', '#5fc3f0', '#b48cff', '#8a94ad'] as const,
+  series: [
+    tokens.you,
+    tokens.them,
+    tokens.warn,
+    tokens.gain,
+    tokens.highlight,
+    tokens.input.modern,
+    tokens.draw,
+  ] as const,
 }
 
 export const tooltipStyle = {

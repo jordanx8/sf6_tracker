@@ -29,19 +29,23 @@ export function Num({ children, size, color, weight = 500 }: {
   )
 }
 
-export function Card({ title, chips, children, action, sx, accent }: {
+export function Card({ title, chips, children, action, sx, accent, outline, testId }: {
   title?: ReactNode
   chips?: (string | null | undefined)[]
   children: ReactNode
   action?: ReactNode
   sx?: object
   accent?: boolean
+  /** Border color override, e.g. tokens.them for the opponent's card. */
+  outline?: string
+  testId?: string
 }) {
   return (
     <Box
+      data-testid={testId}
       sx={{
         bgcolor: tokens.bg.card,
-        border: `1px solid ${accent ? tokens.borderStrong : tokens.border}`,
+        border: `1px solid ${outline ?? (accent ? tokens.borderStrong : tokens.border)}`,
         borderRadius: `${tokens.radius.card}px`,
         p: 1.75,
         display: 'flex',
@@ -154,7 +158,7 @@ export function OpponentName({ name, hidden, onClick }: { name: string | null | 
       component="span"
       data-testid="opponent-name"
       onClick={hidden ? undefined : onClick}
-      sx={{ color: tokens.accent, cursor: onClick && !hidden ? 'pointer' : 'default', '&:hover': onClick && !hidden ? { textDecoration: 'underline' } : {} }}
+      sx={{ color: tokens.them, cursor: onClick && !hidden ? 'pointer' : 'default', '&:hover': onClick && !hidden ? { textDecoration: 'underline' } : {} }}
     >
       {text}
     </Box>

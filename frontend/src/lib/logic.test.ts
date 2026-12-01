@@ -5,8 +5,9 @@ import { bandsFor, journeyStreaks } from '../screens/Journey'
 import { narrowFilters } from '../screens/Matchups'
 import { sessionTrend, topMains } from '../screens/Session'
 import { tokens } from '../theme'
+import { chart } from '../theme/chart'
 import { leagueName, lpBands, mrBands, tierFor } from '../theme/leagues'
-import { contrastRatio, isHexColor } from './contrast'
+import { contrastRatio, isHexColor, mix } from './contrast'
 import { confidenceFor, heatCell } from './heat'
 import { momentum, winStreaks } from './momentum'
 import { pct } from './format'
@@ -24,7 +25,7 @@ function flatten(obj: object, prefix = ''): [string, unknown][] {
   )
 }
 
-describe('Midnight tokens', () => {
+describe('Versus tokens', () => {
   it('defines every color role as a valid hex color', () => {
     const colors = flatten(tokens).filter(([k]) => !k.startsWith('font.') && !k.startsWith('radius.'))
     expect(colors.length).toBeGreaterThan(15)
@@ -33,7 +34,7 @@ describe('Midnight tokens', () => {
 
   it('keeps text at 4.5:1 or more on page, card and raised surfaces', () => {
     for (const surface of Object.values(tokens.bg)) {
-      for (const text of [...Object.values(tokens.text), tokens.win, tokens.loss, tokens.gain, tokens.draw, tokens.warn]) {
+      for (const text of [...Object.values(tokens.text), tokens.win, tokens.loss, tokens.you, tokens.them, tokens.gain, tokens.draw, tokens.warn, tokens.highlight]) {
         expect(contrastRatio(text, surface), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
       }
     }
@@ -43,6 +44,19 @@ describe('Midnight tokens', () => {
     for (const mark of [tokens.win, tokens.loss, tokens.gain, tokens.accent]) {
       expect(contrastRatio(mark, tokens.bg.card)).toBeGreaterThanOrEqual(3)
     }
+  })
+
+  it('keeps every chart series color at 3:1 or more on the chart background', () => {
+    for (const c of [...chart.series, chart.line, chart.lineSecondary]) {
+      for (const bg of [tokens.bg.card, ...chart.band]) {
+        expect(contrastRatio(c, bg), `${c} on ${bg}`).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('pairs you with the win color and them with the loss color', () => {
+    expect(tokens.you).toBe(tokens.win)
+    expect(tokens.them).toBe(tokens.loss)
   })
 
   it('has no hard-coded colors in screens or components', () => {
@@ -89,7 +103,12 @@ describe('league tiers', () => {
 // ------------------------------------------------------------ 4.1 heat scale
 
 describe('heat scale', () => {
-  it('is neutral at 50% and leans to the loss/win colors', () => {
+  it('leans toward the you color when favorable and the them color when not', () => {
+    expect(heatCell(100, 200).background).toBe(mix(tokens.bg.raised, tokens.you, 0.6))
+    expect(heatCell(0, 200).background).toBe(mix(tokens.bg.raised, tokens.them, 0.6))
+  })
+
+  it('is neutral at 50% and leans either way', () => {
     expect(heatCell(50, 30).lean).toBe(0)
     expect(heatCell(30, 30).lean).toBeLessThan(0)
     expect(heatCell(70, 30).lean).toBeGreaterThan(0)
