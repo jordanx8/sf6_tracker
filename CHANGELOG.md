@@ -3,10 +3,18 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-01
+
+### Added
+- Day theme. Choose **Settings → Theme**: Match Windows (the default, follows your Windows light or dark app mode and switches with it), Night or Day.
+- Peak MR: "Peak this phase" in the Session headline, and a Peak MR column in the Calendar's final league results. It comes from Buckler, or from your stored matches (marked "from matches") when Buckler has none.
 
 ### Changed
+- Times and dates follow your Windows regional format (12- or 24-hour clock, your date order), in local time: battle history, the battle log, chart labels and the Calendar.
+- The LPP6 import no longer pops up on first launch. It's in Settings, and screens link there until you have matches.
 - "What's new" in the update notice now shows release notes formatted (headings, lists, bold text, GitHub links) instead of raw Markdown.
+- Chart hover highlights and tooltips use the theme's colors instead of a fixed light gray.
+- Refreshed README screenshots.
 
 ### Fixed
 - The download is about 13 MB smaller: an image library used only to draw the icon was being packaged into the app.

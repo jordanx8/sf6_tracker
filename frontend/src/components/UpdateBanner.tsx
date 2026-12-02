@@ -5,7 +5,7 @@ import { useState } from 'react'
 import type { UpdateStatus } from '../api/types'
 import { useUpdateSettings, useUpdateStatus } from '../hooks/data'
 import { openExternal } from '../lib/native'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 import { Markdown } from './Markdown'
 
 /** Announce only a newer release the user hasn't skipped or dismissed this run. */
@@ -20,6 +20,7 @@ export function ReleaseNotesDialog({ open, onClose, version, notes }: {
   version: string | null
   notes: string | null
 }) {
+  const tokens = useTokens()
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>What's new in v{version}</DialogTitle>
@@ -44,6 +45,7 @@ export function UpdateBannerView({ status, onSkip, onDismiss, onDownload }: {
   onDismiss: () => void
   onDownload: () => void
 }) {
+  const tokens = useTokens()
   const [notesOpen, setNotesOpen] = useState(false)
   return (
     <Box role="status" data-testid="update-banner"

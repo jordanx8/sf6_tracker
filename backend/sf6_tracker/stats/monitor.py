@@ -11,6 +11,7 @@ from ..db import current_phase
 from ..profiles import load_profile, my_short_id
 from .core import battle_dict, max_streaks, record
 from .filters import Filters, select_battles
+from .peaks import phase_peak
 
 RECENT_LIMIT = 30
 
@@ -128,6 +129,7 @@ def monitor(conn: sqlite3.Connection, session_start: int, battle_type: int | Non
     }
 
     summary = (my_profile or {}).get("summary") or {}
+    points = _points(conn, my_char, session_start, my_profile)
     return {
         "now": now,
         "phase": phase,
@@ -137,7 +139,8 @@ def monitor(conn: sqlite3.Connection, session_start: int, battle_type: int | Non
             "short_id": me_id,
             "fighter_id": latest["player1_fighter_id"] if latest else summary.get("fighter_id"),
             "character_id": my_char,
-            **_points(conn, my_char, session_start, my_profile),
+            **points,
+            "phase_peak": phase_peak(conn, phase, my_char, points["mr"], now),
         },
         "session": {**record(session_results), **max_streaks(session_results)},
         "last_100": {"character_id": my_char, **record(r[0] for r in last100)},

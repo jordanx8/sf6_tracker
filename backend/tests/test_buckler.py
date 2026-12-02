@@ -11,8 +11,10 @@ from sf6_tracker.buckler.normalize import summarize_act_characters, summarize_pl
 from sf6_tracker.buckler.sync import (
     MAX_BACKOFF_SEC,
     SyncWorker,
+    PEAK_REFRESH_SEC,
     capture_closed_phases,
     find_my_ranking,
+    parse_highest,
     record_phase,
 )
 from sf6_tracker.codes import BATTLE_COLUMNS
@@ -380,6 +382,119 @@ def test_rollover_through_sync_cycle(paths, store):
     w.tick(store)
     assert store.execute("SELECT season_id FROM season_snapshot").fetchone()[0] == 14
     assert phase_range(store, 15) is not None
+
+
+# ============================================================== phase peak MR (display-and-onboarding-polish 2.2)
+
+
+def act_highest(peaks: dict[int, int]) -> dict:
+    return {"league_infos": {}, "win_rates": {},
+            "highest": {"character_league_infos": [
+                {"character_id": c, "league_info": {"master_rating": mr}} for c, mr in peaks.items()]}}
+
+
+def peaks(store, season):
+    return {r[0]: (r[1], r[2]) for r in store.execute(
+        "SELECT character_id, peak_mr, source FROM phase_peak WHERE season_id = ?", (season,))}
+
+
+def act_calls(fake, season=None):
+    return [c for c in fake.calls if c[0] == "act" and c[1] == ME and (season is None or c[2] == season)]
+
+
+def test_parse_highest_skips_malformed_entries():
+    assert parse_highest(None) == {}
+    assert parse_highest("oops") == {}
+    assert parse_highest({"character_league_infos": "nope"}) == {}
+    assert parse_highest({"character_league_infos": [
+        {"character_id": 22, "league_info": {"master_rating": 1742}},
+        {"character_id": 253, "league_info": {"master_rating": 1800}},  # summary row
+        {"character_id": 7, "league_info": {"master_rating": 0}},  # placeholder
+        {"character_id": "x", "master_rating": 1500},
+        {"character_id": 9, "highest_master_rating": 1610},
+        "junk",
+    ]}) == {22: 1742, 9: 1610}
+
+
+def test_current_phase_peak_fetched_at_most_every_ten_minutes(paths, store):
+    start14, end14 = phase_range(store, 14)
+    clock = {"t": start14 + 86_400}
+    fake = FakeClient({1: [replay(1, ts=start14 + 3600)]})
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1742})
+    w, bus = make_worker(paths, fake, clock=lambda: clock["t"])
+    w._backfilled = True
+    w.tick(store)
+    assert peaks(store, 14) == {22: (1742, "buckler")}
+    assert len(act_calls(fake, 14)) == 1
+    clock["t"] += PEAK_REFRESH_SEC - 1
+    w.tick(store)
+    assert len(act_calls(fake, 14)) == 1  # throttled
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1760})
+    clock["t"] += 2
+    w.tick(store)
+    assert len(act_calls(fake, 14)) == 2
+    assert peaks(store, 14) == {22: (1760, "buckler")}
+    assert bus.last["data_changed"]["data"]["reason"] == "peaks"
+
+
+def test_closed_phase_peak_fetched_once_and_never_overwritten(paths, store):
+    start14, end14 = phase_range(store, 14)
+    clock = {"t": end14 + 3600}
+    p15 = play_props()
+    p15["play"]["current_season_id"] = 15
+    fake = FakeClient({1: [replay(1, ts=start14 + 3600)]})
+    fake.play_overrides[ME] = p15
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1742})
+    w, _ = make_worker(paths, fake, clock=lambda: clock["t"])
+    w._backfilled = True
+    w.tick(store)
+    assert peaks(store, 14) == {22: (1742, "buckler")}
+    # A later run (new worker) does not fetch phase 14 again, and its peak stays.
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1999})
+    fake.calls.clear()
+    w2, _ = make_worker(paths, fake, clock=lambda: clock["t"] + 7200)
+    w2._backfilled = True
+    w2.tick(store)
+    assert act_calls(fake, 14) == []
+    assert peaks(store, 14) == {22: (1742, "buckler")}
+
+
+def test_peak_captured_while_running_is_finalised_after_the_phase_ends(paths, store):
+    start14, end14 = phase_range(store, 14)
+    clock = {"t": end14 - 3600}
+    fake = FakeClient({1: [replay(1, ts=start14 + 3600)]})
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1700})
+    w, _ = make_worker(paths, fake, clock=lambda: clock["t"])
+    w._backfilled = True
+    w.tick(store)
+    assert peaks(store, 14) == {22: (1700, "buckler")}
+    # Phase 15 begins; the closed phase gets one final fetch.
+    clock["t"] = end14 + 3600
+    p15 = play_props()
+    p15["play"]["current_season_id"] = 15
+    fake.play_overrides[ME] = p15
+    fake.logs[1].append(replay(2, ts=end14 + 600))
+    fake.act_overrides[(ME, 14)] = act_highest({22: 1725})
+    w.tick(store)
+    assert peaks(store, 14) == {22: (1725, "buckler")}
+
+
+@pytest.mark.parametrize("payload", [
+    {"league_infos": {}, "win_rates": {}},  # no highest at all
+    {"highest": {"character_league_infos": [{"character_id": 22, "league_info": {"master_rating": 0}}]}},
+    {"highest": "malformed"},
+    "not even a dict",
+    broken(),
+])
+def test_missing_or_malformed_highest_stores_nothing(paths, store, payload):
+    start14, _ = phase_range(store, 14)
+    fake = FakeClient({1: [replay(1, ts=start14 + 3600)]})
+    fake.act_overrides[(ME, 14)] = payload
+    w, _ = make_worker(paths, fake, clock=lambda: start14 + 86_400)
+    w._backfilled = True
+    assert w.tick(store) is not None
+    assert w.status()["state"] == "idle"
+    assert peaks(store, 14) == {}
 
 
 # ============================================================== 5.8 logging

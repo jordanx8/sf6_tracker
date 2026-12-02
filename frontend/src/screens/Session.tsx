@@ -20,15 +20,16 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 import { api } from '../api/client'
-import type { BattleLogResponse, CharacterUsage, MonitorData } from '../api/types'
-import { Card, Delta, Empty, GaugeCard, Num, OpponentName, RecordLine, ResultBadge, SectionTitle, SetMarker } from '../components/common'
+import type { BattleLogResponse, CharacterUsage, MonitorData, PhasePeak } from '../api/types'
+import { Card, Delta, Empty, FromMatches, GaugeCard, Num, OpponentName, RecordLine, ResultBadge, SectionTitle, SetMarker } from '../components/common'
 import { BattleTypeSelect } from '../components/filterControls'
 import { FilterChip } from '../components/FilterChips'
 import { ScreenLayout } from '../components/ScreenLayout'
 import { useCharacters, useMeta, useSettings, useUpdateSettings } from '../hooks/data'
-import { BATTLE_TYPES, charName, dateTime, fromLocalInput, num, pct, points, timeOnly, toLocalInput, type CharacterMap } from '../lib/format'
+import { clock } from '../lib/datetime'
+import { BATTLE_TYPES, charName, dateTime, fromLocalInput, num, pct, points, toLocalInput, type CharacterMap } from '../lib/format'
 import { momentum, type Momentum } from '../lib/momentum'
-import { chart, tokens } from '../theme'
+import { useChart, useTokens } from '../theme'
 
 // ---------------------------------------------------------------- headline
 
@@ -39,13 +40,16 @@ export function sessionTrend(series: number[], current: number | null): number[]
   return out
 }
 
-export function Headline({ value, delta, kind, trend, character }: {
+export function Headline({ value, delta, kind, trend, character, peak }: {
   value: number | null
   delta: number | null
   kind: 'lp' | 'mr'
   trend: number[]
   character: string
+  peak?: PhasePeak | null
 }) {
+  const tokens = useTokens()
+  const chart = useChart()
   const unit = kind.toUpperCase()
   return (
     <Card accent sx={{ p: 2.25 }}>
@@ -59,6 +63,12 @@ export function Headline({ value, delta, kind, trend, character }: {
           <Typography sx={{ fontSize: 13, color: tokens.text.secondary }} data-testid="headline-delta">
             <Delta value={delta ?? 0} suffix="this session" />
           </Typography>
+          {peak ? (
+            <Typography sx={{ fontSize: 12, color: tokens.text.secondary, mt: 0.25 }} data-testid="headline-peak">
+              Peak this phase <Num size={12}>{num(peak.peak_mr)}</Num> MR
+              {peak.source === 'matches' ? <FromMatches /> : null}
+            </Typography>
+          ) : null}
         </Box>
         <Box sx={{ flex: 1, height: 84, minWidth: 0 }} data-testid="headline-trend" data-points={trend.join(',')}>
           {trend.length >= 2 ? (
@@ -80,6 +90,7 @@ export function Headline({ value, delta, kind, trend, character }: {
 // ---------------------------------------------------------------- set strip / momentum
 
 export function SetStrip({ log }: { log: BattleLogResponse | undefined }) {
+  const tokens = useTokens()
   const sets = [...(log?.items ?? [])].reverse() // oldest first
   const rec = log?.group_summary
   return (
@@ -99,6 +110,7 @@ export function SetStrip({ log }: { log: BattleLogResponse | undefined }) {
 }
 
 export function MomentumCard({ m }: { m: Momentum }) {
+  const tokens = useTokens()
   const color = m.kind === 'hot' ? tokens.gain : m.kind === 'tilting' ? tokens.loss : tokens.text.primary
   return (
     <Card title="Momentum">
@@ -111,6 +123,8 @@ export function MomentumCard({ m }: { m: Momentum }) {
 // ---------------------------------------------------------------- opponent
 
 function PlayCountBar({ counts }: { counts: { rank: number | null; hub: number | null; custom: number | null; casual: number | null } }) {
+  const tokens = useTokens()
+  const chart = useChart()
   const segs = [
     ['Rank', counts.rank ?? 0, chart.series[1]],
     ['Casual', counts.casual ?? 0, chart.series[2]],
@@ -149,6 +163,7 @@ export function ScoutingCard({ data, chars, showName, onOpen }: {
   showName: boolean
   onOpen?: () => void
 }) {
+  const tokens = useTokens()
   const o = data.opponent
   if (!o) return <Card title="Last opponent"><Empty>No matches yet.</Empty></Card>
   const mains = topMains(o.character_usage, data.phase)
@@ -238,6 +253,7 @@ export function averages(stats: Stats): [string, string][] {
 }
 
 function GaugeBreakdown({ parts, stats, label }: { parts: [string, string][]; stats: Stats; label: string }) {
+  const chart = useChart()
   const values = parts.map(([, k]) => n(stats, k) ?? 0)
   const total = values.reduce((a, b) => a + b, 0) || 1
   return (
@@ -278,6 +294,7 @@ function UsageTable({ rows, chars }: { rows: CharacterUsage[]; chars: CharacterM
 }
 
 function Details({ data, chars, showName }: { data: MonitorData; chars: CharacterMap; showName: boolean }) {
+  const tokens = useTokens()
   const myChar = charName(chars, data.me.character_id)
   const phaseChip = data.phase !== null ? `Phase ${data.phase}` : null
   const usage = data.opponent?.character_usage ?? []
@@ -347,7 +364,7 @@ function Details({ data, chars, showName }: { data: MonitorData; chars: Characte
                 <OpponentName name={b.opponent_name} hidden={!showName} />
               </Typography>
               <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>{charName(chars, b.opponent_character_id)}</Typography>
-              <Typography sx={{ fontSize: 11, color: tokens.text.muted, width: 40, textAlign: 'right' }}>{timeOnly(b.uploaded_at).slice(0, 5)}</Typography>
+              <Typography sx={{ fontSize: 11, color: tokens.text.muted, minWidth: 40, textAlign: 'right', whiteSpace: 'nowrap' }}>{clock(b.uploaded_at)}</Typography>
             </Stack>
           ))}
         </Card>
@@ -359,6 +376,7 @@ function Details({ data, chars, showName }: { data: MonitorData; chars: Characte
 // ---------------------------------------------------------------- screen
 
 export default function Session() {
+  const tokens = useTokens()
   const { data: settings } = useSettings()
   const { data: meta } = useMeta()
   const { map: chars } = useCharacters()
@@ -433,7 +451,7 @@ export default function Session() {
       chips={chips}
     >
       <Stack spacing={1.25}>
-        <Headline value={current} delta={delta} kind={kind} trend={trend} character={myCharName} />
+        <Headline value={current} delta={delta} kind={kind} trend={trend} character={myCharName} peak={data.me.phase_peak} />
         <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
           <SetStrip log={sets.data} />
           <MomentumCard m={momentum(sessionResults)} />

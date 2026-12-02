@@ -6,8 +6,9 @@ import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, type Filters, type ViewMode } from '../api/client'
 import type { Battle, RecordStats } from '../api/types'
+import { hourLabel } from '../lib/datetime'
 import { charName, dateTime, inputTypeLabel, pct, points, type CharacterMap } from '../lib/format'
-import { chart, tokens, tooltipStyle } from '../theme'
+import { useChart, useTokens, useTooltipStyle } from '../theme'
 import { leagueName } from '../theme/leagues'
 import { Empty, OpponentName, ResultBadge } from './common'
 import { ViewModeSelect } from './ViewModeSelect'
@@ -40,6 +41,7 @@ export function RecordTable<T extends RecordStats>({ rows, first, firstLabel }: 
 }
 
 function ControlChip({ t }: { t: number }) {
+  const tokens = useTokens()
   return <Box component="span" sx={{ fontSize: 10, color: t === 1 ? tokens.input.modern : tokens.input.classic, border: `1px solid ${tokens.border}`, px: 0.75 }}>{inputTypeLabel(t)}</Box>
 }
 
@@ -50,6 +52,7 @@ export function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
   chars: CharacterMap
   onOpponent: (id: number, name: string) => void
 }) {
+  const tokens = useTokens()
   const [search, setSearch] = useState('')
   const [debounced, setDebounced] = useState('')
   const [pagination, setPagination] = useState({ page: 0, pageSize: 100 })
@@ -125,6 +128,8 @@ export function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
 }
 
 export function TrendTab({ filters }: { filters: Filters }) {
+  const chart = useChart()
+  const tooltipStyle = useTooltipStyle()
   const q = useQuery({ queryKey: ['trend', filters], queryFn: () => api.winRateTrend(filters) })
   if (!q.data?.length) return <Empty>{q.isLoading ? 'Loading...' : 'No matches for these filters.'}</Empty>
   return (
@@ -142,9 +147,11 @@ export function TrendTab({ filters }: { filters: Filters }) {
 }
 
 export function TimeTab({ filters }: { filters: Filters }) {
+  const chart = useChart()
+  const tooltipStyle = useTooltipStyle()
   const q = useQuery({ queryKey: ['hour', filters], queryFn: () => api.winRatesByHour(filters) })
   if (!q.data?.length) return <Empty>{q.isLoading ? 'Loading...' : 'No matches for these filters.'}</Empty>
-  const data = q.data.map((r) => ({ ...r, label: `${String(r.hour).padStart(2, '0')}:00` }))
+  const data = q.data.map((r) => ({ ...r, label: hourLabel(r.hour) }))
   return (
     <Stack spacing={2}>
       <ResponsiveContainer width="100%" height={300}>

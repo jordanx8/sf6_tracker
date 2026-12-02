@@ -55,7 +55,8 @@ def test_import_then_query(client, tmp_path):
     assert pts["series"] and all(p["value"] > 0 for p in pts["series"])
     assert client.get("/api/monitor", params={"session_start": 0}).json()["session"]["matches"] == 10
     assert client.get("/api/seasons").json()["current"] is not None
-    assert client.get("/api/seasons/2").json()["snapshot"]
+    snap = client.get("/api/seasons/2").json()["snapshot"]
+    assert snap and all("peak_mr" in r and "peak_source" in r for r in snap)
 
 
 def test_import_bad_path(client, tmp_path):
@@ -85,6 +86,7 @@ def test_settings_round_trip_survives_restart(paths, tmp_path):
             "monitor": {"point_type": "lp", "show_opponent_name": False},
             "sync": {"interval_sec": 60},
             "filters": {"analytics": {"phase": 13, "battle_type": 1, "mode": "sets"}},
+            "ui": {"theme": "day"},
         })
     with TestClient(create_app(paths, static_dir=static)) as c:
         s = c.get("/api/settings").json()
@@ -92,6 +94,7 @@ def test_settings_round_trip_survives_restart(paths, tmp_path):
     assert s["monitor"]["point_type"] == "lp" and s["monitor"]["show_opponent_name"] is False
     assert s["sync"]["interval_sec"] == 60
     assert s["filters"]["analytics"]["mode"] == "sets"
+    assert s["ui"]["theme"] == "day"
 
 
 def test_settings_validation(tmp_path):
@@ -102,6 +105,15 @@ def test_settings_validation(tmp_path):
     s2.update({"filters": {"points": {"phase": 1}}})
     s2.update({"filters": {"analytics": {"phase": 2}}})
     assert set(s2.get()["filters"]) == {"points", "analytics"}
+
+
+def test_theme_setting_defaults_to_match_windows_and_is_validated(tmp_path):
+    s = Settings(tmp_path / "settings.json")
+    assert s.get()["ui"]["theme"] == "system"
+    for theme in ("night", "day", "system"):
+        assert s.update({"ui": {"theme": theme}})["ui"]["theme"] == theme
+    assert s.update({"ui": {"theme": "sepia"}})["ui"]["theme"] == "system"
+    assert s.update({"ui": "broken"})["ui"] == {"theme": "system"}
 
 
 def test_settings_corrupt_file_falls_back(tmp_path):
@@ -148,3 +160,18 @@ def test_new_subscriber_gets_last_sync_status():
 
 def test_format_sse():
     assert format_sse({"event": "x", "data": {"a": 1}}) == 'event: x\ndata: {"a": 1}\n\n'
+
+
+def test_phase_detail_reports_buckler_peak(client, paths):
+    import json
+
+    from sf6_tracker.db import connect
+
+    c = connect(paths.db)
+    c.execute("INSERT INTO season_snapshot VALUES (13, 1, 0, ?, 'buckler', NULL, 1)", (json.dumps(
+        {"character_league_infos": [{"character_id": 1, "is_played": True,
+                                     "league_info": {"league_point": 30000, "master_rating": 1725}}]}),))
+    c.execute("INSERT INTO phase_peak VALUES (13, 1, 1740, 'buckler', 1)")
+    c.close()
+    row = client.get("/api/seasons/13").json()["snapshot"][0]
+    assert (row["master_rating"], row["peak_mr"], row["peak_source"]) == (1725, 1740, "buckler")

@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { PointSample, SettingsData, TrendRow } from '../api/types'
 import { calendarDays, dayLabel } from '../screens/Calendar'
 import { bandsFor, journeyStreaks } from '../screens/Journey'
 import { narrowFilters } from '../screens/Matchups'
 import { sessionTrend, topMains } from '../screens/Session'
-import { tokens } from '../theme'
-import { chart } from '../theme/chart'
+import { chartFor, day, night, palettes, resultColor, deltaColor } from '../theme'
 import { leagueName, lpBands, mrBands, tierFor } from '../theme/leagues'
 import { contrastRatio, isHexColor, mix } from './contrast'
 import { confidenceFor, heatCell } from './heat'
 import { momentum, winStreaks } from './momentum'
-import { pct } from './format'
+import { dateTime, pct, timeOnly } from './format'
+import { clock, configureTimeFormat, hourLabel, numericMonthDay, shortDate, withoutYear } from './datetime'
 import { resolveScreen, savedFilters } from './nav'
 
 const W = 1
@@ -25,9 +25,11 @@ function flatten(obj: object, prefix = ''): [string, unknown][] {
   )
 }
 
-describe('Versus tokens', () => {
+describe.each([night, day])('Versus tokens ($mode)', (tokens) => {
+  const chart = chartFor(tokens)
+
   it('defines every color role as a valid hex color', () => {
-    const colors = flatten(tokens).filter(([k]) => !k.startsWith('font.') && !k.startsWith('radius.'))
+    const colors = flatten(tokens).filter(([k]) => !k.startsWith('font.') && !k.startsWith('radius.') && k !== 'mode')
     expect(colors.length).toBeGreaterThan(15)
     for (const [k, v] of colors) expect(isHexColor(String(v)), k).toBe(true)
   })
@@ -41,7 +43,7 @@ describe('Versus tokens', () => {
   })
 
   it('keeps data marks at 3:1 or more on cards', () => {
-    for (const mark of [tokens.win, tokens.loss, tokens.gain, tokens.accent]) {
+    for (const mark of [tokens.win, tokens.loss, tokens.gain, tokens.accent, tokens.input.modern, tokens.input.classic]) {
       expect(contrastRatio(mark, tokens.bg.card)).toBeGreaterThanOrEqual(3)
     }
   })
@@ -57,6 +59,45 @@ describe('Versus tokens', () => {
   it('pairs you with the win color and them with the loss color', () => {
     expect(tokens.you).toBe(tokens.win)
     expect(tokens.them).toBe(tokens.loss)
+  })
+
+  it('colors results and changes from this palette', () => {
+    expect([resultColor(1, tokens), resultColor(2, tokens), resultColor(0, tokens)]).toEqual([tokens.win, tokens.loss, tokens.draw])
+    expect([deltaColor(19, tokens), deltaColor(-3, tokens), deltaColor(0, tokens)]).toEqual([tokens.gain, tokens.loss, tokens.text.secondary])
+  })
+})
+
+describe('theme rules for screens and components', () => {
+  it('has the same color roles in both palettes', () => {
+    const keys = (o: object) => flatten(o).map(([k]) => k).sort()
+    expect(keys(day)).toEqual(keys(night))
+    expect(Object.keys(palettes).sort()).toEqual(['day', 'night'])
+  })
+
+  it('reads colors through useTokens(), never the palettes directly', () => {
+    const files = import.meta.glob(['../screens/*.tsx', '../components/*.tsx', '../App.tsx', '!**/*.test.tsx'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>
+    for (const [file, text] of Object.entries(files)) {
+      const imports = text.match(/import\s*{[^}]*}\s*from\s*'[./]*theme(\/(tokens|chart))?'/g) ?? []
+      for (const line of imports) {
+        const names = line.slice(line.indexOf('{') + 1, line.indexOf('}'))
+        expect(names.match(/\b(tokens|night|day|palettes|chartFor|tooltipStyleFor|theme)\b/g), `${file}: ${line}`).toBeNull()
+      }
+    }
+  })
+
+  it('formats every time and date through lib/datetime (time-format spec)', () => {
+    const files = import.meta.glob(['../screens/*.tsx', '../components/*.tsx', '../App.tsx', '!**/*.test.tsx'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>
+    for (const [file, text] of Object.entries(files)) {
+      expect(text.match(/toLocale(Date|Time)String|hour12|getHours\(|padStart\(2, '0'\)}:00/g), file).toBeNull()
+    }
   })
 
   it('has no hard-coded colors in screens or components', () => {
@@ -102,38 +143,38 @@ describe('league tiers', () => {
 
 // ------------------------------------------------------------ 4.1 heat scale
 
-describe('heat scale', () => {
+describe.each([night, day])('heat scale ($mode)', (tokens) => {
   it('leans toward the you color when favorable and the them color when not', () => {
-    expect(heatCell(100, 200).background).toBe(mix(tokens.bg.raised, tokens.you, 0.6))
-    expect(heatCell(0, 200).background).toBe(mix(tokens.bg.raised, tokens.them, 0.6))
+    expect(heatCell(100, 200, tokens).background).toBe(mix(tokens.bg.raised, tokens.you, 0.6))
+    expect(heatCell(0, 200, tokens).background).toBe(mix(tokens.bg.raised, tokens.them, 0.6))
   })
 
   it('is neutral at 50% and leans either way', () => {
-    expect(heatCell(50, 30).lean).toBe(0)
-    expect(heatCell(30, 30).lean).toBeLessThan(0)
-    expect(heatCell(70, 30).lean).toBeGreaterThan(0)
-    expect(heatCell(70, 30).background).not.toBe(heatCell(30, 30).background)
+    expect(heatCell(50, 30, tokens).lean).toBe(0)
+    expect(heatCell(30, 30, tokens).lean).toBeLessThan(0)
+    expect(heatCell(70, 30, tokens).lean).toBeGreaterThan(0)
+    expect(heatCell(70, 30, tokens).background).not.toBe(heatCell(30, 30, tokens).background)
   })
 
   it('draws cells with more matches more strongly', () => {
     expect(confidenceFor(1)).toBeLessThan(confidenceFor(10))
     expect(confidenceFor(10)).toBeLessThan(confidenceFor(30))
-    const few = heatCell(75, 1)
-    const many = heatCell(75, 30)
+    const few = heatCell(75, 1, tokens)
+    const many = heatCell(75, 30, tokens)
     expect(contrastRatio(few.background, tokens.bg.card)).toBeLessThan(contrastRatio(many.background, tokens.bg.card))
   })
 
   it('keeps the printed number readable on any fill', () => {
     for (const rate of [0, 20, 40, 50, 60, 80, 100]) {
       for (const n of [1, 5, 30, 200]) {
-        const c = heatCell(rate, n)
+        const c = heatCell(rate, n, tokens)
         expect(contrastRatio(c.color, c.background), `${rate}% / ${n}`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })
 
   it('marks empty cells', () => {
-    expect(heatCell(null, 0)).toMatchObject({ confidence: 0, background: tokens.bg.card })
+    expect(heatCell(null, 0, tokens)).toMatchObject({ confidence: 0, background: tokens.bg.card })
   })
 })
 
@@ -262,5 +303,51 @@ describe('pct', () => {
     expect(pct(50.1)).toBe('50.1%')
     expect(pct(50)).toBe('50%')
     expect(pct(null)).toBe('-')
+  })
+})
+
+// ------------------------------------------------------------ time-format (display-and-onboarding-polish 1.2)
+
+describe('Windows time format', () => {
+  const ts = Math.floor(new Date(2026, 10, 30, 19, 38, 5).getTime() / 1000) // local 30 Nov 2026 19:38:05
+  const base = { locale: 'en-US', long_time: null, am: 'AM', pm: 'PM' }
+  afterEach(() => configureTimeFormat(null))
+
+  it('uses a 24-hour clock when Windows says HH:mm', () => {
+    configureTimeFormat({ ...base, short_time: 'HH:mm', long_time: 'HH:mm:ss', short_date: 'M/d/yyyy', hour12: false })
+    expect(clock(ts)).toBe('19:38')
+    expect(timeOnly(ts)).toBe('19:38:05')
+    expect(hourLabel(19)).toBe('19:00')
+  })
+
+  it('uses a 12-hour clock when Windows says h:mm tt', () => {
+    configureTimeFormat({ ...base, short_time: 'h:mm tt', long_time: 'h:mm:ss tt', short_date: 'M/d/yyyy', hour12: true })
+    expect(clock(ts)).toBe('7:38 PM')
+    expect(timeOnly(ts)).toBe('7:38:05 PM')
+    expect(dateTime(ts)).toBe('11/30/2026 7:38 PM')
+    expect(hourLabel(19)).toBe('7 PM')
+    expect(hourLabel(0)).toBe('12 AM')
+  })
+
+  it('follows a day-first short date', () => {
+    configureTimeFormat({ ...base, locale: 'en-GB', short_time: 'HH:mm', short_date: 'dd/MM/yyyy', hour12: false })
+    expect(shortDate(ts)).toBe('30/11/2026')
+    expect(numericMonthDay(ts)).toBe('30/11')
+    expect(dateTime(ts)).toBe('30/11/2026 19:38')
+  })
+
+  it('handles literals, names and other separators', () => {
+    expect(withoutYear('yyyy-MM-dd')).toBe('MM-dd')
+    expect(withoutYear('dd.MM.yyyy')).toBe('dd.MM')
+    expect(withoutYear('M/d/yyyy')).toBe('M/d')
+    configureTimeFormat({ ...base, short_time: "H 'h' mm", short_date: 'd MMM yyyy', hour12: false })
+    expect(clock(ts)).toBe('19 h 38')
+    expect(shortDate(ts)).toBe('30 Nov 2026')
+  })
+
+  it('falls back to the language defaults without Windows settings', () => {
+    configureTimeFormat(null)
+    expect(clock(ts)).toMatch(/7:38\s?PM|19:38/)
+    expect(dateTime(ts)).toContain('2026')
   })
 })

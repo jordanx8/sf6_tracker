@@ -3,7 +3,7 @@ import { Box, ButtonBase, Checkbox, FormControlLabel, Popover, Stack } from '@mu
 import { useState, type ReactNode } from 'react'
 import type { SeasonList } from '../api/types'
 import { BATTLE_TYPES } from '../lib/format'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 import { BattleTypeSelect, CharacterSelect, PhaseSelect, phaseLabel, type FilterState } from './filterControls'
 
 /** A pill that opens a popover with its control (design D5). */
@@ -13,6 +13,7 @@ export function FilterChip({ label, value, children, active }: {
   children: ReactNode
   active?: boolean
 }) {
+  const tokens = useTokens()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return (
     <>

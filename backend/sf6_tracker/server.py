@@ -14,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import __version__
+from . import __version__, regional
 from .codes import BATTLE_TYPE_LABELS
 from .db import connect, current_phase, open_store
 from .events import EventBus, sse_stream
@@ -89,7 +89,8 @@ def frontend_dir() -> Path | None:
 
 def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventBus | None = None,
                settings: Settings | None = None, app_started_at: int | None = None,
-               static_dir: Path | None = None, updates: UpdateChecker | None = None) -> FastAPI:
+               static_dir: Path | None = None, updates: UpdateChecker | None = None,
+               time_format: dict[str, Any] | None = None) -> FastAPI:
     conn = open_store(paths.db)  # runs migrations once
     conn.close()
 
@@ -99,6 +100,8 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     app.state.settings = settings or Settings(paths.settings)
     app.state.sync = sync or NoSync()
     app.state.started_at = app_started_at or int(time.time())
+    # Read once at startup: the user's Windows clock style and date order (time-format spec).
+    app.state.time_format = time_format if time_format is not None else regional.time_format()
     app.state.updates = updates or UpdateChecker(app.state.settings, app.state.bus)
 
     def db() -> Iterator:
@@ -125,6 +128,7 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
             "current_phase": current_phase(c, int(time.time())),
             "battle_count": count,
             "app_started_at": app.state.started_at,
+            "time_format": app.state.time_format,
         }
 
     # ------------------------------------------------------------------- analytics

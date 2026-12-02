@@ -23,6 +23,18 @@ export interface Meta {
   current_phase: number | null
   battle_count: number
   app_started_at: number
+  /** The user's Windows regional format; null fields mean "use the language default". */
+  time_format?: TimeFormat | null
+}
+
+export interface TimeFormat {
+  locale: string | null
+  short_time: string | null
+  long_time: string | null
+  short_date: string | null
+  am: string | null
+  pm: string | null
+  hour12: boolean | null
 }
 
 export interface Battle {
@@ -131,6 +143,12 @@ export interface RankingEntry {
   total: number | null
 }
 
+/** Highest MR in a phase for one character (live-monitor "Phase peak MR source"). */
+export interface PhasePeak {
+  peak_mr: number
+  source: 'buckler' | 'matches'
+}
+
 export interface MonitorData {
   now: number
   phase: number | null
@@ -146,6 +164,7 @@ export interface MonitorData {
     start_mr: number | null
     lp_delta: number | null
     mr_delta: number | null
+    phase_peak?: PhasePeak | null
   }
   session: RecordStats & { max_win_streak: number; max_lose_streak: number }
   last_100: RecordStats & { character_id: number | null }
@@ -185,6 +204,8 @@ export interface SeasonDetail {
     master_league: number | null
     master_rating: number | null
     master_rating_ranking: number | null
+    peak_mr?: number | null
+    peak_source?: PhasePeak['source'] | null
   }[]
   snapshot_source: string | null
   totals: RecordStats
@@ -199,6 +220,8 @@ export interface SettingsData {
   filters: Record<string, Record<string, unknown>>
   nav: { panel_open: boolean; last_screen: string }
   update: { check_on_launch: boolean; skipped_version: string | null }
+  /** theme: "system" follows the Windows light/dark app mode (Match Windows). */
+  ui?: { theme: 'system' | 'night' | 'day' }
 }
 
 export interface ImportStatus {

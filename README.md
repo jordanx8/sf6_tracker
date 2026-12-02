@@ -16,7 +16,7 @@ that can import your LPP6 history.
 ## What it shows
 
 ### Session: tonight at a glance
-- Your current **LP or MR** and how much you've gained or lost this session, with a trend line.
+- Your current **LP or MR** and how much you've gained or lost this session, with a trend line, plus your **peak MR this phase** for the character you're playing.
 - **Sets** played this session, your **momentum** ("On a roll: 3 wins in a row", "Tilting") and the current matchup's win rate.
 - A **scouting card** for the opponent you just played: their character, LP/MR, your overall record against them, and their mains this phase with peak MR.
 - Further down: your last-100 and phase win rates, Master Rating ranking (country, character, overall), battle-stat averages, and Drive and SA gauge usage.
@@ -38,11 +38,14 @@ The Session screen is shown at the top of this page.
 
 ### Calendar: your seasons
 - A heatmap of the **days you played** in each phase, colored by win rate, and the **hours of the day** you play.
-- Phase totals by mode and character, and your end-of-phase league results.
+- Phase totals by mode and character, and your end-of-phase league results with each character's **peak MR** for the phase.
 
-![The Calendar screen: a heatmap of days played colored by win rate, an hour-of-day strip, and phase totals](docs/images/calendar.png)
+![The Calendar screen for Phase 13: a heatmap of days played colored by win rate, an hour-of-day strip, phase totals, and final league results with peak MR](docs/images/calendar.png)
 
-Screenshots use real match data with player names replaced.
+Peak MR comes from Buckler. When Buckler has no peak for a phase (older phases, or while
+offline), the app uses the highest MR in your stored matches and marks it "from matches".
+
+Screenshots use real match data with player names replaced, in the Night theme.
 
 Every screen is filtered with the chips under its title: your character, the
 opponent's character, phase or date range, mode (Ranked, Casual, Battle Hub,
@@ -64,9 +67,11 @@ The app isn't code-signed, so Windows may show "Windows protected your PC" the
 first time. Choose **More info → Run anyway**.
 
 ### First launch
-1. **Coming from LPP6?** The app offers to import your LPP6 history and fills in
-   the `lpp6` folder on your Desktop. Your LPP6 folder is only read, never
-   changed, and it's backed up first. See [Importing from LPP6](docs/migration.md).
+1. **Coming from LPP6?** Open **Settings** (the gear at the bottom of the left
+   rail) and choose **Import from LPP6...**. It fills in the `lpp6` folder on
+   your Desktop. Your LPP6 folder is only read, never changed, and it's backed
+   up first. Until you have matches, each screen links to Settings. See
+   [Importing from LPP6](docs/migration.md).
 2. **Log in to Buckler.** Click **Log in to Buckler**. A login window opens on
    Capcom's own page. Sign in, complete any verification it shows, then pick
    your platform. The window closes by itself and syncing starts.
@@ -79,6 +84,9 @@ about a minute, and the Session screen updates on its own.
 - **Start a fresh session:** use the **Since** chip on the Session screen, then
   "Start a new session now". This resets the session stats and the LP/MR change.
 - **LP or MR:** use the toggle at the top of Session and Rank journey.
+- **Day or Night:** choose **Settings → Theme**. **Match Windows** (the default)
+  follows your Windows light or dark app mode and switches with it; **Night** and
+  **Day** stay put.
 - **Refresh now:** use the circular-arrows button in the left rail. Normally
   the app checks Buckler every 45 seconds; you can change that in Settings.
 - **Session expired:** Capcom logins expire from time to time. When that

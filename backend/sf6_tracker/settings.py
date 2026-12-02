@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 MIN_SYNC_INTERVAL = 30
+THEMES = ("system", "night", "day")  # "system" = Match Windows (light/dark app mode)
 
 DEFAULTS: dict[str, Any] = {
     "window": {"width": 1600, "height": 1000, "x": None, "y": None, "maximized": False},
@@ -23,6 +24,7 @@ DEFAULTS: dict[str, Any] = {
     "filters": {},  # per-screen saved filters, e.g. {"analytics": {...}, "points": {...}}
     "nav": {"panel_open": True, "last_screen": "monitor"},
     "update": {"check_on_launch": True, "skipped_version": None},
+    "ui": {"theme": "system"},
 }
 
 
@@ -65,6 +67,10 @@ class Settings:
                 data["sync"]["interval_sec"] = max(MIN_SYNC_INTERVAL, int(interval or MIN_SYNC_INTERVAL))
             if data["monitor"].get("point_type") not in ("lp", "mr"):
                 data["monitor"]["point_type"] = "mr"
+            if not isinstance(data.get("ui"), dict):
+                data["ui"] = copy.deepcopy(DEFAULTS["ui"])
+            if data["ui"].get("theme") not in THEMES:
+                data["ui"]["theme"] = "system"
             self._data = data
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")

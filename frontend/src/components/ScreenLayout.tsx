@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 
 /** A screen: title, filter chips row, optional right-hand slot, then content. */
 export function ScreenLayout({ title, subtitle, chips, aside, children }: {
@@ -10,6 +10,7 @@ export function ScreenLayout({ title, subtitle, chips, aside, children }: {
   aside?: ReactNode
   children: ReactNode
 }) {
+  const tokens = useTokens()
   return (
     <Box sx={{ height: '100%', overflow: 'auto', bgcolor: tokens.bg.page }}>
       <Box sx={{ maxWidth: 1560, mx: 'auto', px: 3, py: 2.5 }}>

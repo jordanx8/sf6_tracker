@@ -9,10 +9,11 @@ import { defaultFilters, toApiFilters, type FilterState } from '../components/fi
 import { FilterChips } from '../components/FilterChips'
 import { ScreenLayout } from '../components/ScreenLayout'
 import { useCharacters, usePersistedFilters, useSeasons, useSettings } from '../hooks/data'
+import { numericMonthDay } from '../lib/datetime'
 import { charName, dateTime, pct, resultLabel, type CharacterMap } from '../lib/format'
 import { winStreaks, type Streak } from '../lib/momentum'
 import { savedFilters } from '../lib/nav'
-import { chart, resultColor, tokens } from '../theme'
+import { resultColor, useChart, useTokens } from '../theme'
 import { lpBands, mrBands, tierFor, type Band } from '../theme/leagues'
 
 interface Saved {
@@ -30,18 +31,20 @@ export function journeyStreaks(series: PointSample[], min = 4): Streak[] {
 }
 
 function ChartTooltip({ active, payload, chars, unit }: { active?: boolean; payload?: { payload: PointSample }[]; chars: CharacterMap; unit: string }) {
+  const tokens = useTokens()
   if (!active || !payload?.length) return null
   const p = payload[0].payload
   return (
     <Box sx={{ bgcolor: tokens.bg.raised, border: `1px solid ${tokens.borderStrong}`, borderRadius: 1, p: 1, fontSize: 12 }}>
       <div style={{ color: tokens.text.secondary }}>{dateTime(p.uploaded_at)}</div>
       <div><Num>{p.value.toLocaleString()}</Num> {unit}{unit === 'LP' && tierFor(p.value) ? ` · ${tierFor(p.value)!.label}` : ''}</div>
-      <div style={{ color: resultColor(p.result) }}>{resultLabel(p.result)} vs {charName(chars, p.opponent_character_id)}</div>
+      <div style={{ color: resultColor(p.result, tokens) }}>{resultLabel(p.result)} vs {charName(chars, p.opponent_character_id)}</div>
     </Box>
   )
 }
 
 function Stat({ label, children, sub }: { label: string; children: React.ReactNode; sub?: React.ReactNode }) {
+  const tokens = useTokens()
   return (
     <Box>
       <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>{label}</Typography>
@@ -52,6 +55,7 @@ function Stat({ label, children, sub }: { label: string; children: React.ReactNo
 }
 
 export function JourneyChart({ series, kind, chars }: { series: PointSample[]; kind: PointType; chars: CharacterMap }) {
+  const chart = useChart()
   const unit = kind.toUpperCase()
   const values = series.map((p) => p.value)
   const lo = Math.min(...values)
@@ -66,7 +70,7 @@ export function JourneyChart({ series, kind, chars }: { series: PointSample[]; k
   const low = data.reduce((a, b) => (b.value < a.value ? b : a))
   const dayOf = (i: number) => {
     const p = series[Math.max(0, Math.min(series.length - 1, Math.round(i)))]
-    return p ? new Date(p.uploaded_at * 1000).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' }) : ''
+    return p ? numericMonthDay(p.uploaded_at) : ''
   }
   return (
     <Box sx={{ height: 360 }} data-testid="journey-chart" data-bands={bands.map((b) => b.label).join('|')}
@@ -98,6 +102,7 @@ export function JourneyChart({ series, kind, chars }: { series: PointSample[]; k
 }
 
 export default function Journey() {
+  const tokens = useTokens()
   const { data: settings } = useSettings()
   const { data: seasons } = useSeasons()
   const { map: chars, list } = useCharacters()

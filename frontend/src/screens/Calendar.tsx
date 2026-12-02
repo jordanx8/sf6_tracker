@@ -3,12 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client'
 import type { HourRow, TrendRow } from '../api/types'
-import { Card, Empty, Num, SectionTitle } from '../components/common'
+import { Card, Empty, FromMatches, Num, SectionTitle } from '../components/common'
 import { ScreenLayout } from '../components/ScreenLayout'
 import { useCharacters, useSeasons } from '../hooks/data'
+import { hourLabel, longDate, monthDay } from '../lib/datetime'
 import { BATTLE_TYPES, charName, num, pct, points } from '../lib/format'
 import { heatCell } from '../lib/heat'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 import { leagueName } from '../theme/leagues'
 
 const OPEN_END = 2 ** 31 - 1
@@ -19,8 +20,8 @@ function dayKey(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-function shortDate(ts: number): string {
-  return ts >= OPEN_END ? 'now' : new Date(ts * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+function phaseDate(ts: number): string {
+  return ts >= OPEN_END ? 'now' : longDate(ts)
 }
 
 export interface DayCell {
@@ -51,13 +52,14 @@ export function calendarDays(startTs: number, endTs: number, rows: TrendRow[], n
 }
 
 export function dayLabel(c: DayCell): string {
-  const date = c.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const date = monthDay(c.date)
   if (!c.data || c.data.matches === 0) return `${date} · no matches`
   const r = c.data
   return `${date} · ${r.matches} matches · ${r.wins}-${r.losses} · ${pct(r.win_rate, 0)}`
 }
 
 function DayHeatmap({ days }: { days: DayCell[] }) {
+  const tokens = useTokens()
   const cols = days.length ? days[days.length - 1].col + 1 : 0
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: `32px repeat(${cols}, 18px)`, gridTemplateRows: 'repeat(7, 18px)', gap: '4px', overflowX: 'auto' }}
@@ -68,8 +70,8 @@ function DayHeatmap({ days }: { days: DayCell[] }) {
         </Typography>
       ))}
       {days.map((c) => {
-        const cell = heatCell(c.data?.win_rate ?? null, c.data?.matches ?? 0)
-        const label = c.future ? `${c.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · upcoming` : dayLabel(c)
+        const cell = heatCell(c.data?.win_rate ?? null, c.data?.matches ?? 0, tokens)
+        const label = c.future ? `${monthDay(c.date)} · upcoming` : dayLabel(c)
         return (
           <Tooltip key={c.key} title={label} disableInteractive>
             <Box
@@ -93,6 +95,7 @@ function DayHeatmap({ days }: { days: DayCell[] }) {
 }
 
 function HourStrip({ rows }: { rows: HourRow[] }) {
+  const tokens = useTokens()
   const byHour = new Map(rows.map((r) => [r.hour, r]))
   const max = Math.max(1, ...rows.map((r) => r.matches))
   return (
@@ -100,24 +103,25 @@ function HourStrip({ rows }: { rows: HourRow[] }) {
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(24, minmax(0, 1fr))', gap: '3px', alignItems: 'end', height: 64 }} data-testid="hour-strip">
         {Array.from({ length: 24 }, (_, h) => {
           const r = byHour.get(h)
-          const label = r ? `${h}:00 · ${r.matches} matches · ${r.wins}-${r.losses} · ${pct(r.win_rate, 0)}` : `${h}:00 · no matches`
+          const label = r ? `${hourLabel(h)} · ${r.matches} matches · ${r.wins}-${r.losses} · ${pct(r.win_rate, 0)}` : `${hourLabel(h)} · no matches`
           return (
             <Tooltip key={h} title={label} disableInteractive>
               <Box aria-label={label} data-hour={h} data-matches={r?.matches ?? 0}
                 sx={{ height: `${Math.max(3, (100 * (r?.matches ?? 0)) / max)}%`, borderRadius: '3px 3px 0 0',
-                  bgcolor: r ? heatCell(r.win_rate, r.matches).background : tokens.bg.raised }} />
+                  bgcolor: r ? heatCell(r.win_rate, r.matches, tokens).background : tokens.bg.raised }} />
             </Tooltip>
           )
         })}
       </Box>
       <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 0.5 }}>
-        {['12a', '6a', '12p', '6p', '11p'].map((t) => <Typography key={t} sx={{ fontSize: 10, color: tokens.text.muted }}>{t}</Typography>)}
+        {[0, 6, 12, 18, 23].map((h) => <Typography key={h} sx={{ fontSize: 10, color: tokens.text.muted }}>{hourLabel(h)}</Typography>)}
       </Stack>
     </Box>
   )
 }
 
 export default function Calendar() {
+  const tokens = useTokens()
   const { data: seasons } = useSeasons()
   const { map: chars } = useCharacters()
   const [phase, setPhase] = useState<number | null>(null)
@@ -151,7 +155,7 @@ export default function Calendar() {
   )
 
   return (
-    <ScreenLayout title="Calendar" subtitle={meta ? `${shortDate(meta.start_at)} - ${shortDate(meta.end_at)}` : undefined} chips={timeline}>
+    <ScreenLayout title="Calendar" subtitle={meta ? `${phaseDate(meta.start_at)} - ${phaseDate(meta.end_at)}` : undefined} chips={timeline}>
       {!d || !meta ? <Empty>Loading...</Empty> : (
         <>
           <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'minmax(0, 1.7fr) minmax(280px, 1fr)', alignItems: 'stretch' }}>
@@ -188,7 +192,7 @@ export default function Calendar() {
             ) : (
               <Table size="small">
                 <TableHead>
-                  <TableRow>{['Character', 'League', 'LP', 'MR', 'MR rank'].map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow>
+                  <TableRow>{['Character', 'League', 'LP', 'MR', 'Peak MR', 'MR rank'].map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow>
                 </TableHead>
                 <TableBody>
                   {d.snapshot.map((s) => (
@@ -197,6 +201,10 @@ export default function Calendar() {
                       <TableCell>{leagueName(s.league_rank)}</TableCell>
                       <TableCell><Num>{points(s.league_point, 'lp')}</Num></TableCell>
                       <TableCell><Num>{points(s.master_rating, 'mr')}</Num></TableCell>
+                      <TableCell data-testid="peak-mr">
+                        <Num>{points(s.peak_mr, 'mr')}</Num>
+                        {s.peak_mr && s.peak_source === 'matches' ? <FromMatches /> : null}
+                      </TableCell>
                       <TableCell><Num>{s.master_rating_ranking ? num(s.master_rating_ranking) : '-'}</Num></TableCell>
                     </TableRow>
                   ))}

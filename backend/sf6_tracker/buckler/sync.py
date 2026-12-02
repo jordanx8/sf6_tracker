@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 
 from ..codes import BATTLE_COLUMNS
-from ..db import connect, migrate
+from ..db import connect, current_phase, migrate
 from ..events import EventBus
 from ..paths import DataPaths
 from ..profiles import load_profile, save_profile
@@ -28,6 +28,8 @@ MAX_PAGES = 10
 MAX_BACKOFF_SEC = 300
 OPEN_END = 2**31 - 1  # end of a phase whose end date is not known yet
 BACKFILL_TYPES = (1, 2, 3, 4)
+PEAK_REFRESH_SEC = 600  # current phase's highest MR: at most every 10 minutes
+CLOSED_PEAKS_PER_CYCLE = 2  # older phases: a couple per cycle, best effort
 ROTATING_TYPES = (2, 3, 4)  # Casual, Hub, Custom: one of them per cycle, Ranked every cycle
 
 
@@ -143,6 +145,60 @@ def capture_closed_phases(conn: sqlite3.Connection, me: int, previous: dict[str,
     return [season] if cur.rowcount else []
 
 
+def parse_highest(payload: Any) -> dict[int, int]:
+    """Character id -> highest MR from an act ``highest`` payload. Bad entries are skipped."""
+    out: dict[int, int] = {}
+    for c in _list(payload) or []:
+        if not isinstance(c, dict):
+            continue
+        cid = c.get("character_id")
+        li = c.get("league_info") if isinstance(c.get("league_info"), dict) else {}
+        mr = li.get("master_rating") or c.get("master_rating") or c.get("highest_master_rating")
+        if (isinstance(cid, int) and not isinstance(cid, bool) and 0 < cid < 250
+                and isinstance(mr, int) and not isinstance(mr, bool) and mr > 0):
+            out[cid] = max(mr, out.get(cid, 0))
+    return out
+
+
+def store_buckler_peaks(conn: sqlite3.Connection, season_id: int, peaks: dict[int, int], now: int) -> int:
+    """Upsert Buckler peaks for a phase; returns how many changed.
+
+    A closed phase's peak, once captured after the phase ended, is final.
+    """
+    rng = conn.execute("SELECT end_at FROM phase WHERE phase_id = ?", (season_id,)).fetchone()
+    end_at = rng[0] if rng else OPEN_END
+
+    def current(cid: int):
+        row = conn.execute("SELECT peak_mr, source FROM phase_peak WHERE season_id = ? AND character_id = ?",
+                           (season_id, cid)).fetchone()
+        return tuple(row) if row else None
+
+    changed = 0
+    for cid, mr in peaks.items():
+        before = current(cid)
+        conn.execute(
+            "INSERT INTO phase_peak(season_id, character_id, peak_mr, source, captured_at) "
+            "VALUES (?, ?, ?, 'buckler', ?) "
+            "ON CONFLICT(season_id, character_id) DO UPDATE SET "
+            "  peak_mr = CASE WHEN phase_peak.source = 'buckler' AND phase_peak.captured_at <= ? "
+            "                 THEN MAX(phase_peak.peak_mr, excluded.peak_mr) ELSE excluded.peak_mr END, "
+            "  source = 'buckler', captured_at = excluded.captured_at "
+            "WHERE NOT (phase_peak.source = 'buckler' AND phase_peak.captured_at > ?)",
+            (season_id, cid, mr, now, end_at, end_at),
+        )
+        changed += current(cid) != before
+    return changed
+
+
+def closed_peak_final(conn: sqlite3.Connection, season_id: int) -> bool:
+    """True when a Buckler peak was captured after the phase ended (never fetched again)."""
+    row = conn.execute(
+        "SELECT 1 FROM phase_peak pp JOIN phase p ON p.phase_id = pp.season_id "
+        "WHERE pp.season_id = ? AND pp.source = 'buckler' AND pp.captured_at > p.end_at LIMIT 1",
+        (season_id,)).fetchone()
+    return row is not None
+
+
 # ----------------------------------------------------------------------------- worker
 
 
@@ -166,6 +222,8 @@ class SyncWorker:
         self._client: BucklerClient | None = None
         self._backfilled = False
         self._cycle = 0
+        self._peak_at: dict[int, float] = {}  # season -> last fetch of the current phase's peak
+        self._peak_tried: set[int] = set()  # closed phases attempted this run
         self.failures = 0
         self.session: Session | None = load_session(paths)
         self._status: dict[str, Any] = {
@@ -328,9 +386,50 @@ class SyncWorker:
 
         if added or load_profile(conn, me) is None:
             self.refresh_profiles(conn, client, me, now)
+        if self.refresh_peaks(conn, client, me, now) and not added:
+            self.bus.publish("data_changed", {"reason": "peaks"})
         if added:
             self.bus.publish("data_changed", {"reason": "sync", "added": added})
         return added
+
+    def refresh_peaks(self, conn: sqlite3.Connection, client: BucklerClient, me: int, now: int) -> int:
+        """Fetch the user's highest MR per phase (design D2). Returns rows written.
+
+        The current phase at most every PEAK_REFRESH_SEC; each closed phase once, until a
+        peak captured after it ended is stored. Failures are logged and retried later.
+        """
+        profile = load_profile(conn, me) or {}
+        season = profile.get("summary", {}).get("current_season_id") or current_phase(conn, now)
+        if season is None:
+            return 0
+        todo: list[int] = []
+        if now - self._peak_at.get(season, 0) >= PEAK_REFRESH_SEC:
+            todo.append(season)
+        closed = [r[0] for r in conn.execute(
+            "SELECT phase_id FROM phase p WHERE phase_id < ? AND (phase_id = ? OR EXISTS ("
+            "  SELECT 1 FROM battle b WHERE b.battle_type = 1 AND b.uploaded_at BETWEEN p.start_at AND p.end_at)) "
+            "ORDER BY phase_id DESC", (season, season - 1))]
+        todo += [s for s in closed if s not in self._peak_tried and not closed_peak_final(conn, s)][
+            :CLOSED_PEAKS_PER_CYCLE]
+        written = 0
+        for s in todo:
+            if s == season:
+                self._peak_at[s] = now
+            else:
+                self._peak_tried.add(s)
+            try:
+                act = client.act_data(me, s)
+            except SessionExpired:
+                raise
+            except (BucklerError, httpx.HTTPError, ValueError) as e:
+                log.info("Peak MR for phase %s unavailable: %s", s, e)
+                continue
+            peaks = parse_highest(act.get("highest") if isinstance(act, dict) else None)
+            if not peaks:
+                log.info("No highest MR reported for phase %s", s)
+                continue
+            written += store_buckler_peaks(conn, s, peaks, now)
+        return written
 
     def refresh_profiles(self, conn: sqlite3.Connection, client: BucklerClient, me: int, now: int) -> None:
         previous = load_profile(conn, me)

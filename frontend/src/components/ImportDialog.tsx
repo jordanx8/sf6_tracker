@@ -18,7 +18,7 @@ import type { ImportSummary } from '../api/types'
 import { dateTime } from '../lib/format'
 import { pickFolder, hasNativeBridge } from '../lib/native'
 
-export function ImportDialog({ open, onClose, firstRun }: { open: boolean; onClose: () => void; firstRun: boolean }) {
+export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient()
   const status = useQuery({ queryKey: ['importStatus'], queryFn: api.importStatus, enabled: open })
   const [path, setPath] = useState('')
@@ -44,7 +44,7 @@ export function ImportDialog({ open, onClose, firstRun }: { open: boolean; onClo
 
   return (
     <Dialog open={open} onClose={run.isPending ? undefined : close} maxWidth="sm" fullWidth>
-      <DialogTitle>{firstRun ? 'Import your LPP6 history' : 'Import from LPP6'}</DialogTitle>
+      <DialogTitle>Import from LPP6</DialogTitle>
       <DialogContent>
         {!summary && (
           <Stack spacing={2} sx={{ mt: 1 }}>
@@ -84,7 +84,7 @@ export function ImportDialog({ open, onClose, firstRun }: { open: boolean; onClo
         )}
       </DialogContent>
       <DialogActions>
-        {!summary && <Button onClick={close} disabled={run.isPending}>{firstRun ? 'Skip' : 'Cancel'}</Button>}
+        {!summary && <Button onClick={close} disabled={run.isPending}>Cancel</Button>}
         {!summary && (
           <Button variant="contained" onClick={() => run.mutate()} disabled={!path.trim() || run.isPending}>Import</Button>
         )}

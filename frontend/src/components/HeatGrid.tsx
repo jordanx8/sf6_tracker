@@ -2,7 +2,7 @@ import { Box, ButtonBase, Typography } from '@mui/material'
 import type { RecordStats } from '../api/types'
 import { heatCell } from '../lib/heat'
 import { charName, type CharacterMap } from '../lib/format'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 
 export type Pair = RecordStats & { my_character_id: number; opponent_character_id: number }
 
@@ -33,6 +33,7 @@ export function HeatGrid({ pairs, chars, selected, onSelect, showAll = false }: 
   onSelect: (s: Selection | null) => void
   showAll?: boolean
 }) {
+  const tokens = useTokens()
   const { rows, cols } = gridAxes(pairs, showAll ? [...chars.keys()] : [])
   const byKey = new Map(pairs.map((p) => [`${p.my_character_id}:${p.opponent_character_id}`, p]))
   if (rows.length === 0) {
@@ -58,7 +59,7 @@ export function HeatGrid({ pairs, chars, selected, onSelect, showAll = false }: 
             </Typography>
             {cols.map((c) => {
               const p = byKey.get(`${r}:${c}`)
-              const cell = heatCell(p?.win_rate ?? null, p?.matches ?? 0)
+              const cell = heatCell(p?.win_rate ?? null, p?.matches ?? 0, tokens)
               const isSel = selected?.my === r && selected?.opp === c
               const label = p ? `${charName(chars, r)} vs ${charName(chars, c)}: ${p.wins}-${p.losses}, ${p.win_rate === null ? 'no decided matches' : `${Math.round(p.win_rate)}%`}` : `${charName(chars, r)} vs ${charName(chars, c)}: no matches`
               return (

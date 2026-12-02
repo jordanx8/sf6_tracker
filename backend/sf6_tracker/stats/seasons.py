@@ -10,6 +10,7 @@ from typing import Any
 from ..db import current_phase
 from .core import record
 from .filters import Filters, select_battles
+from .peaks import phase_peaks
 
 
 def phases(conn: sqlite3.Connection, now: int | None = None) -> dict[str, Any]:
@@ -60,6 +61,12 @@ def phase_detail(conn: sqlite3.Connection, phase_id: int) -> dict[str, Any]:
                 }
             )
     snapshot.sort(key=lambda c: -(c["league_point"] or -1))
+    # Peak MR per character (phase peak MR source rules), never below the final MR shown.
+    peaks = phase_peaks(conn, phase_id, {c["character_id"]: c["master_rating"] for c in snapshot})
+    for c in snapshot:
+        p = peaks.get(c["character_id"])
+        c["peak_mr"] = p["peak_mr"] if p else None
+        c["peak_source"] = p["source"] if p else None
 
     rows = select_battles(conn, Filters(phase=phase_id))
     by_type: dict[int, list[int]] = {}

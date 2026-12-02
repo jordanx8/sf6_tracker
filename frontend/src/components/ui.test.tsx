@@ -8,7 +8,7 @@ import type { BattleLogResponse, Character, MonitorData, SeasonList } from '../a
 import { Headline, MomentumCard, ScoutingCard, SetStrip } from '../screens/Session'
 import { JourneyChart } from '../screens/Journey'
 import { momentum } from '../lib/momentum'
-import { theme, tokens } from '../theme'
+import { night as tokens, theme } from '../theme'
 import { AppMark } from './AppMark'
 import { Num, OpponentName, ResultBadge, SetMarker } from './common'
 import { defaultFilters, toApiFilters, type FilterState } from './filterControls'
@@ -159,6 +159,26 @@ describe('Session pieces', () => {
     expect(screen.getByTestId('headline-value')).toHaveTextContent('1,619')
     expect(screen.getByTestId('headline-delta')).toHaveTextContent('+19 this session')
     expect(screen.getByTestId('headline-trend')).toHaveAttribute('data-points', '1600,1610,1602,1619')
+  })
+
+  it('headline shows the phase peak', () => {
+    wrap(<Headline value={1619} delta={19} kind="mr" trend={[]} character="AKUMA" peak={{ peak_mr: 1642, source: 'buckler' }} />)
+    expect(screen.getByTestId('headline-peak')).toHaveTextContent('Peak this phase 1,642 MR')
+    expect(screen.queryByTestId('peak-from-matches')).toBeNull()
+  })
+
+  it('headline marks a peak from stored matches, with a tooltip', async () => {
+    wrap(<Headline value={1500} delta={0} kind="lp" trend={[]} character="AKUMA" peak={{ peak_mr: 1630, source: 'matches' }} />)
+    expect(screen.getByTestId('headline-peak')).toHaveTextContent('Peak this phase 1,630 MR')
+    const note = screen.getByTestId('peak-from-matches')
+    expect(note).toHaveTextContent('from matches')
+    await userEvent.hover(note)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/highest MR in your stored matches/)
+  })
+
+  it('headline without a known peak shows no peak line', () => {
+    wrap(<Headline value={1600} delta={0} kind="mr" trend={[]} character="AKUMA" peak={null} />)
+    expect(screen.queryByTestId('headline-peak')).toBeNull()
   })
 
   it('headline with no session matches shows 0 and no trend', () => {

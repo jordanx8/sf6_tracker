@@ -30,9 +30,31 @@ def insert(conn, row, source="buckler"):
 
 def test_migrations_apply_once(tmp_path):
     conn = open_store(tmp_path / "t.db")
-    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
+    n = conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0]
+    assert n >= 2
     assert migrate(conn) == []  # no-op on rerun
-    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == n
+
+
+def test_phase_peak_migration_upgrades_a_030_store(tmp_path, monkeypatch):
+    """A 0.3.0 database (schema 1, with data) gains phase_peak and keeps its data."""
+    from sf6_tracker import db as dbmod
+
+    only_first = [m for m in dbmod._migrations() if m[0] == 1]
+    monkeypatch.setattr(dbmod, "_migrations", lambda: only_first)
+    conn = open_store(tmp_path / "old.db")
+    insert(conn, battle_row("OLD1", player1_master_rating=1650))
+    assert conn.execute("SELECT name FROM sqlite_master WHERE name='phase_peak'").fetchone() is None
+    conn.close()
+    monkeypatch.undo()
+
+    conn = open_store(tmp_path / "old.db")
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 2
+    assert conn.execute("SELECT player1_master_rating FROM battle WHERE replay_id='OLD1'").fetchone()[0] == 1650
+    conn.execute("INSERT INTO phase_peak VALUES (14, 22, 1700, 'buckler', 1)")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO phase_peak VALUES (14, 23, 1700, 'guess', 1)")
+    conn.close()
 
 
 def test_battle_has_all_lpp6_columns(store):

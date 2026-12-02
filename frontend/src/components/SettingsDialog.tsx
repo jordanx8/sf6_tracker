@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useMeta, useSettings, useUpdateSettings, useUpdateStatus } from '../hooks/data'
 import { updateSummary } from './UpdateBanner'
@@ -22,6 +22,31 @@ export function UpdateSection() {
   )
 }
 
+export const THEME_OPTIONS = [
+  { value: 'system', label: 'Match Windows' },
+  { value: 'night', label: 'Night' },
+  { value: 'day', label: 'Day' },
+] as const
+
+/** Theme choice, applied and saved as soon as it changes. */
+export function ThemeSelect() {
+  const { data: settings } = useSettings()
+  const update = useUpdateSettings()
+  return (
+    <TextField
+      select
+      label="Theme"
+      size="small"
+      value={settings?.ui?.theme ?? 'system'}
+      onChange={(e) => update.mutate({ ui: { theme: e.target.value } })}
+      helperText="Match Windows follows your Windows light or dark app mode."
+      slotProps={{ htmlInput: { 'data-testid': 'theme-select' } }}
+    >
+      {THEME_OPTIONS.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+    </TextField>
+  )
+}
+
 export function SettingsDialog({ open, onClose, onImport }: { open: boolean; onClose: () => void; onImport: () => void }) {
   const { data: settings } = useSettings()
   const { data: meta } = useMeta()
@@ -36,6 +61,7 @@ export function SettingsDialog({ open, onClose, onImport }: { open: boolean; onC
       <DialogTitle>Settings</DialogTitle>
       <DialogContent>
         <Stack spacing={3} sx={{ mt: 1 }}>
+          <ThemeSelect />
           <TextField
             label="Sync interval (seconds)"
             type="number"

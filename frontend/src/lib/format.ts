@@ -1,4 +1,5 @@
 import type { Character } from '../api/types'
+import { clockWithSeconds, dateAndTime } from './datetime'
 
 export const RESULT = { DRAW: 0, WIN: 1, LOSE: 2 } as const
 
@@ -17,20 +18,14 @@ export function inputTypeLabel(t: number | null | undefined): string {
   return t === 1 ? 'MODERN' : t === 0 ? 'CLASSIC' : '-'
 }
 
+/** Date and time in the user's Windows format (see lib/datetime.ts). */
 export function dateTime(ts: number | null | undefined): string {
-  if (!ts) return '-'
-  return new Date(ts * 1000).toLocaleString('en-US', {
-    month: '2-digit',
-    day: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return dateAndTime(ts)
 }
 
+/** Time with seconds in the user's Windows format (status line). */
 export function timeOnly(ts: number | null | undefined): string {
-  if (!ts) return '-'
-  return new Date(ts * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+  return clockWithSeconds(ts)
 }
 
 export function num(n: number | null | undefined): string {

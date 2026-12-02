@@ -1,8 +1,8 @@
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Stack, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import type { RecordStats } from '../api/types'
 import { resultLabel } from '../lib/format'
-import { resultColor, tokens } from '../theme'
+import { resultColor, useTokens } from '../theme'
 
 /** Fixed-width digits for live numbers (design D2). */
 export function Num({ children, size, color, weight = 500 }: {
@@ -11,6 +11,7 @@ export function Num({ children, size, color, weight = 500 }: {
   color?: string
   weight?: number
 }) {
+  const tokens = useTokens()
   return (
     <Box
       component="span"
@@ -40,6 +41,7 @@ export function Card({ title, chips, children, action, sx, accent, outline, test
   outline?: string
   testId?: string
 }) {
+  const tokens = useTokens()
   return (
     <Box
       data-testid={testId}
@@ -73,6 +75,7 @@ export function Card({ title, chips, children, action, sx, accent, outline, test
 }
 
 export function Tag({ children }: { children: ReactNode }) {
+  const tokens = useTokens()
   return (
     <Box component="span" sx={{ border: `1px solid ${tokens.border}`, px: 0.75, fontSize: 11, color: tokens.text.secondary, borderRadius: '999px', whiteSpace: 'nowrap' }}>
       {children}
@@ -82,8 +85,9 @@ export function Tag({ children }: { children: ReactNode }) {
 
 /** WIN / LOSE / DRAW as text plus color (design D3). */
 export function ResultBadge({ result }: { result: number }) {
+  const tokens = useTokens()
   const label = resultLabel(result)
-  const color = resultColor(result)
+  const color = resultColor(result, tokens)
   return (
     <Box
       component="span"
@@ -96,8 +100,9 @@ export function ResultBadge({ result }: { result: number }) {
 
 /** A set/match marker: filled square = win, hollow = loss, half = draw. */
 export function SetMarker({ result, title }: { result: number; title?: string }) {
+  const tokens = useTokens()
   const label = resultLabel(result)
-  const color = resultColor(result)
+  const color = resultColor(result, tokens)
   const fill = result === 1 ? color : result === 0 ? `linear-gradient(90deg, ${color} 50%, transparent 50%)` : 'transparent'
   return (
     <Box
@@ -112,6 +117,7 @@ export function SetMarker({ result, title }: { result: number; title?: string })
 }
 
 export function RateGauge({ rate, size = 88, label }: { rate: number | null; size?: number; label?: string }) {
+  const tokens = useTokens()
   const r = size / 2 - 6
   const c = 2 * Math.PI * r
   const frac = rate === null ? 0 : Math.max(0, Math.min(100, rate)) / 100
@@ -130,6 +136,7 @@ export function RateGauge({ rate, size = 88, label }: { rate: number | null; siz
 }
 
 export function RecordLine({ rec }: { rec: RecordStats }) {
+  const tokens = useTokens()
   return (
     <Typography variant="caption" sx={{ color: tokens.text.secondary }}>
       <Num color={tokens.text.primary}>{rec.wins}</Num> W &nbsp;<Num color={tokens.text.primary}>{rec.losses}</Num> L
@@ -152,6 +159,7 @@ export function GaugeCard({ title, chips, rec }: { title: ReactNode; chips?: (st
 }
 
 export function OpponentName({ name, hidden, onClick }: { name: string | null | undefined; hidden: boolean; onClick?: () => void }) {
+  const tokens = useTokens()
   const text = hidden ? '••••••' : name ?? '-'
   return (
     <Box
@@ -166,6 +174,7 @@ export function OpponentName({ name, hidden, onClick }: { name: string | null | 
 }
 
 export function Delta({ value, suffix }: { value: number | null | undefined; suffix?: string }) {
+  const tokens = useTokens()
   if (value === null || value === undefined) return null
   const color = value > 0 ? tokens.gain : value < 0 ? tokens.loss : tokens.text.secondary
   return (
@@ -176,6 +185,7 @@ export function Delta({ value, suffix }: { value: number | null | undefined; suf
 }
 
 export function Empty({ children }: { children: ReactNode }) {
+  const tokens = useTokens()
   return (
     <Box sx={{ py: 6, textAlign: 'center', color: tokens.text.muted }}>
       <Typography variant="body2">{children}</Typography>
@@ -184,5 +194,22 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
+  const tokens = useTokens()
   return <Typography sx={{ fontSize: 13, color: tokens.text.secondary, mt: 3, mb: 1 }}>{children}</Typography>
+}
+
+export const PEAK_FROM_MATCHES_TIP =
+  "Buckler didn't report a peak for this phase; this is the highest MR in your stored matches."
+
+/** Marks a peak MR that comes from stored matches rather than Buckler. */
+export function FromMatches() {
+  const tokens = useTokens()
+  return (
+    <Tooltip title={PEAK_FROM_MATCHES_TIP}>
+      <Box component="span" data-testid="peak-from-matches" tabIndex={0}
+        sx={{ fontSize: 11, color: tokens.text.muted, ml: 0.75, borderBottom: `1px dotted ${tokens.text.muted}`, cursor: 'help' }}>
+        from matches
+      </Box>
+    </Tooltip>
+  )
 }

@@ -5,7 +5,7 @@
 import { Box, Link, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { isAllowedUrl, openExternal } from '../lib/native'
-import { tokens } from '../theme'
+import { useTokens, type Palette } from '../theme'
 
 export type Block =
   | { kind: 'heading'; level: number; text: string }
@@ -51,7 +51,7 @@ export function parseBlocks(src: string): Block[] {
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*|__[^_]+__)|(\*[^*\s][^*]*\*|_[^_\s][^_]*_)|(\[[^\]]+\]\([^)\s]+\))/
 
 /** Render inline Markdown (bold, italic, code, links) as React nodes. */
-export function renderInline(text: string): ReactNode[] {
+export function renderInline(text: string, tokens: Palette): ReactNode[] {
   const out: ReactNode[] = []
   let rest = text
   let key = 0
@@ -71,9 +71,9 @@ export function renderInline(text: string): ReactNode[] {
         </Box>,
       )
     } else if (m[2]) {
-      out.push(<Box key={key++} component="strong" sx={{ color: tokens.text.primary, fontWeight: 600 }}>{renderInline(tok.slice(2, -2))}</Box>)
+      out.push(<Box key={key++} component="strong" sx={{ color: tokens.text.primary, fontWeight: 600 }}>{renderInline(tok.slice(2, -2), tokens)}</Box>)
     } else if (m[3]) {
-      out.push(<em key={key++}>{renderInline(tok.slice(1, -1))}</em>)
+      out.push(<em key={key++}>{renderInline(tok.slice(1, -1), tokens)}</em>)
     } else {
       const [, label, url] = tok.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)!
       out.push(
@@ -93,6 +93,7 @@ export function renderInline(text: string): ReactNode[] {
 }
 
 export function Markdown({ source, testId }: { source: string; testId?: string }) {
+  const tokens = useTokens()
   const blocks = parseBlocks(source)
   return (
     <Box data-testid={testId} sx={{ fontSize: 13, color: tokens.text.secondary, '& > :first-of-type': { mt: 0 } }}>
@@ -101,18 +102,18 @@ export function Markdown({ source, testId }: { source: string; testId?: string }
           return (
             <Typography key={i} component={`h${Math.min(b.level + 2, 6)}` as 'h3'}
               sx={{ fontSize: b.level <= 2 ? 15 : 14, fontWeight: 600, color: tokens.text.primary, mt: 2, mb: 0.75 }}>
-              {renderInline(b.text)}
+              {renderInline(b.text, tokens)}
             </Typography>
           )
         }
         if (b.kind === 'list') {
           return (
             <Box key={i} component={b.ordered ? 'ol' : 'ul'} sx={{ m: 0, mb: 1, pl: 2.5, '& li': { mb: 0.5, lineHeight: 1.5 } }}>
-              {b.items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
+              {b.items.map((item, j) => <li key={j}>{renderInline(item, tokens)}</li>)}
             </Box>
           )
         }
-        return <Typography key={i} sx={{ fontSize: 13, lineHeight: 1.5, mb: 1 }}>{renderInline(b.text)}</Typography>
+        return <Typography key={i} sx={{ fontSize: 13, lineHeight: 1.5, mb: 1 }}>{renderInline(b.text, tokens)}</Typography>
       })}
     </Box>
   )

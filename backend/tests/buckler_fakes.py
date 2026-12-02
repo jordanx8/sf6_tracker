@@ -50,6 +50,7 @@ class FakeClient:
         self.calls: list[tuple] = []
         self.fail: Exception | None = None
         self.play_overrides: dict[int, dict] = {}
+        self.act_overrides: dict[tuple[int, int], Any] = {}  # (short_id, season) -> payload or exception
 
     def _maybe_fail(self):
         if self.fail:
@@ -76,6 +77,11 @@ class FakeClient:
 
     def act_data(self, short_id, season_id):
         self.calls.append(("act", short_id, season_id))
+        if (short_id, season_id) in self.act_overrides:
+            v = self.act_overrides[(short_id, season_id)]
+            if isinstance(v, Exception):
+                raise v
+            return copy.deepcopy(v)
         return {
             "league_infos": {"character_league_infos": [
                 {"character_id": 10, "league_info": {"master_rating": 1700, "league_point": 30000}}]},

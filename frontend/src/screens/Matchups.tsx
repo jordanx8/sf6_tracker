@@ -13,7 +13,7 @@ import { ScreenLayout } from '../components/ScreenLayout'
 import { useCharacters, usePersistedFilters, useSeasons, useSettings } from '../hooks/data'
 import { charName, pct, type CharacterMap } from '../lib/format'
 import { savedFilters } from '../lib/nav'
-import { tokens } from '../theme'
+import { useTokens } from '../theme'
 
 /** The battle-log filters with a selected matchup applied (or unchanged). */
 export function narrowFilters(filters: Filters, sel: Selection | null): Filters {
@@ -29,6 +29,7 @@ interface Saved {
 }
 
 function DrillDown({ filters, sel, chars, onClear }: { filters: Filters; sel: Selection; chars: CharacterMap; onClear: () => void }) {
+  const tokens = useTokens()
   const f = { ...filters, my_character: sel.my, opponent_characters: [sel.opp] }
   const sets = useQuery({ queryKey: ['drill-sets', f], queryFn: () => api.battles(f, 'sets', 0, 1) })
   const recent = useQuery({ queryKey: ['drill-recent', f], queryFn: () => api.battles(f, 'matches', 0, 10) })
@@ -68,6 +69,7 @@ function DrillDown({ filters, sel, chars, onClear }: { filters: Filters; sel: Se
 }
 
 function Overview({ rec }: { rec: { matches: number; wins: number; losses: number; draws: number; win_rate: number | null } | undefined }) {
+  const tokens = useTokens()
   return (
     <Card title="Filtered matches" sx={{ height: '100%' }}>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center', my: 1 }}>
@@ -82,6 +84,7 @@ function Overview({ rec }: { rec: { matches: number; wins: number; losses: numbe
 }
 
 export default function Matchups() {
+  const tokens = useTokens()
   const { data: settings } = useSettings()
   const { data: seasons } = useSeasons()
   const { map: chars, list } = useCharacters()

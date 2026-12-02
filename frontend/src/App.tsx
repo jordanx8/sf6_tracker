@@ -12,17 +12,19 @@ import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api } from './api/client'
 import type { SyncStatus } from './api/types'
 import { AppMark } from './components/AppMark'
+import { EmptyStoreScreen } from './components/EmptyStore'
 import { ImportDialog } from './components/ImportDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import { UpdateBanner } from './components/UpdateBanner'
 import { useLiveEvents, useMeta, useSettings, useSyncStatus, useUpdateSettings } from './hooks/data'
+import { configureTimeFormat } from './lib/datetime'
 import { timeOnly } from './lib/format'
 import { LEGACY_SCREENS, resolveScreen, SCREEN_LABELS, type ScreenId } from './lib/nav'
 import Calendar from './screens/Calendar'
 import Journey from './screens/Journey'
 import Matchups from './screens/Matchups'
 import Session from './screens/Session'
-import { tokens } from './theme'
+import { useTokens } from './theme'
 
 const RAIL: { id: ScreenId; icon: ReactNode }[] = [
   { id: 'session', icon: <BoltIcon /> },
@@ -32,6 +34,7 @@ const RAIL: { id: ScreenId; icon: ReactNode }[] = [
 ]
 
 function RailLink({ id, icon }: { id: ScreenId; icon: ReactNode }) {
+  const tokens = useTokens()
   return (
     <Tooltip title={SCREEN_LABELS[id]} placement="right">
       <IconButton
@@ -69,6 +72,7 @@ function statusText(s: SyncStatus | undefined): string {
 }
 
 function StatusBar({ status }: { status: SyncStatus | undefined }) {
+  const tokens = useTokens()
   const at = status?.last_success_at
   const bad = status?.state === 'error' || status?.state === 'session_expired' || status?.state === 'offline'
   const live = status?.logged_in && !bad
@@ -83,6 +87,7 @@ function StatusBar({ status }: { status: SyncStatus | undefined }) {
 }
 
 function LoginButton({ status }: { status: SyncStatus | undefined }) {
+  const tokens = useTokens()
   const login = useMutation({ mutationFn: api.login })
   if (!status || status.state === 'disabled') return null
   if (status.state === 'login_in_progress') {
@@ -103,6 +108,7 @@ function LoginButton({ status }: { status: SyncStatus | undefined }) {
 }
 
 export default function App() {
+  const tokens = useTokens()
   useLiveEvents()
   const { data: meta } = useMeta()
   const { data: settings } = useSettings()
@@ -111,17 +117,7 @@ export default function App() {
   const location = useLocation()
   const refresh = useMutation({ mutationFn: api.refresh })
   const [importOpen, setImportOpen] = useState(false)
-  const [importFirstRun, setImportFirstRun] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [firstRunShown, setFirstRunShown] = useState(false)
-
-  useEffect(() => {
-    if (meta && meta.battle_count === 0 && !firstRunShown) {
-      setFirstRunShown(true)
-      setImportFirstRun(true)
-      setImportOpen(true)
-    }
-  }, [meta, firstRunShown])
 
   useEffect(() => {
     const screen = location.pathname.replace('/', '')
@@ -132,6 +128,12 @@ export default function App() {
   }, [location.pathname])
 
   const start = `/${resolveScreen(settings?.nav.last_screen)}`
+  // Format every time and date the way Windows is set up; remount screens if that changes.
+  const timeKey = configureTimeFormat(meta?.time_format)
+  // No matches stored: each screen says so and points to the import in Settings (it never opens by itself).
+  const empty = meta?.battle_count === 0
+  const screen = (id: ScreenId, element: ReactNode) =>
+    empty ? <EmptyStoreScreen screen={id} onOpenSettings={() => setSettingsOpen(true)} /> : element
 
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: tokens.bg.page }}>
@@ -155,13 +157,13 @@ export default function App() {
             </IconButton>
           </Tooltip>
         </Stack>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box key={timeKey} sx={{ flex: 1, minWidth: 0 }}>
           {settings ? (
             <Routes>
-              <Route path="/session" element={<Session />} />
-              <Route path="/matchups" element={<Matchups />} />
-              <Route path="/journey" element={<Journey />} />
-              <Route path="/calendar" element={<Calendar />} />
+              <Route path="/session" element={screen('session', <Session />)} />
+              <Route path="/matchups" element={screen('matchups', <Matchups />)} />
+              <Route path="/journey" element={screen('journey', <Journey />)} />
+              <Route path="/calendar" element={screen('calendar', <Calendar />)} />
               {Object.entries(LEGACY_SCREENS).map(([old, id]) => (
                 <Route key={old} path={`/${old}`} element={<Navigate to={`/${id}${location.search}`} replace />} />
               ))}
@@ -180,8 +182,8 @@ export default function App() {
         </Box>
       )}
       <StatusBar status={sync} />
-      <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} firstRun={importFirstRun} />
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onImport={() => { setImportFirstRun(false); setImportOpen(true) }} />
+      <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onImport={() => setImportOpen(true)} />
     </Box>
   )
 }

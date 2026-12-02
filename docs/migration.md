@@ -16,8 +16,9 @@ LPP6's `assets/session.pkl` and Chrome profile hold your login cookies. They are
 
 ## Running the import
 
-**From the app:** on first launch, the app offers to import and fills in the
-LPP6 folder on your Desktop. You can run it again any time from Settings.
+**From the app:** open **Settings** and choose **Import from LPP6...**. It fills in
+the LPP6 folder on your Desktop. The app never opens the import by itself; until
+you have matches, each screen links to Settings. You can run it again any time.
 
 **From the command line:**
 

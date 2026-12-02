@@ -9,6 +9,7 @@ from sf6_tracker.stats import seasons, winrates
 from sf6_tracker.stats.battlelog import ViewMode, battle_log
 from sf6_tracker.stats.core import max_streaks, record, win_rate
 from sf6_tracker.stats.filters import Filters, select_battles
+from sf6_tracker.stats.peaks import phase_peak
 from sf6_tracker.stats.points import PointType, point_history
 
 from .helpers import insert_battles, match
@@ -295,3 +296,81 @@ def test_seasons(conn):
     assert d["totals"]["matches"] == 2
     assert [b["battle_type"] for b in d["by_battle_type"]] == [1, 3]
     assert d["by_character"][0]["character_id"] == 32
+
+
+# ---------------------------------------------------------------- phase peak MR (display-and-onboarding-polish 2.3)
+
+
+def put_peak(conn, season, char, mr, captured_at=1):
+    conn.execute("INSERT INTO phase_peak VALUES (?, ?, ?, 'buckler', ?)", (season, char, mr, captured_at))
+
+
+def test_peak_prefers_buckler(conn):
+    p = phase_range(conn, 13)[0] + 100
+    insert_battles(conn, [match(0, ts=p, result=W, mr=1700)])
+    put_peak(conn, 13, 22, 1740)
+    assert phase_peak(conn, 13, 22) == {"peak_mr": 1740, "source": "buckler"}
+
+
+def test_peak_falls_back_to_matches_ignoring_placeholders(conn):
+    s, e = phase_range(conn, 13)
+    insert_battles(conn, [
+        match(0, ts=s + 100, result=W, mr=1610),
+        match(1, ts=s + 200, result=W, mr=1630),
+        match(2, ts=s + 300, result=L, mr=0),  # placeholder
+        match(3, ts=s + 400, result=W, mr=1999, battle_type=3),  # not Ranked
+        match(4, ts=e + 100, result=W, mr=1900),  # next phase
+        match(5, ts=s + 500, result=W, mr=1800, my_char=10),  # other character
+    ])
+    assert phase_peak(conn, 13, 22) == {"peak_mr": 1630, "source": "matches"}
+    assert phase_peak(conn, 13, 10) == {"peak_mr": 1800, "source": "matches"}
+
+
+def test_peak_unknown(conn):
+    assert phase_peak(conn, 13, 22) is None
+    assert phase_peak(conn, None, 22) is None and phase_peak(conn, 13, None) is None
+
+
+def test_current_phase_peak_raised_to_current_mr(conn):
+    s14 = phase_range(conn, 14)[0]
+    now = s14 + 10_000
+    put_peak(conn, 14, 22, 1642)
+    assert phase_peak(conn, 14, 22, current_mr=1619, now=now) == {"peak_mr": 1642, "source": "buckler"}
+    assert phase_peak(conn, 14, 22, current_mr=1650, now=now) == {"peak_mr": 1650, "source": "buckler"}
+    # Only the current phase is raised.
+    put_peak(conn, 13, 22, 1700)
+    assert phase_peak(conn, 13, 22, current_mr=1800, now=now)["peak_mr"] == 1700
+    # No peak yet at all: the current MR is the peak so far.
+    assert phase_peak(conn, 14, 10, current_mr=1500, now=now) == {"peak_mr": 1500, "source": "matches"}
+    assert phase_peak(conn, 14, 10, current_mr=0, now=now) is None
+
+
+def test_monitor_includes_phase_peak(conn):
+    p = phase_range(conn, 14)[0] + 10_000
+    insert_battles(conn, [match(0, ts=p, result=W, mr=1600), match(1, ts=p + 100, result=W, mr=1630)])
+    m = mon.monitor(conn, session_start=p - 1, now=p + 200)
+    assert m["me"]["phase_peak"] == {"peak_mr": 1630, "source": "matches"}
+    put_peak(conn, 14, 22, 1642)
+    assert mon.monitor(conn, session_start=p - 1, now=p + 200)["me"]["phase_peak"] == {
+        "peak_mr": 1642, "source": "buckler"}
+
+
+def test_phase_detail_peak_column(conn):
+    import json
+
+    conn.execute(
+        "INSERT INTO season_snapshot VALUES (13, 1, 0, ?, 'buckler', NULL, 1)",
+        (json.dumps({"character_league_infos": [
+            {"character_id": 1, "is_played": True, "league_info": {"league_point": 30000, "master_rating": 1725}},
+            {"character_id": 22, "is_played": True, "league_info": {"league_point": 20000, "master_rating": 1500}},
+            {"character_id": 32, "is_played": True, "league_info": {"league_point": 9000, "master_rating": 0}},
+        ]}),),
+    )
+    s13 = phase_range(conn, 13)[0]
+    put_peak(conn, 13, 1, 1740)
+    insert_battles(conn, [match(0, ts=s13 + 10, result=W, my_char=22, mr=1480)])
+    rows = {r["character_id"]: r for r in seasons.phase_detail(conn, 13)["snapshot"]}
+    assert (rows[1]["master_rating"], rows[1]["peak_mr"], rows[1]["peak_source"]) == (1725, 1740, "buckler")
+    # From matches, but never below the final MR shown in the same row.
+    assert (rows[22]["peak_mr"], rows[22]["peak_source"]) == (1500, "matches")
+    assert (rows[32]["peak_mr"], rows[32]["peak_source"]) == (None, None)
