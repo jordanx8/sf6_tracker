@@ -1,7 +1,7 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useMeta, useSettings, useUpdateSettings, useUpdateStatus } from '../hooks/data'
-import { updateSummary } from './UpdateBanner'
+import { installLabel, lastUpdateSummary, updateSummary } from './UpdateBanner'
 
 /** Version, the launch-check switch (saved immediately) and the last check result. */
 export function UpdateSection() {
@@ -18,6 +18,12 @@ export function UpdateSection() {
         label="Check for updates at launch"
       />
       <Typography variant="body2" color="text.secondary" data-testid="update-summary">{updateSummary(status)}</Typography>
+      {status?.install && status.install.state !== 'idle' && (
+        <Typography variant="body2" color="text.secondary" data-testid="install-summary">{installLabel(status.install)}</Typography>
+      )}
+      {lastUpdateSummary(status?.last_update) && (
+        <Typography variant="body2" color="text.secondary" data-testid="last-update">{lastUpdateSummary(status?.last_update)}</Typography>
+      )}
     </Stack>
   )
 }

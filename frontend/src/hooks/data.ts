@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
 import { api } from '../api/client'
-import type { SettingsData, SyncStatus, UpdateStatus } from '../api/types'
+import type { InstallState, SettingsData, SyncStatus, UpdateStatus } from '../api/types'
 import type { CharacterMap } from '../lib/format'
 
 export function useMeta() {
@@ -55,6 +55,15 @@ export function useUpdateStatus() {
   return useQuery({ queryKey: ['update'], queryFn: api.update, staleTime: Infinity })
 }
 
+/** Start (or retry) and cancel the in-app install; progress then arrives as update_progress events. */
+export function useInstallUpdate() {
+  const qc = useQueryClient()
+  const onSuccess = (data: UpdateStatus) => qc.setQueryData<UpdateStatus>(['update'], data)
+  const install = useMutation({ mutationFn: api.installUpdate, onSuccess })
+  const cancel = useMutation({ mutationFn: api.cancelUpdate, onSuccess })
+  return { install, cancel }
+}
+
 export function useSyncStatus() {
   return useQuery({ queryKey: ['sync'], queryFn: api.syncStatus, refetchInterval: 30_000 })
 }
@@ -72,6 +81,10 @@ export function useLiveEvents() {
       })
       es.addEventListener('update_status', (e) => {
         qc.setQueryData<UpdateStatus>(['update'], JSON.parse((e as MessageEvent).data))
+      })
+      es.addEventListener('update_progress', (e) => {
+        const install = JSON.parse((e as MessageEvent).data) as InstallState
+        qc.setQueryData<UpdateStatus>(['update'], (old) => (old ? { ...old, install } : old))
       })
       es.addEventListener('data_changed', () => {
         qc.invalidateQueries({ predicate: (q) => !['settings', 'sync', 'update'].includes(String(q.queryKey[0])) })

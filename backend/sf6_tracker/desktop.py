@@ -166,21 +166,45 @@ class JsApi:
         return result[0] if result else None
 
 
-def run_desktop(paths: DataPaths) -> int:
+def run_desktop(paths: DataPaths, after_update: str | None = None) -> int:
     instance = SingleInstance()
     if not instance.acquired:
         focus_existing_window()
         return 0
     try:
-        return _run(paths)
+        return _run(paths, after_update)
     finally:
         instance.release()
 
 
-def _run(paths: DataPaths) -> int:
+def hand_off(paths: DataPaths, staged_exe, version: str, *, launcher=None, pid: int | None = None) -> list[str]:
+    """Start the staged build's ``apply-update`` (design D4 step 1); returns the command used."""
+    from . import __version__, apply_update, selfupdate
+
+    target = selfupdate.install_dir()
+    if target is None:
+        raise RuntimeError("not running from an installed app")
+    cmd = apply_update.handoff_command(staged_exe, target, pid or os.getpid(), __version__, version, paths.root)
+    (launcher or apply_update.launch)(cmd)
+    return cmd
+
+
+def startup_cleanup(paths: DataPaths, after_update: str | None) -> None:
+    """Remove finished update downloads; right after an update keep the running version's
+    folder, which apply-update is still running from (design D5)."""
+    from . import selfupdate
+
+    try:
+        selfupdate.cleanup_downloads(paths, keep_current=bool(after_update))
+    except OSError:
+        log.warning("Couldn't clean up update downloads", exc_info=True)
+
+
+def _run(paths: DataPaths, after_update: str | None = None) -> int:
     setup_logging(paths)
     if not require_webview2():
         return 1
+    startup_cleanup(paths, after_update)
 
     import uvicorn
     import webview
@@ -191,9 +215,24 @@ def _run(paths: DataPaths) -> int:
     bus = EventBus()
     settings = Settings(paths.settings)
     worker = SyncWorker(paths, bus, settings)
+    from . import selfupdate
     from .updates import UpdateChecker
 
-    updates = UpdateChecker(settings, bus)
+    window_ref: dict = {}
+
+    def on_ready(staged_exe, version):
+        # Hand off to the new build, then close: apply-update waits for this process to exit.
+        try:
+            hand_off(paths, staged_exe, version)
+        except Exception:
+            log.exception("Couldn't start the update")
+            return
+        time.sleep(1.0)  # let the UI show "Restarting..."
+        if window_ref.get("window") is not None:
+            window_ref["window"].destroy()
+
+    installer = selfupdate.Installer(paths, bus, on_ready=on_ready)
+    updates = UpdateChecker(settings, bus, paths=paths, installer=installer)
     app = create_app(paths, sync=worker, bus=bus, settings=settings, updates=updates)
 
     port = free_port()
@@ -225,7 +264,18 @@ def _run(paths: DataPaths) -> int:
         text_select=True,
     )
     api._window = window
+    window_ref["window"] = window
     geometry: dict = {}
+
+    def on_loaded():
+        # The relaunched version reached its UI: the update worked (design D5).
+        if after_update and not window_ref.get("finished"):
+            window_ref["finished"] = True
+            try:
+                selfupdate.finish_update(paths, selfupdate.install_dir(), after_update)
+                log.info("Updated from v%s", after_update)
+            except OSError:
+                log.warning("Couldn't record the finished update", exc_info=True)
 
     def on_resized(width, height):
         geometry.update(width=width, height=height)
@@ -243,6 +293,7 @@ def _run(paths: DataPaths) -> int:
     window.events.moved += on_moved
     window.events.maximized += on_maximized
     window.events.restored += on_restored
+    window.events.loaded += on_loaded
 
     try:
         webview.start(gui="edgechromium", private_mode=False,

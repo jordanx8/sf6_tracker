@@ -27,7 +27,8 @@ from .stats import winrates
 from .stats.battlelog import ViewMode, battle_log
 from .stats.filters import Filters
 from .stats.points import PointType, point_history
-from .updates import UpdateChecker
+from .selfupdate import AlreadyRunning
+from .updates import CannotInstall, UpdateChecker
 
 log = logging.getLogger(__name__)
 
@@ -102,7 +103,7 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     app.state.started_at = app_started_at or int(time.time())
     # Read once at startup: the user's Windows clock style and date order (time-format spec).
     app.state.time_format = time_format if time_format is not None else regional.time_format()
-    app.state.updates = updates or UpdateChecker(app.state.settings, app.state.bus)
+    app.state.updates = updates or UpdateChecker(app.state.settings, app.state.bus, paths=paths)
 
     def db() -> Iterator:
         c = connect(paths.db)
@@ -226,6 +227,21 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     def update_status() -> dict[str, Any]:
         return app.state.updates.status()
 
+    @app.post("/api/update/install")
+    def update_install() -> dict[str, Any]:
+        try:
+            app.state.updates.install()
+        except AlreadyRunning as e:
+            raise HTTPException(status_code=409, detail="An update is already being installed") from e
+        except CannotInstall as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        return app.state.updates.status()
+
+    @app.delete("/api/update/install")
+    def update_cancel() -> dict[str, Any]:
+        app.state.updates.cancel_install()
+        return app.state.updates.status()
+
     # ------------------------------------------------------------------- events
 
     @app.get("/api/events")
@@ -256,7 +272,7 @@ def serve_dev(paths: DataPaths, port: int = 8765, sync: bool = True) -> int:
 
         worker = SyncWorker(paths, bus, settings)
         worker.start()
-    updates = UpdateChecker(settings, bus)
+    updates = UpdateChecker(settings, bus, paths=paths)
     app = create_app(paths, sync=worker, bus=bus, settings=settings, updates=updates)
     updates.start()  # once, at launch
     try:

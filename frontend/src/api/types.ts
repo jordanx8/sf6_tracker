@@ -268,4 +268,28 @@ export interface UpdateStatus {
   checked_at: number | null
   error: string | null
   skipped_version: string | null
+  /** In-app install (app-self-update); absent in older test fixtures. */
+  can_self_update?: boolean
+  self_update_reason?: string | null
+  install?: InstallState
+  last_update?: UpdateResult | null
+  /** A failed update to report once, on the first launch after it. */
+  failed_update?: UpdateResult | null
+}
+
+export interface InstallState {
+  state: 'idle' | 'downloading' | 'verifying' | 'ready' | 'failed'
+  version: string | null
+  progress: { done: number; total: number | null } | null
+  error: string | null
+  error_kind: string | null
+}
+
+export interface UpdateResult {
+  from: string
+  to: string
+  ok: boolean
+  detail: string | null
+  at: number
+  url?: string
 }

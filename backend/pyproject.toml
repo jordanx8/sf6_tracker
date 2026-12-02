@@ -13,6 +13,7 @@ dependencies = [
     "httpx>=0.27",
     "pydantic>=2.8",
     "pywebview>=5.0",
+    "cryptography>=43",  # Ed25519 signature check of update downloads
 ]
 
 [project.optional-dependencies]

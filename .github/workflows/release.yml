@@ -51,6 +51,14 @@ jobs:
         shell: pwsh
         run: .venv\Scripts\python scripts/package_release.py "${{ github.ref_name }}"
 
+      # Fails (and stops the release) when the secret is missing or doesn't
+      # match the public key in backend/sf6_tracker/release_key.py.
+      - name: Sign checksums
+        shell: pwsh
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: .venv\Scripts\python scripts/sign_checksums.py release
+
       - name: Release notes from CHANGELOG.md
         shell: pwsh
         run: .venv\Scripts\python scripts/release_notes.py "${{ github.ref_name }}" release/NOTES.md
@@ -64,3 +72,4 @@ jobs:
           files: |
             release/sf6_tracker-${{ github.ref_name }}-win64.zip
             release/SHA256SUMS.txt
+            release/SHA256SUMS.txt.sig

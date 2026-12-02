@@ -2,9 +2,33 @@
 
 Releases are built by GitHub Actions when you push a version tag. When the app
 starts, it checks GitHub once for a newer release and shows a notice if there
-is one. It never downloads or installs anything itself.
+is one. Nothing is downloaded until the user clicks **Update now**, and the app
+installs only builds signed with the project's release key.
 
 ## One-time setup
+
+**Create the release signing key.** The app installs an update only if the
+release's `SHA256SUMS.txt` carries an Ed25519 signature that matches the public
+key built into it (`backend/sf6_tracker/release_key.py`).
+
+1. Generate the key pair. Write the private key to a file outside the repository:
+   ```powershell
+   .venv\Scripts\python scripts\make_release_key.py --private-out $HOME\sf6_tracker-RELEASE_SIGNING_KEY.txt
+   ```
+   This rewrites `backend/sf6_tracker/release_key.py` with the public key. Commit that file.
+2. On GitHub, open the repository → Settings → Secrets and variables → Actions →
+   New repository secret. Name it `RELEASE_SIGNING_KEY` and paste the file's
+   contents.
+3. Delete the file. Never commit the private key or paste it anywhere else.
+
+The release workflow fails if the secret is missing or doesn't match the public
+key in the tagged commit, so an unsigned release can't be published by accident.
+
+**Rotating the key** (only if the private key leaks or is lost): run step 1 again,
+update the secret, and release. Apps already installed still trust the old key,
+so they refuse the release signed with the new key ("The release's signature
+isn't valid") and offer **Open release page**. Their users update manually once.
+After that, in-app updates resume with the new key.
 
 **Make the repository public.** On GitHub, open
 `jordanx8/sf6_tracker` → Settings → General → Danger Zone → Change visibility →
@@ -47,9 +71,13 @@ doesn't trigger a release.
    the app with PyInstaller. Failing tests stop the release.
 4. `scripts/package_release.py <tag>` writes `release/sf6_tracker-<tag>-win64.zip`
    (extracts to `sf6_tracker\…`) and `release/SHA256SUMS.txt`.
-5. `scripts/release_notes.py <tag>` takes the tag's section of `CHANGELOG.md`
+5. `scripts/sign_checksums.py` signs `SHA256SUMS.txt` with the
+   `RELEASE_SIGNING_KEY` secret and writes `release/SHA256SUMS.txt.sig`. It fails
+   if the secret is missing or doesn't match `release_key.py`.
+6. `scripts/release_notes.py <tag>` takes the tag's section of `CHANGELOG.md`
    as `release/NOTES.md`.
-6. Publishes a GitHub Release for the tag with both files and those notes. Edit
+7. Publishes a GitHub Release for the tag with the zip, `SHA256SUMS.txt`,
+   `SHA256SUMS.txt.sig` and those notes. Edit
    the notes on GitHub afterwards if you like; the app shows whatever the release
    body says.
 
@@ -64,15 +92,44 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 ## How users update
 
-1. At launch, a banner says "SF6 Tracker v0.3.0 is available (you have v0.2.0)".
-2. **What's new** shows the release notes. **Download** opens the release page in
-   the browser. **Skip this version** hides that version for good; newer ones are
-   still announced. **×** hides the banner until the next launch.
-3. Close SF6 Tracker, download the zip, and replace the program folder with the
-   extracted `sf6_tracker` folder. Data in `%LOCALAPPDATA%\sf6_tracker` is
-   untouched.
+1. At launch, a banner says "SF6 Tracker v0.6.0 is available (you have v0.5.0)".
+   **What's new** shows the release notes. **Skip this version** hides that
+   version for good; newer ones are still announced. **×** hides the banner until
+   the next launch.
+2. **Update now** downloads the release inside the app, with a progress bar and
+   **Cancel**. Files come only from this repository's GitHub release assets and
+   are saved under `%LOCALAPPDATA%\sf6_tracker\updates\vX.Y.Z\`.
+3. The app checks the signature of `SHA256SUMS.txt` against its built-in key and
+   the zip's SHA-256 against that file, then extracts the zip there. If anything
+   fails (offline, checksum mismatch, bad signature), the download is deleted and
+   the banner shows the reason with **Try again** and **Open release page**.
+4. The banner says "Restarting…". The app starts the new build's `apply-update`
+   command and closes. `apply-update` waits for it to exit, copies the new build
+   next to the program folder, renames the old folder to
+   `sf6_tracker.old-vX.Y.Z` and the new one into place, and starts the new version.
+5. Once the new version's window has loaded, it deletes the old folder. The
+   download folder is deleted at the next launch.
+6. If the new version exits with an error within 30 seconds, `apply-update` puts
+   the old folder back and starts it, and the old version shows "The update to
+   vX.Y.Z didn't start, so vA.B.C was restored" once.
 
-To verify the download, compare its SHA-256 with `SHA256SUMS.txt`:
+`apply-update` logs to `%LOCALAPPDATA%\sf6_tracker\logs\update.log`. The match
+store, backups, login session, settings and logs are never touched.
+**Settings → Updates** shows the progress of a running install and the result of
+the last one.
+
+**When "Update now" isn't offered**, the banner shows **Download** (opens the
+release page) with the reason:
+- the app runs from source, not the packaged build;
+- the program folder or its parent isn't writable (for example under `Program Files`);
+- the release isn't signed (published before v0.5.0, or the signing step was skipped).
+
+To update by hand, close SF6 Tracker, download the zip, and replace the program
+folder with the extracted `sf6_tracker` folder. Data in
+`%LOCALAPPDATA%\sf6_tracker` is untouched. Versions up to v0.4.0 can't update
+themselves, so their users install v0.5.0 this way once.
+
+To verify a manual download, compare its SHA-256 with `SHA256SUMS.txt`:
 
 ```powershell
 (Get-FileHash .\sf6_tracker-v0.3.0-win64.zip -Algorithm SHA256).Hash
@@ -94,6 +151,18 @@ build still ships it.
 download may show "Windows protected your PC". Choose More info → Run anyway.
 
 ## Verification log
+
+2026-12-02, in-app update end to end against the local fake GitHub API, with packaged
+builds signed by a throwaway test key (`local/fake_github.py RELEASE_DIR TAG`):
+
+- A 0.9.0 copy in a temp folder showed **Update now** for v0.9.1, downloaded it
+  (through a redirect, like GitHub's asset host), verified it and restarted as 0.9.1
+  within about 5 seconds. The `.old-v0.9.0` backup was removed once the window
+  loaded, and `updates\v0.9.1` at the next launch. `tracker.db` and settings were
+  byte-for-byte unchanged.
+- With a v0.9.2 release whose exe exits with code 3, `apply-update` restored 0.9.0
+  about a second later and started it. It showed "The update to v0.9.2 didn't start,
+  so v0.9.0 was restored" once. No `.old`, `.new` or `.failed` folders were left behind.
 
 2026-12-01, end to end against a local fake GitHub API (`SF6_TRACKER_UPDATE_API`):
 

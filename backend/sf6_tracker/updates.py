@@ -1,8 +1,9 @@
-"""Launch-time check for a newer release on GitHub (notify only).
+"""Launch-time check for a newer release on GitHub, and the in-app install.
 
 One request per app launch to GitHub's "latest release" endpoint, which
-already excludes drafts and pre-releases. Nothing is downloaded or installed.
-Failures are recorded and shown in Settings; they never affect the app.
+already excludes drafts and pre-releases. Failures are recorded and shown in
+Settings; they never affect the app. Downloading and installing happen only
+when the user clicks "Update now" (see ``selfupdate.py``).
 """
 
 from __future__ import annotations
@@ -12,12 +13,14 @@ import os
 import re
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
 
-from . import __version__
+from . import __version__, selfupdate
+from .selfupdate import ReleaseAssets
 
 log = logging.getLogger(__name__)
 
@@ -51,14 +54,24 @@ class UpdateStatus:
     published_at: str | None = None
     checked_at: float | None = None
     error: str | None = None
+    # Release files for the in-app install (not part of the API payload).
+    assets: ReleaseAssets | None = field(default=None, repr=False)
+    asset_problem: str | None = field(default=None, repr=False)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        out = asdict(self)
+        out.pop("assets")
+        out.pop("asset_problem")
+        return out
+
+
+def repo_name() -> str:
+    return os.environ.get(REPO_ENV, DEFAULT_REPO)
 
 
 def releases_url(repo: str | None = None) -> str:
     base = os.environ.get(API_ENV, "https://api.github.com").rstrip("/")
-    return f"{base}/repos/{repo or os.environ.get(REPO_ENV, DEFAULT_REPO)}/releases/latest"
+    return f"{base}/repos/{repo or repo_name()}/releases/latest"
 
 
 def check_latest(current: str = __version__, *, transport: httpx.BaseTransport | None = None,
@@ -89,25 +102,74 @@ def check_latest(current: str = __version__, *, transport: httpx.BaseTransport |
     status.notes = data.get("body") if isinstance(data.get("body"), str) else None
     status.published_at = data.get("published_at")
     status.state = "available" if is_newer(status.latest, current) else "up_to_date"
+    if status.state == "available":
+        status.assets, status.asset_problem = selfupdate.parse_assets(data, status.latest, repo_name())
     return status
 
 
-class UpdateChecker:
-    """Runs the check once per launch in a background thread."""
+class CannotInstall(Exception):
+    pass
 
-    def __init__(self, settings, bus, *, transport: httpx.BaseTransport | None = None):
+
+class UpdateChecker:
+    """Runs the check once per launch in a background thread, and starts installs on request."""
+
+    def __init__(self, settings, bus, *, transport: httpx.BaseTransport | None = None, paths=None,
+                 installer: selfupdate.Installer | None = None,
+                 capability: tuple[bool, str | None] | None = None, install_folder: Path | None = None):
         self.settings = settings
         self.bus = bus
         self._transport = transport
         self._lock = threading.Lock()
         self._status = UpdateStatus()
         self._thread: threading.Thread | None = None
+        self.paths = paths
+        self.install_folder = install_folder if install_folder is not None else selfupdate.install_dir()
+        self.capability = capability or selfupdate.self_update_capability(self.install_folder,
+                                                                          selfupdate.is_frozen())
+        self.installer = installer or (selfupdate.Installer(paths, bus, transport=transport) if paths else None)
+        # A failed update is reported once, by the first run after it (design D5).
+        self.failed_update = selfupdate.take_failed_notice(paths) if paths else None
+        if self.failed_update and parse_version(self.failed_update.get("to")):
+            self.failed_update["url"] = f"{RELEASE_PAGE_PREFIX}{repo_name()}/releases/tag/v{self.failed_update['to']}"
+
+    def self_update(self) -> tuple[bool, str | None]:
+        """Can the announced release be installed in-app? (False with a reason otherwise.)"""
+        with self._lock:
+            st = self._status
+        if st.state != "available":
+            return False, None
+        ok, reason = self.capability
+        if not ok:
+            return False, reason
+        if self.installer is None:
+            return False, "In-app updates aren't available."
+        if st.assets is None or not st.assets.signed:
+            return False, st.asset_problem or "This release can't be installed from the app."
+        return True, None
 
     def status(self) -> dict[str, Any]:
         with self._lock:
             out = self._status.to_dict()
         out["skipped_version"] = self.settings.get()["update"].get("skipped_version")
+        out["can_self_update"], out["self_update_reason"] = self.self_update()
+        out["install"] = self.installer.state() if self.installer else selfupdate.Installer._idle()
+        out["last_update"] = selfupdate.read_last_update(self.paths) if self.paths else None
+        out["failed_update"] = self.failed_update
         return out
+
+    def install(self) -> None:
+        """Start downloading and staging the announced release. Raises CannotInstall / AlreadyRunning."""
+        ok, reason = self.self_update()
+        if not ok:
+            raise CannotInstall(reason or "There's no update to install.")
+        with self._lock:
+            assets = self._status.assets
+        assert self.installer is not None and assets is not None
+        self.installer.start(assets)
+
+    def cancel_install(self) -> bool:
+        return bool(self.installer and self.installer.cancel())
 
     def _set(self, status: UpdateStatus) -> None:
         with self._lock:

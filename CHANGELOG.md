@@ -3,6 +3,17 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
+## [Unreleased]
+
+### Added
+- **Update now**: the update notice downloads the new version, checks that it's a signed build from this project, and restarts into it. A progress bar and Cancel show while it downloads. If the new version doesn't start, the previous one is restored and the app tells you.
+- Settings → Updates shows the progress of an update and the result of the last one.
+
+### Changed
+- If the app can't update itself (its folder isn't writable, or the release isn't signed), the notice offers Download with the reason.
+
+Versions up to v0.4.0 can't update themselves: download this version from the Releases page and replace the program folder once. Updates after that happen in the app.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

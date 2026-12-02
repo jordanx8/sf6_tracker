@@ -97,10 +97,17 @@ about a minute, and the Session screen updates on its own.
 ## Updates
 
 When the app starts, it checks once for a newer release on GitHub. If there is
-one, a banner offers **What's new**, **Download** (opens the release page) and
-**Skip this version**. To update, close the app, download the new zip, and
-replace the program folder with the new one. Your data isn't in that folder,
-so nothing is lost.
+one, a banner offers **What's new**, **Update now** and **Skip this version**.
+
+**Update now** downloads the new version, checks that it's a signed build from
+this project, and restarts into it. If the new version doesn't start, the app
+puts the previous version back and tells you. Your data isn't in the program
+folder, so nothing is lost either way.
+
+If the app can't update itself (for example, it's in a folder you can't write
+to), the banner offers **Download** instead. Then close the app, download the new
+zip, and replace the program folder with the new one. Versions up to v0.4.0
+can't update themselves: install v0.5.0 this way once.
 
 You can turn the check off in **Settings → Updates**.
 
@@ -112,7 +119,8 @@ You can turn the check off in **Settings → Updates**.
   the app keeps only the session cookies needed to stay logged in.
 - **The app only talks to:**
   - Buckler's Boot Camp (`streetfighter.com`), to read your profile and matches.
-  - GitHub, once per launch, for the update check. That request carries no personal data.
+  - GitHub, once per launch, for the update check, and to download an update when
+    you click **Update now**. Those requests carry no personal data.
 - **To remove everything:** delete the program folder and `%LOCALAPPDATA%\sf6_tracker`.
   Back up that data folder first if you want to keep your history.
 

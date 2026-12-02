@@ -38,7 +38,8 @@ A missing or invalid signature means "can't update in-app": the notice offers th
 ### D2. Download
 
 - The asset URLs come from the `assets` list in the same `releases/latest` response. No extra request is made until the user clicks.
-- The client follows redirects only to `github.com` and `objects.githubusercontent.com`.
+- Asset URLs must be this repository's `https://github.com/<repo>/releases/download/` URLs.
+- The client follows redirects only to `github.com` and GitHub's release-asset hosts (`release-assets.githubusercontent.com`, where GitHub redirects downloads today, and the older `objects.githubusercontent.com`).
 - The download streams to `%LOCALAPPDATA%\sf6_tracker\updates\vX.Y.Z\` and reports progress over the existing event stream (`update_progress`).
 - It can be cancelled, and a cancelled or failed download leaves nothing behind.
 
@@ -51,21 +52,19 @@ After verification, the app extracts the zip into `updates\vX.Y.Z\staged\`. It r
 1. The running app starts `staged\sf6_tracker\sf6_tracker.exe apply-update --target <install dir> --pid <own pid>`, then closes its window and exits.
 2. `apply-update` (in the new build) waits for that pid to exit (60 s timeout).
 3. It renames `<install dir>` to `<install dir>.old-vCURRENT`.
-4. It moves the staged folder into `<install dir>`.
+4. It copies the staged build into a sibling `<install dir>.new`, then renames that into `<install dir>`.
 5. It starts the new `<install dir>\sf6_tracker.exe --after-update vCURRENT` and exits.
 
 Running the swap from the staged copy means no separate updater binary to maintain, and the process doing the swap never runs from the folder being replaced. Renaming (rather than deleting) the old folder makes rollback a rename back.
 
-**Moving the staged folder:**
-- **Same volume:** the staged folder is moved with a rename.
-- **Different volume:** if `%LOCALAPPDATA%` is on another drive than the install folder, the build is copied into a sibling `<install dir>.new` first, then renamed into place.
+**Copying, not moving, the staged folder:** `apply-update` runs from `staged\sf6_tracker\sf6_tracker.exe`, and Windows refuses to rename a folder while an exe inside it is running (checked on the v0.4.0 build: "Access to the path is denied"). So the build is always copied into a sibling `<install dir>.new` first, then renamed into place. The sibling is on the install folder's drive, so the final rename works even when `%LOCALAPPDATA%` is on another drive. The staged copy is removed by the next launch.
 
 **Single instance:** while `apply-update` runs, the single-instance mutex is still held by the old app until it exits. `apply-update` doesn't take the mutex, so it doesn't block the relaunch.
 
 ### D5. Health check and rollback
 
-- **Success:** the relaunched app passes `--after-update`. Once its window has loaded the UI, it writes `updates\last_update.json` (`{"from":…, "to":…, "ok":true}`) and deletes `<install dir>.old-*` and `updates\vX.Y.Z\`.
-- **Failed start:** if the new app exits early or never signals success, the user's next launch is still the new exe. So `apply-update` keeps watching for 30 s after relaunch. If the new process exits with an error in that time, it moves the failed folder aside, renames `.old-vCURRENT` back, relaunches the old version, and records `{"ok":false}`.
+- **Success:** the relaunched app passes `--after-update`. Once its window has loaded the UI, it writes `updates\last_update.json` (`{"from":…, "to":…, "ok":true}`) and deletes `<install dir>.old-*`. `updates\vX.Y.Z\` is deleted on the next launch instead, because `apply-update` is still running from it during the 30 s watch.
+- **Failed start:** if the new app exits early or never signals success, the user's next launch is still the new exe. So `apply-update` keeps watching for 30 s after relaunch. If the new process exits with an error in that time, before it has recorded success, it moves the failed folder aside, renames `.old-vCURRENT` back, relaunches the old version, and records `{"ok":false}`.
 - **Notice:** the restored old version shows "The update to vX.Y.Z didn't start, so v… was restored" once, with a link to the release page.
 
 ### D6. When in-app update isn't possible

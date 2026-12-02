@@ -14,6 +14,7 @@ import sys
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sf6_tracker", description="Street Fighter 6 match tracker")
     p.add_argument("--data-dir", help="override the user data directory")
+    p.add_argument("--after-update", metavar="VERSION", help=argparse.SUPPRESS)  # set by apply-update
     sub = p.add_subparsers(dest="command")
 
     sub.add_parser("run", help="launch the desktop app (default)")
@@ -29,6 +30,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     cap = sub.add_parser("capture-buckler", help="(developer) save real Buckler responses for fixtures")
     cap.add_argument("out", nargs="?", default=None)
+
+    au = sub.add_parser("apply-update", help="(used by the app) install a downloaded update")
+    au.add_argument("--target", required=True, help="the app folder to replace")
+    au.add_argument("--pid", type=int, required=True, help="the running app's process id")
+    au.add_argument("--from", dest="from_version", required=True)
+    au.add_argument("--to", dest="to_version", required=True)
+    au.add_argument("--staged", help=argparse.SUPPRESS)  # default: this exe's folder
 
     oa = sub.add_parser("openapi", help="write the API schema (for frontend type generation)")
     oa.add_argument("out", nargs="?", default="openapi.json")
@@ -59,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
 
         out = Path(args.out) if args.out else Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "buckler" / "raw"
         return capture(paths, out)
+    if cmd == "apply-update":
+        from .apply_update import main as apply_update_main
+
+        return apply_update_main(paths, args)
     if cmd == "openapi":
         import json
         import tempfile
@@ -79,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         return serve_dev(paths, port=args.port, sync=not args.no_sync)
     from .desktop import run_desktop
 
-    return run_desktop(paths)
+    return run_desktop(paths, after_update=args.after_update)
 
 
 if __name__ == "__main__":

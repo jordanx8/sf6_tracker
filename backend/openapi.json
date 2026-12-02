@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "SF6 Tracker",
-  "version": "0.1.0"
+  "version": "0.2.1"
  },
  "paths": {
   "/api/health": {
@@ -480,6 +480,64 @@
          "additionalProperties": true,
          "type": "object",
          "title": "Response Sync Login Api Sync Login Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/update": {
+   "get": {
+    "summary": "Update Status",
+    "operationId": "update_status_api_update_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Update Status Api Update Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/update/install": {
+   "post": {
+    "summary": "Update Install",
+    "operationId": "update_install_api_update_install_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Update Install Api Update Install Post"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Update Cancel",
+    "operationId": "update_cancel_api_update_install_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Update Cancel Api Update Install Delete"
         }
        }
       }

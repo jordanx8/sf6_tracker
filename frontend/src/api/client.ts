@@ -77,4 +77,6 @@ export const api = {
   refresh: () => request<SyncStatus>('POST', '/api/sync/refresh'),
   login: () => request<SyncStatus>('POST', '/api/sync/login'),
   update: () => request<UpdateStatus>('GET', '/api/update'),
+  installUpdate: () => request<UpdateStatus>('POST', '/api/update/install'),
+  cancelUpdate: () => request<UpdateStatus>('DELETE', '/api/update/install'),
 }

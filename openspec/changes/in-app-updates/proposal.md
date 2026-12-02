@@ -28,4 +28,4 @@ Updating today means opening the release page, downloading the zip, closing the 
 - Frontend: `UpdateBanner.tsx` (Update now, progress, errors, fallback to the release page).
 - Packaging and CI: `.github/workflows/release.yml` signs the checksums using a repository secret; a one-time key-generation script; `docs/releasing.md`.
 - New runtime dependency for Ed25519 signature checks (`cryptography`).
-- Network: downloads only from `github.com` / `objects.githubusercontent.com` release-asset URLs for this repository.
+- Network: downloads only from this repository's `github.com` release-asset URLs, following redirects only to GitHub's release-asset hosts.
