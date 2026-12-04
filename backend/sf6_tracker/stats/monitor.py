@@ -54,15 +54,15 @@ def _points(conn, character_id: int | None, session_start: int,
     fresh = _profile_points(profile, character_id, latest)
     for key, col, real in (("lp", "player1_league_point", is_real_lp), ("mr", "player1_master_rating", is_real_mr)):
         current = fresh.get(key) if real(fresh.get(key)) else _point_before(conn, character_id, far_future, col, real)
-        start = _point_before(conn, character_id, session_start, col, real)
-        if start is None:
-            # No match before the session: use the session's first value.
-            row = conn.execute(
-                f"SELECT {col} FROM battle WHERE player1_character_id = ? AND battle_type = ? AND uploaded_at >= ? "
-                "ORDER BY uploaded_at ASC LIMIT 1",
-                (character_id, BattleType.RANK, session_start),
-            ).fetchone()
-            start = row[0] if row and real(row[0]) else current
+        # Values are recorded at the start of each match, so the session's first
+        # Rank match holds the points at session start. The last match before the
+        # session holds its value *before* that match's result, one result too early.
+        row = conn.execute(
+            f"SELECT {col} FROM battle WHERE player1_character_id = ? AND battle_type = ? AND uploaded_at >= ? "
+            "ORDER BY uploaded_at ASC LIMIT 1",
+            (character_id, BattleType.RANK, session_start),
+        ).fetchone()
+        start = row[0] if row and real(row[0]) else current
         out[key] = current
         out[f"start_{key}"] = start
         out[f"{key}_delta"] = current - start if current is not None and start is not None else None

@@ -228,8 +228,13 @@ def test_monitor_session_and_head_to_head(conn):
     assert m["phase"] == 14
     assert m["session"] == {"matches": 5, "wins": 3, "losses": 2, "draws": 0, "win_rate": 60.0,
                             "max_win_streak": 2, "max_lose_streak": 2}
-    assert m["me"]["mr"] == 1619 and m["me"]["start_mr"] == 1590 and m["me"]["mr_delta"] == 29
-    assert m["me"]["lp_delta"] == 300
+    # The session's first match records the points at session start; the match
+    # before it recorded 1590 before its result was applied.
+    assert m["me"]["mr"] == 1619 and m["me"]["start_mr"] == 1600 and m["me"]["mr_delta"] == 19
+    assert m["me"]["lp_delta"] == 200
+    # No matches yet this session: no change.
+    m = mon.monitor(conn, session_start=p + 5000, battle_type=1, now=p + 6000)
+    assert m["me"]["mr_delta"] == 0 and m["me"]["lp_delta"] == 0
     # Latest overall match is the hub match; opponent panel follows the latest match.
     assert m["opponent"]["short_id"] == 8
     assert [r["replay_id"] for r in m["recent"]][:2] == ["M00006", "M00005"]  # rank only
