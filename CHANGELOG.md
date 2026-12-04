@@ -3,7 +3,7 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-04
 
 ### Added
 - **Update now**: the update notice downloads the new version, checks that it's a signed build from this project, and restarts into it. A progress bar and Cancel show while it downloads. If the new version doesn't start, the previous one is restored and the app tells you.
@@ -11,6 +11,9 @@ Download releases from the [Releases page](https://github.com/jordanx8/sf6_track
 
 ### Changed
 - If the app can't update itself (its folder isn't writable, or the release isn't signed), the notice offers Download with the reason.
+
+### Fixed
+- The Session headline's "this session" LP/MR change was off by one match: it counted the result of the last match played before the session started. It now measures from your points at the start of the session's first match.
 
 Versions up to v0.4.0 can't update themselves: download this version from the Releases page and replace the program folder once. Updates after that happen in the app.
 
@@ -56,6 +59,8 @@ Versions up to v0.4.0 can't update themselves: download this version from the Re
 - Opponent lookup while you play: last opponent's record, mains and play counts.
 - Update notice at launch when a newer release is on GitHub (notify only; it never downloads anything).
 
+[0.5.0]: https://github.com/jordanx8/sf6_tracker/releases/tag/v0.5.0
+[0.4.0]: https://github.com/jordanx8/sf6_tracker/releases/tag/v0.4.0
 [0.3.0]: https://github.com/jordanx8/sf6_tracker/releases/tag/v0.3.0
 [0.2.1]: https://github.com/jordanx8/sf6_tracker/releases/tag/v0.2.1
 [0.2.0]: https://github.com/jordanx8/sf6_tracker/releases/tag/v0.2.0
