@@ -11,7 +11,7 @@ dependencies = [
     "fastapi>=0.115",
     # opentelemetry-api 1.46 made get_logger() keyword-only; FastAPI 0.165's
     # built-in telemetry still calls it positionally and every request fails.
-    "opentelemetry-api<1.46",
+    "opentelemetry-api<1.47",
     "uvicorn[standard]>=0.30",
     "httpx>=0.27",
     "pydantic>=2.8",
