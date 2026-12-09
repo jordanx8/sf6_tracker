@@ -9,7 +9,7 @@ import { leagueName, lpBands, mrBands, tierFor } from '../theme/leagues'
 import { contrastRatio, isHexColor, mix } from './contrast'
 import { confidenceFor, heatCell } from './heat'
 import { momentum, winStreaks } from './momentum'
-import { dateTime, pct, timeOnly } from './format'
+import { charName, dateTime, pct, RANDOM_CHARACTER_ID, timeOnly } from './format'
 import { clock, configureTimeFormat, hourLabel, numericMonthDay, shortDate, withoutYear } from './datetime'
 import { resolveScreen, savedFilters } from './nav'
 
@@ -349,5 +349,17 @@ describe('Windows time format', () => {
     configureTimeFormat(null)
     expect(clock(ts)).toMatch(/7:38\s?PM|19:38/)
     expect(dateTime(ts)).toContain('2026')
+  })
+})
+
+describe('charName', () => {
+  const chars = new Map([[1, { id: 1, name: 'RYU' }]]) as unknown as Parameters<typeof charName>[0]
+
+  it('names known characters, Random, and falls back to the id', () => {
+    expect(charName(chars, 1)).toBe('RYU')
+    expect(charName(chars, RANDOM_CHARACTER_ID)).toBe('Random')
+    expect(charName(undefined, RANDOM_CHARACTER_ID)).toBe('Random')
+    expect(charName(chars, 99)).toBe('#99')
+    expect(charName(chars, null)).toBe('-')
   })
 })

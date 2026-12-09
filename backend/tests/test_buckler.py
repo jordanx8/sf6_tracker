@@ -17,7 +17,7 @@ from sf6_tracker.buckler.sync import (
     parse_highest,
     record_phase,
 )
-from sf6_tracker.codes import BATTLE_COLUMNS
+from sf6_tracker.codes import BATTLE_COLUMNS, RANDOM_PICK_COLUMNS
 from sf6_tracker.db import open_store, phase_range
 from sf6_tracker.events import EventBus
 from sf6_tracker.logging_setup import redact, setup_logging
@@ -42,7 +42,8 @@ def test_parse_battlelog_tolerates_unknown_fields():
 
 def test_replay_normalized_to_user_side_1():
     row = replay_to_battle(parse_battlelog(log_page([replay(1)])).replay_list[0], ME)
-    assert set(row) == set(BATTLE_COLUMNS)
+    assert set(row) == set(BATTLE_COLUMNS) | set(RANDOM_PICK_COLUMNS)
+    assert row["player1_random_pick"] == row["player2_random_pick"] == 0
     assert row["player1_short_id"] == ME and row["player1_side_id"] == 1
     assert row["player1_result"] == 1 and row["player2_result"] == 2
     assert row["player1_round_results"] == "[1, 1]" and row["player1_round_win_count"] == 2
@@ -61,6 +62,25 @@ def test_replay_draw_matches_lpp6_convention():
     row = replay_to_battle(parse_battlelog(log_page([r])).replay_list[0], ME)
     assert row["player1_result"] == 0 and row["player2_result"] == 0
     assert row["player1_round_win_count"] == row["player2_round_win_count"] == 2
+
+
+@pytest.mark.parametrize("kw,mine,theirs", [
+    ({"opp_random": True, "opp_char": 10}, (22, 0), (10, 1)),  # opponent picked Random, fought as KEN
+    ({"my_random": True, "my_char": 2}, (2, 1), (7, 0)),       # user picked Random, fought as LUKE
+    ({}, (22, 0), (7, 0)),                                     # normal picks
+])
+def test_replay_stores_character_played_and_random_pick(kw, mine, theirs):
+    for side in (1, 2):
+        row = replay_to_battle(parse_battlelog(log_page([replay(1, me_side=side, **kw)])).replay_list[0], ME)
+        assert (row["player1_character_id"], row["player1_random_pick"]) == mine
+        assert (row["player2_character_id"], row["player2_random_pick"]) == theirs
+
+
+def test_replay_without_playing_character_keeps_the_pick():
+    r = replay(1, opp_random=True)
+    del r["player2_info"]["playing_character_id"]
+    row = replay_to_battle(parse_battlelog(log_page([r])).replay_list[0], ME)
+    assert (row["player2_character_id"], row["player2_random_pick"]) == (254, 1)
 
 
 def test_replay_without_user_ignored():
@@ -275,6 +295,65 @@ def test_gap_backfill_pages_until_known(paths, store):
     w.tick(store)
     assert count(store) == 30
     assert [c[2] for c in fake.calls if c[0] == "battlelog" and c[1] == 1] == [1, 2, 3]
+
+
+def random_row(store, replay_id):
+    return store.execute("SELECT player2_character_id, player2_random_pick FROM battle WHERE replay_id = ?",
+                         (replay_id,)).fetchone()[:]
+
+
+def store_as_lpp6_random(store, i):
+    """A stored match that kept the Random id, as LPP6 or older versions stored it."""
+    old = match(i, ts=1_796_000_000 + i * 300, result=1, opp_char=254)
+    old["replay_id"] = f"BK{i:06d}"
+    insert_battles(store, [old], source="lpp6")
+    store.execute("UPDATE battle SET player2_random_pick = 1 WHERE replay_id = ?", (old["replay_id"],))
+
+
+def test_first_cycle_repairs_stored_random_matches_from_any_page(paths, store):
+    # 25 Rank matches on Buckler, all already stored; one deep on page 3 was stored with the Random id.
+    log = [replay(i, opp_random=(i == 2), opp_char=10 if i == 2 else 7) for i in range(25)]
+    insert_battles(store, [m for i in range(25) if i != 2 for m in [dict(match(i, ts=1, result=1), replay_id=f"BK{i:06d}")]])
+    store_as_lpp6_random(store, 2)
+    fake = FakeClient({1: log}, page_size=10)
+    w, bus = make_worker(paths, fake)
+    w.tick(store)
+    assert random_row(store, "BK000002") == (10, 1)  # KEN now, still noted as a Random pick
+    assert [c[2] for c in fake.calls if c[0] == "battlelog" and c[1] == 1] == [1, 2, 3]  # walked every page
+    assert store.execute("SELECT 1 FROM maintenance WHERE name = 'random_repair'").fetchone()
+    assert bus.last["data_changed"]["data"] == {"reason": "random_repair", "repaired": 1}
+
+
+def test_repair_walk_runs_once_even_if_some_matches_stay_random(paths, store):
+    store_as_lpp6_random(store, 99)  # older than anything Buckler still lists
+    log = [replay(i) for i in range(25)]
+    fake = FakeClient({1: log}, page_size=10)
+    w, _ = make_worker(paths, fake)
+    w.tick(store)
+    assert random_row(store, "BK000099") == (254, 1)  # unrepairable: stays Random
+    # A later app run (fresh worker) does not walk everything again.
+    fake.calls.clear()
+    w2, _ = make_worker(paths, fake)
+    w2.tick(store)
+    assert all(c[2] == 1 for c in fake.calls if c[0] == "battlelog")
+
+
+def test_normal_cycle_still_stops_at_first_known_match(paths, store):
+    log = [replay(i) for i in range(25)]
+    fake = FakeClient({1: log}, page_size=10)
+    w, _ = make_worker(paths, fake)
+    w._backfilled = True
+    insert_battles(store, [dict(match(i, ts=1, result=1), replay_id=f"BK{i:06d}") for i in range(25)])
+    w.tick(store)
+    assert [c[2] for c in fake.calls if c[0] == "battlelog"] == [1, 1]
+    assert store.execute("SELECT COUNT(*) FROM maintenance").fetchone()[0] == 0
+
+
+def test_new_random_match_is_stored_as_the_character_played(paths, store):
+    fake = FakeClient({1: [replay(1, opp_random=True, opp_char=33)]})
+    w, _ = make_worker(paths, fake)
+    w.tick(store)
+    assert random_row(store, "BK000001") == (33, 1)
 
 
 def test_errors_back_off_and_recover(paths, store):
@@ -594,7 +673,7 @@ def test_real_battlelog_pages_parse(name, battle_type):
     page = parse_battlelog(_fixture(name))
     assert len(page.replay_list) == 10 and page.total_page >= 1
     rows = [replay_to_battle(r, ME) for r in page.replay_list]
-    assert all(r is not None and set(r) == set(BATTLE_COLUMNS) for r in rows)
+    assert all(r is not None and set(r) == set(BATTLE_COLUMNS) | set(RANDOM_PICK_COLUMNS) for r in rows)
     for r in rows:
         assert r["player1_short_id"] == ME and r["battle_type"] == battle_type
         assert r["player1_home_id"] is not None and r["player2_home_id"] is not None

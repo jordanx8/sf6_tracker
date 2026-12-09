@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from .codes import BATTLE_COLUMNS, Result
+from .codes import BATTLE_COLUMNS, RANDOM_CHARACTER_ID, Result
 from .db import connect
 
 BATTLE_DB_RE = re.compile(r"^lpp_(\d+)\.db$")
@@ -259,6 +259,13 @@ def _insert_battles(conn: sqlite3.Connection, rows: list[tuple], ingested_at: in
     for row in rows:
         cur = conn.execute(sql, row + ("lpp6", ingested_at))
         added += cur.rowcount
+    # LPP6 kept the character-select pick, so a Random pick arrives as the Random id; flag it
+    # (buckler-sync "Repair stored Random picks"). The next sync repairs any Buckler still lists.
+    for p in ("player1", "player2"):
+        conn.execute(
+            f"UPDATE battle SET {p}_random_pick = 1 WHERE {p}_character_id = ? AND {p}_random_pick = 0",
+            (RANDOM_CHARACTER_ID,),
+        )
     return added
 
 

@@ -6,7 +6,7 @@ export type ScreenId = 'session' | 'matchups' | 'journey' | 'calendar' | 'friend
 export const SCREEN_LABELS: Record<ScreenId, string> = {
   session: 'Session',
   matchups: 'Matchups',
-  journey: 'Rank journey',
+  journey: 'Rank Journey',
   calendar: 'Calendar',
   friends: 'Friends',
 }

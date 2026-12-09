@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../api/client'
 import type { Friend, FriendsResponse } from '../api/types'
@@ -11,7 +11,7 @@ import { ago } from '../lib/datetime'
 import { locationText } from '../lib/format'
 import { resolveScreen } from '../lib/nav'
 import { ThemeModeProvider } from '../theme'
-import Friends from './Friends'
+import Friends, { filterFriends, headToHeadPath } from './Friends'
 
 const NOW = 1_800_000_000
 
@@ -239,5 +239,91 @@ describe('helpers', () => {
     expect(locationText(null)).toBeNull()
     expect(locationText({ kind: 'hub', region: null, server: null })).toBe('Battle Hub')
     expect(locationText({ kind: 'room', passcode: false })).toBe('Custom room · open')
+  })
+})
+
+describe('search', () => {
+  const NAMED: Friend[] = [
+    friend({ short_id: 11, fighter_id: 'Ryuken', online: true, status_code: 2, status_name: 'Menu' }),
+    friend({ short_id: 12, fighter_id: 'kenji_88' }),
+    friend({ short_id: 13, fighter_id: 'Blanka' }),
+  ]
+  const search = () => screen.getByRole('textbox', { name: 'Search friends' })
+
+  it('filters by part of the fighter name, ignoring case and keeping the order', async () => {
+    friendsApi.mockResolvedValue(ok({ friends: NAMED }))
+    renderFriends()
+    await screen.findAllByTestId('friend-row')
+    await userEvent.type(search(), 'KEN')
+    expect(screen.getAllByTestId('friend-name').map((n) => n.textContent)).toEqual(['Ryuken', 'kenji_88'])
+    expect(screen.getByText('2 of 3 friends')).toBeInTheDocument()
+  })
+
+  it('says when nothing matches, and clearing brings everyone back', async () => {
+    friendsApi.mockResolvedValue(ok({ friends: NAMED }))
+    renderFriends()
+    await screen.findAllByTestId('friend-row')
+    await userEvent.type(search(), 'zangief')
+    expect(screen.queryAllByTestId('friend-row')).toHaveLength(0)
+    expect(screen.getByTestId('friends-no-match')).toHaveTextContent('No friends match "zangief".')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getAllByTestId('friend-row')).toHaveLength(3)
+    expect(screen.getByText('1 online · 3 friends')).toBeInTheDocument()
+  })
+
+  it('does not keep the search after leaving the screen', async () => {
+    friendsApi.mockResolvedValue(ok({ friends: NAMED }))
+    const client = new QueryClient()
+    const first = renderFriends(client)
+    await screen.findAllByTestId('friend-row')
+    await userEvent.type(search(), 'ken')
+    first.unmount()
+    renderFriends(client)
+    await screen.findAllByTestId('friend-row')
+    expect(search()).toHaveValue('')
+    expect(screen.getAllByTestId('friend-row')).toHaveLength(3)
+  })
+
+  it('filterFriends ignores surrounding spaces', () => {
+    expect(filterFriends(NAMED, '  blan ').map((f) => f.fighter_id)).toEqual(['Blanka'])
+    expect(filterFriends(NAMED, '')).toBe(NAMED)
+  })
+})
+
+describe('record link', () => {
+  function Where() {
+    const loc = useLocation()
+    return <div data-testid="where">{loc.pathname + loc.search}</div>
+  }
+
+  it('opens the all-time head-to-head battle log in Matchups', async () => {
+    friendsApi.mockResolvedValue(ok())
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ThemeModeProvider setting="night">
+          <MemoryRouter initialEntries={['/friends']}>
+            <Routes>
+              <Route path="/friends" element={<Friends />} />
+              <Route path="/matchups" element={<Where />} />
+            </Routes>
+          </MemoryRouter>
+        </ThemeModeProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findAllByTestId('friend-row')
+    await userEvent.click(screen.getByRole('button', { name: 'Show matches vs FriendOffline' }))
+    expect(screen.getByTestId('where')).toHaveTextContent('/matchups?opponent=1&name=FriendOffline&scope=all')
+  })
+
+  it('has no link for a friend with no matches', async () => {
+    friendsApi.mockResolvedValue(ok())
+    renderFriends()
+    await screen.findAllByTestId('friend-row')
+    expect(within(rowFor('FriendMenu')).queryByTestId('friend-record-link')).toBeNull()
+    expect(within(rowFor('FriendMenu')).queryByRole('button')).toBeNull()
+  })
+
+  it('encodes the fighter name', () => {
+    expect(headToHeadPath({ short_id: 9, fighter_id: 'a&b c' })).toBe('/matchups?opponent=9&name=a%26b+c&scope=all')
   })
 })

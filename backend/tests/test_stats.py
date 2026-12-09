@@ -101,6 +101,15 @@ def test_battle_log_matches_newest_first_with_draw(conn, mixed):
     assert out["summary"] == {"matches": 5, "wins": 2, "losses": 2, "draws": 1, "win_rate": 50.0}
 
 
+def test_battle_log_reports_random_picks(conn):
+    insert_battles(conn, [match(0, ts=1_796_000_000, result=1, opp_char=10), match(1, ts=1_796_000_300, result=2)])
+    conn.execute("UPDATE battle SET player2_random_pick = 1 WHERE replay_id = 'M00000'")
+    items = {i["replay_id"]: i for i in battle_log(conn, Filters(), ViewMode.MATCHES)["items"]}
+    assert (items["M00000"]["opponent_character_id"], items["M00000"]["opponent_random_pick"]) == (10, True)
+    assert items["M00001"]["opponent_random_pick"] is False
+    assert items["M00000"]["my_random_pick"] is False
+
+
 def test_battle_log_pagination(conn, mixed):
     out = battle_log(conn, Filters(), ViewMode.MATCHES, page=1, page_size=2)
     assert out["total_items"] == 5

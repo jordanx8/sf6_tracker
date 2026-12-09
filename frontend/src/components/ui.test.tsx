@@ -6,7 +6,8 @@ import { useState, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { BattleLogResponse, Character, MonitorData, SeasonList } from '../api/types'
 import { Headline, MomentumCard, ScoutingCard, SetStrip } from '../screens/Session'
-import { JourneyChart } from '../screens/Journey'
+import { ChartTooltip, JourneyChart } from '../screens/Journey'
+import { CharacterCell } from './analyticsTabs'
 import { momentum } from '../lib/momentum'
 import { night as tokens, theme } from '../theme'
 import { AppMark } from './AppMark'
@@ -101,7 +102,7 @@ describe('FilterChips', () => {
     await chooseIn(/^vs/, 'Opponent Character', 'JP')
     await chooseIn(/^When/, 'Date', 'Phase 13')
     await chooseIn(/^Mode/, 'Battle Type', 'Battle Hub')
-    await userEvent.click(screen.getByRole('button', { name: /^Their input/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Their Input/ }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('checkbox', { name: 'Classic' }))
     const last: FilterState = onChange.mock.calls.at(-1)![0]
     expect(toApiFilters(last)).toEqual({
@@ -111,9 +112,9 @@ describe('FilterChips', () => {
 
   it('shows the chosen values on the chips', async () => {
     wrap(<ChipsHarness onChange={() => {}} />)
-    await chooseIn(/^When/, 'Date', 'All time')
+    await chooseIn(/^When/, 'Date', 'All Time')
     await chooseIn(/^Mode/, 'Battle Type', 'All Match')
-    expect(screen.getByRole('button', { name: /^When/ })).toHaveTextContent('All time')
+    expect(screen.getByRole('button', { name: /^When/ })).toHaveTextContent('All Time')
     expect(screen.getByRole('button', { name: /^Mode/ })).toHaveTextContent('All Match')
   })
 
@@ -122,7 +123,7 @@ describe('FilterChips', () => {
     await userEvent.click(screen.getByRole('button', { name: /^When/ }))
     const dialog = await screen.findByRole('dialog')
     await userEvent.click(within(dialog).getByRole('combobox', { name: /^Date/ }))
-    await userEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'Custom range' }))
+    await userEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'Custom Range' }))
     expect(within(dialog).getByLabelText('From')).toBeInTheDocument()
     expect(within(dialog).getByLabelText('To')).toBeInTheDocument()
   })
@@ -292,6 +293,51 @@ describe('JourneyChart', () => {
     wrap(<JourneyChart series={series} kind="lp" chars={CHARS} />)
     expect(screen.getByTestId('journey-chart')).toHaveAttribute('data-bands', 'Platinum 5|Diamond 1')
     expect(screen.getByTestId('journey-chart')).toHaveAttribute('data-streaks', '5')
+  })
+
+  it('shades every streak but only labels the ones that fit', async () => {
+    // 400 matches: win streaks of 4, 12, 4 packed together, then a 5 far away; the line drifts up to its best at the end.
+    const results = Array.from({ length: 400 }, () => 2)
+    const win = (from: number, n: number) => { for (let i = from; i < from + n; i++) results[i] = 1 }
+    win(100, 4); win(105, 12); win(118, 4); win(300, 5)
+    let v = 1500
+    const series = results.map((result, i) => ({ uploaded_at: 1000 + i, value: (v += result === 1 ? 10 : i % 2 ? -2 : 3), result, opponent_character_id: 7, my_character_id: 34 }))
+    wrap(<JourneyChart series={series} kind="mr" chars={CHARS} />)
+    expect(screen.getByTestId('journey-chart')).toHaveAttribute('data-streaks', '4,12,4,5')
+    const labels = await screen.findByTestId('journey-labels')
+    const shown = [...labels.querySelectorAll('text')].map((t) => t.getAttribute('data-label'))
+    expect(shown).toContain('s105')  // the 12-win streak
+    expect(shown).toContain('s300')
+    expect(shown).not.toContain('s100')  // squeezed out by its longer neighbour
+    expect(shown).toEqual(expect.arrayContaining(['best', 'low']))
+  })
+})
+
+describe('battle log character cell', () => {
+  it('marks a Random pick with a dice and a "Picked Random" tooltip', async () => {
+    wrap(<CharacterCell id={7} random chars={CHARS} />)
+    expect(screen.getByText('JP')).toBeInTheDocument()
+    await userEvent.hover(screen.getByTestId('random-pick'))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Picked Random')
+  })
+
+  it('shows no marker for a normal pick', () => {
+    wrap(<CharacterCell id={7} random={false} chars={CHARS} />)
+    expect(screen.queryByTestId('random-pick')).toBeNull()
+  })
+})
+
+describe('Journey tooltip', () => {
+  const point = { uploaded_at: 1000, value: 1600, result: 1, opponent_character_id: 7, my_character_id: 34 }
+
+  it('names the win streak the hovered match belongs to', () => {
+    wrap(<ChartTooltip active payload={[{ payload: { ...point, idx: 3 } }]} chars={CHARS} unit="MR" streakAt={new Map([[3, 4]])} />)
+    expect(screen.getByTestId('tooltip-streak')).toHaveTextContent('4-win streak')
+  })
+
+  it('says nothing about streaks outside one', () => {
+    wrap(<ChartTooltip active payload={[{ payload: { ...point, idx: 9 } }]} chars={CHARS} unit="MR" streakAt={new Map([[3, 4]])} />)
+    expect(screen.queryByTestId('tooltip-streak')).toBeNull()
   })
 })
 

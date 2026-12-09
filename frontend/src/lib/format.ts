@@ -53,8 +53,12 @@ export function points(n: number | null | undefined, kind: 'lp' | 'mr'): string 
 
 export type CharacterMap = Map<number, Character>
 
+/** Buckler's character id when a player chose Random on character select. */
+export const RANDOM_CHARACTER_ID = 254
+
 export function charName(map: CharacterMap | undefined, id: number | null | undefined): string {
   if (id === null || id === undefined) return '-'
+  if (id === RANDOM_CHARACTER_ID) return 'Random'
   return map?.get(id)?.name ?? `#${id}`
 }
 

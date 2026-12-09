@@ -73,4 +73,6 @@ def battle_dict(row) -> dict[str, Any]:
         "opponent_mr": row["player2_master_rating"],
         "opponent_league_rank": row["player2_league_rank"],
         "opponent_round_wins": row["player2_round_win_count"],
+        "my_random_pick": bool(row["player1_random_pick"]),
+        "opponent_random_pick": bool(row["player2_random_pick"]),
     }

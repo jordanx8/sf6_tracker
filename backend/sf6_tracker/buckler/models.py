@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..codes import BATTLE_COLUMNS, Result
+from ..codes import BATTLE_COLUMNS, RANDOM_CHARACTER_ID, RANDOM_PICK_COLUMNS, Result
 
 
 class _Lenient(BaseModel):
@@ -82,7 +82,10 @@ def round_wins(results: list[int]) -> int:
 
 
 def replay_to_battle(replay: Replay, me_short_id: int) -> dict[str, Any] | None:
-    """Convert to the 33-column LPP6 battle shape with player1 = the user.
+    """Convert to the 33-column LPP6 battle shape with player1 = the user, plus the Random-pick flags.
+
+    Each player's character is the one actually played; ``playerN_random_pick`` is 1 when they
+    picked Random on character select (buckler-sync "Character actually played").
 
     Matches the conventions in the imported LPP6 data:
     - round_win_count = number of non-zero round results
@@ -108,8 +111,13 @@ def replay_to_battle(replay: Replay, me_short_id: int) -> dict[str, Any] | None:
         my_res = opp_res = Result.DRAW
 
     def side(prefix: str, pl: ReplayPlayer, side_id: int, result: int) -> dict[str, Any]:
-        char = pl.character_id if pl.character_id is not None else pl.playing_character_id
+        # The fighter actually played; character_id is the character-select pick (254 = Random).
+        played = pl.playing_character_id
+        char = played if played is not None and played != RANDOM_CHARACTER_ID else pl.character_id
+        if char is None:
+            char = played
         return {
+            f"{prefix}_random_pick": 1 if pl.character_id == RANDOM_CHARACTER_ID else 0,
             f"{prefix}_battle_input_type": pl.battle_input_type,
             f"{prefix}_character_id": char,
             f"{prefix}_home_id": pl.home_id if pl.home_id is not None else pl.player.home_id,
@@ -135,5 +143,5 @@ def replay_to_battle(replay: Replay, me_short_id: int) -> dict[str, Any] | None:
         **side("player1", me, my_side, my_res),
         **side("player2", opp, opp_side, opp_res),
     }
-    assert set(row) == set(BATTLE_COLUMNS)
+    assert set(row) == set(BATTLE_COLUMNS) | set(RANDOM_PICK_COLUMNS)
     return row

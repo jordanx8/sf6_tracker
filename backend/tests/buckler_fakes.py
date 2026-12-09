@@ -18,15 +18,17 @@ def play_props() -> dict[str, Any]:
 
 
 def replay(i: int, *, me_side: int = 1, my_rounds=(1, 1), opp_rounds=(0, 0), opp: int = 2000000000 + 1,
-           ts: int = 1_796_000_000, battle_type: int = 1, my_char: int = 22, opp_char: int = 7) -> dict:
+           ts: int = 1_796_000_000, battle_type: int = 1, my_char: int = 22, opp_char: int = 7,
+           my_random: bool = False, opp_random: bool = False) -> dict:
+    """A Buckler replay. ``*_random`` makes that player pick Random (id 254) and fight as ``*_char``."""
     me = {
         "player": {"fighter_id": "TestPlayer", "short_id": ME, "platform_id": 2, "home_id": 186},
-        "character_id": my_char, "battle_input_type": 0, "league_point": 373000 + i, "league_rank": 36,
+        "character_id": 254 if my_random else my_char, "playing_character_id": my_char, "battle_input_type": 0, "league_point": 373000 + i, "league_rank": 36,
         "master_league": 40, "master_rating": 1600 + i, "master_rating_ranking": 75000, "round_results": list(my_rounds),
     }
     them = {
         "player": {"fighter_id": f"Opp{opp}", "short_id": opp, "platform_id": 1, "home_id": 186},
-        "character_id": opp_char, "battle_input_type": 1, "league_point": 80000, "league_rank": 36,
+        "character_id": 254 if opp_random else opp_char, "playing_character_id": opp_char, "battle_input_type": 1, "league_point": 80000, "league_rank": 36,
         "master_league": 36, "master_rating": 1590, "master_rating_ranking": 80000, "round_results": list(opp_rounds),
     }
     p1, p2 = (me, them) if me_side == 1 else (them, me)

@@ -1,5 +1,6 @@
+import CasinoIcon from '@mui/icons-material/Casino'
 import SearchIcon from '@mui/icons-material/Search'
-import { Box, InputAdornment, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Box, InputAdornment, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip as MuiTooltip, Typography } from '@mui/material'
 import { DataGrid, type GridColDef } from '@mui/x-data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -14,6 +15,21 @@ import { Empty, OpponentName, ResultBadge } from './common'
 import { ViewModeSelect } from './ViewModeSelect'
 
 // Battle log and win-rate breakdown tabs shared by the Matchups screen.
+
+/** The opponent's character, with a dice when they picked Random (battle-analytics "Random pick marker"). */
+export function CharacterCell({ id, random, chars }: { id: number; random: boolean; chars: CharacterMap }) {
+  const tokens = useTokens()
+  return (
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, height: '100%' }}>
+      <span>{charName(chars, id)}</span>
+      {random && (
+        <MuiTooltip title="Picked Random">
+          <CasinoIcon aria-label="Picked Random" data-testid="random-pick" sx={{ fontSize: 15, color: tokens.text.muted }} />
+        </MuiTooltip>
+      )}
+    </Stack>
+  )
+}
 
 export function RecordTable<T extends RecordStats>({ rows, first, firstLabel }: { rows: T[]; first: (r: T) => string; firstLabel: string }) {
   if (!rows.length) return <Empty>No matches for these filters.</Empty>
@@ -72,18 +88,22 @@ export function BattleLogTab({ filters, mode, setMode, chars, onOpponent }: {
     { field: 'uploaded_at', headerName: 'Date', width: 170, sortable: false, valueFormatter: (v: number) => dateTime(v) },
     { field: 'result', headerName: 'Result', width: 90, sortable: false, renderCell: (p) => <ResultBadge result={p.value} /> },
     {
-      field: 'opponent_name', headerName: 'Player2 UserName', flex: 1, minWidth: 150, sortable: false,
+      field: 'opponent_name', headerName: 'Opponent', flex: 1, minWidth: 150, sortable: false,
       renderCell: (p) => <OpponentName name={p.value} hidden={false} onClick={() => onOpponent(p.row.opponent_short_id, p.value)} />,
     },
-    { field: 'opponent_character_id', headerName: 'Player2 Character', width: 140, sortable: false, valueFormatter: (v: number) => charName(chars, v) },
-    { field: 'opponent_input_type', headerName: 'Player2 Control', width: 120, sortable: false, renderCell: (p) => <ControlChip t={p.value} /> },
-    { field: 'opponent_lp', headerName: 'Player2 LP', width: 100, align: 'right', headerAlign: 'right', sortable: false, valueFormatter: (v: number) => points(v, 'lp') },
-    { field: 'opponent_mr', headerName: 'Player2 MR', width: 90, align: 'right', headerAlign: 'right', sortable: false, valueFormatter: (v: number) => points(v, 'mr') },
+    {
+      field: 'opponent_character_id', headerName: 'Character', width: 140, sortable: false,
+      // Aggregated rows stand for many matches, so the Random marker only shows on single matches.
+      renderCell: (p) => <CharacterCell id={p.value} random={!aggregated && p.row.opponent_random_pick} chars={chars} />,
+    },
+    { field: 'opponent_input_type', headerName: 'Control', width: 120, sortable: false, renderCell: (p) => <ControlChip t={p.value} /> },
+    { field: 'opponent_lp', headerName: 'LP', width: 100, align: 'right', headerAlign: 'right', sortable: false, valueFormatter: (v: number) => points(v, 'lp') },
+    { field: 'opponent_mr', headerName: 'MR', width: 90, align: 'right', headerAlign: 'right', sortable: false, valueFormatter: (v: number) => points(v, 'mr') },
     ...(aggregated
       ? ([
           { field: 'total_battles', headerName: 'Total Battles', width: 110, align: 'right', headerAlign: 'right', sortable: false },
           { field: 'wins', headerName: 'Wins', width: 70, align: 'right', headerAlign: 'right', sortable: false },
-          { field: 'losses', headerName: 'Loses', width: 70, align: 'right', headerAlign: 'right', sortable: false },
+          { field: 'losses', headerName: 'Losses', width: 70, align: 'right', headerAlign: 'right', sortable: false },
         ] as GridColDef<Battle>[])
       : ([
           { field: 'my_character_id', headerName: 'My Character', width: 120, sortable: false, valueFormatter: (v: number) => charName(chars, v) },

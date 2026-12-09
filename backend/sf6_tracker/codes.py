@@ -21,6 +21,13 @@ BATTLE_COLUMNS: tuple[str, ...] = (
 )
 
 
+# Added by sf6_tracker after the LPP6 columns: 1 when that player picked Random on character select.
+RANDOM_PICK_COLUMNS: tuple[str, ...] = ("player1_random_pick", "player2_random_pick")
+
+# Buckler's character id for a Random pick on character select.
+RANDOM_CHARACTER_ID = 254
+
+
 class BattleType(IntEnum):
     RANK = 1
     CASUAL = 2

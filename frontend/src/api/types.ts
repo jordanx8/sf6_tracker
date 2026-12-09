@@ -56,6 +56,9 @@ export interface Battle {
   opponent_mr: number
   opponent_league_rank: number
   opponent_round_wins: number
+  /** That player picked Random on character select; the character ids are the fighters actually played. */
+  my_random_pick: boolean
+  opponent_random_pick: boolean
   // aggregated views only
   first_at?: number
   total_battles?: number

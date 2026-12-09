@@ -217,6 +217,18 @@ def test_import_summary_totals(lpp6, backups, store):
     assert "Verification:      passed" in s.describe()
 
 
+def test_import_flags_random_picks(tmp_path, backups, store):
+    battles = [make_battle(i) for i in range(3)]
+    battles[1]["player2_character_id"] = 254  # LPP6 kept the Random pick, not the fighter played
+    battles[2]["player1_character_id"] = 254
+    li.run_import(store, build_lpp6(tmp_path / "lpp6r", battles=battles), backups)
+    flags = {r[0]: (r[1], r[2], r[3]) for r in store.execute(
+        "SELECT replay_id, player1_random_pick, player2_random_pick, player2_character_id FROM battle")}
+    assert flags[battles[1]["replay_id"]] == (0, 1, 254)  # flagged; the real character is unknown
+    assert flags[battles[2]["replay_id"]][:2] == (1, 0)
+    assert flags[battles[0]["replay_id"]][:2] == (0, 0)
+
+
 def test_second_import_adds_nothing(lpp6, backups, store):
     li.run_import(store, lpp6, backups)
     s2 = li.run_import(store, lpp6, backups)

@@ -1,9 +1,12 @@
 // Friends: who is on, where, when they last played, and your record against them (friends-list spec).
+import ClearIcon from '@mui/icons-material/Clear'
 import LoginIcon from '@mui/icons-material/Login'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from '@mui/material'
+import SearchIcon from '@mui/icons-material/Search'
+import { Box, Button, ButtonBase, CircularProgress, IconButton, InputAdornment, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import { useMutation } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Friend, FriendRecord, FriendsResponse } from '../api/types'
 import { Card, Empty, Num } from '../components/common'
@@ -39,8 +42,22 @@ function StatusCell({ f }: { f: Friend }) {
   )
 }
 
-function RecordCell({ rec }: { rec: FriendRecord | null }) {
+/** Matchups battle log for one opponent over all time and battle types (friends-list "Record opens the head-to-head battle log"). */
+export function headToHeadPath(f: Pick<Friend, 'short_id' | 'fighter_id'>): string {
+  const q = new URLSearchParams({ opponent: String(f.short_id), name: f.fighter_id, scope: 'all' })
+  return `/matchups?${q.toString()}`
+}
+
+/** Friends whose fighter name contains `query`, ignoring case; order is kept. */
+export function filterFriends(friends: Friend[], query: string): Friend[] {
+  const q = query.trim().toLowerCase()
+  return q ? friends.filter((f) => f.fighter_id.toLowerCase().includes(q)) : friends
+}
+
+function RecordCell({ f }: { f: Friend }) {
   const tokens = useTokens()
+  const navigate = useNavigate()
+  const rec: FriendRecord | null = f.record
   if (!rec || rec.total.matches === 0) {
     return <Typography sx={{ fontSize: 13, color: tokens.text.muted }} data-testid="friend-record">No matches</Typography>
   }
@@ -52,11 +69,22 @@ function RecordCell({ rec }: { rec: FriendRecord | null }) {
   ))
   return (
     <Tooltip title={<Box data-testid="friend-record-breakdown">{breakdown}</Box>} placement="left">
-      <Typography sx={{ fontSize: 13, color: tokens.text.secondary, cursor: 'default' }} data-testid="friend-record">
-        <Num color={tokens.text.primary}>{t.wins}</Num>-<Num color={tokens.text.primary}>{t.losses}</Num>
-        {t.draws > 0 && <>-<Num color={tokens.text.primary}>{t.draws}</Num></>}
-        {t.win_rate !== null && <Box component="span" sx={{ color: tokens.text.muted }}> · {pct(t.win_rate, 0)}</Box>}
-      </Typography>
+      <ButtonBase
+        onClick={() => navigate(headToHeadPath(f))}
+        aria-label={`Show matches vs ${f.fighter_id}`}
+        data-testid="friend-record-link"
+        sx={{
+          justifyContent: 'flex-start', borderRadius: 0.5, px: 0.5, mx: -0.5,
+          '&:hover .record-text, &.Mui-focusVisible .record-text': { textDecoration: 'underline' },
+          '&.Mui-focusVisible': { outline: `2px solid ${tokens.accent}` },
+        }}
+      >
+        <Typography component="span" className="record-text" sx={{ fontSize: 13, color: tokens.text.secondary }} data-testid="friend-record">
+          <Num color={tokens.text.primary}>{t.wins}</Num>-<Num color={tokens.text.primary}>{t.losses}</Num>
+          {t.draws > 0 && <>-<Num color={tokens.text.primary}>{t.draws}</Num></>}
+          {t.win_rate !== null && <Box component="span" sx={{ color: tokens.text.muted }}> · {pct(t.win_rate, 0)}</Box>}
+        </Typography>
+      </ButtonBase>
     </Tooltip>
   )
 }
@@ -100,7 +128,7 @@ function FriendRow({ f, now }: { f: Friend; now: number }) {
           {mr !== '-' ? <><Num>{mr}</Num> MR</> : lp !== '-' ? <><Num>{lp}</Num> LP</> : 'Unranked'}
         </Typography>
       </Box>
-      <RecordCell rec={f.record} />
+      <RecordCell f={f} />
     </Box>
   )
 }
@@ -153,11 +181,36 @@ export default function Friends() {
   const { data, isLoading, isFetching, error } = useFriends()
   const refresh = useRefreshFriends()
   const busy = isFetching || refresh.isPending
-  const friends = data?.friends ?? []
+  const friends = useMemo(() => data?.friends ?? [], [data])
   const online = friends.filter((f) => f.online).length
+  const [query, setQuery] = useState('')
+  const shown = useMemo(() => filterFriends(friends, query), [friends, query])
+  const searching = query.trim() !== ''
 
   const aside = (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+      {friends.length > 0 && (
+        <TextField
+          size="small"
+          placeholder="Search friends"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          slotProps={{
+            htmlInput: { 'aria-label': 'Search friends' },
+            input: {
+              startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>,
+              endAdornment: query ? (
+                <InputAdornment position="end">
+                  <IconButton size="small" aria-label="Clear search" onClick={() => setQuery('')} edge="end">
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : undefined,
+            },
+          }}
+          sx={{ width: 220, '& .MuiInputBase-input': { fontSize: 13, py: 0.75 } }}
+        />
+      )}
       {data?.fetched_at && (
         <Typography sx={{ fontSize: 12, color: tokens.text.muted }} data-testid="friends-age">
           Checked {ago(data.fetched_at, now)}
@@ -176,7 +229,9 @@ export default function Friends() {
   return (
     <ScreenLayout
       title="Friends"
-      subtitle={data && friends.length > 0 ? `${online} online · ${friends.length} friends` : undefined}
+      subtitle={data && friends.length > 0
+        ? searching ? `${shown.length} of ${friends.length} friends` : `${online} online · ${friends.length} friends`
+        : undefined}
       aside={aside}
     >
       {isLoading && <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}><CircularProgress /></Box>}
@@ -198,7 +253,12 @@ export default function Friends() {
           >
             <span>Fighter</span><span>Status</span><span>Activity</span><span>Main</span><span>Your record</span>
           </Box>
-          {friends.map((f) => <FriendRow key={f.short_id} f={f} now={now} />)}
+          {shown.map((f) => <FriendRow key={f.short_id} f={f} now={now} />)}
+          {shown.length === 0 && (
+            <Typography sx={{ fontSize: 13, color: tokens.text.muted, py: 2, px: 0.5, borderTop: `1px solid ${tokens.border}` }} data-testid="friends-no-match">
+              No friends match "{query.trim()}".
+            </Typography>
+          )}
         </Card>
       )}
     </ScreenLayout>

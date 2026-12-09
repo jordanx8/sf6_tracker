@@ -49,7 +49,7 @@ def test_phase_peak_migration_upgrades_a_030_store(tmp_path, monkeypatch):
     monkeypatch.undo()
 
     conn = open_store(tmp_path / "old.db")
-    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 2
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] >= 2
     assert conn.execute("SELECT player1_master_rating FROM battle WHERE replay_id='OLD1'").fetchone()[0] == 1650
     conn.execute("INSERT INTO phase_peak VALUES (14, 22, 1700, 'buckler', 1)")
     with pytest.raises(sqlite3.IntegrityError):
@@ -57,10 +57,31 @@ def test_phase_peak_migration_upgrades_a_030_store(tmp_path, monkeypatch):
     conn.close()
 
 
+def test_random_pick_migration_flags_stored_random_matches(tmp_path, monkeypatch):
+    """Upgrading to schema 3 flags matches stored with the Random id (254) and keeps the rest unflagged."""
+    from sf6_tracker import db as dbmod
+
+    before = [m for m in dbmod._migrations() if m[0] <= 2]
+    monkeypatch.setattr(dbmod, "_migrations", lambda: before)
+    conn = open_store(tmp_path / "old.db")
+    insert(conn, battle_row("RND_OPP", player2_character_id=254))
+    insert(conn, battle_row("RND_ME", player1_character_id=254))
+    insert(conn, battle_row("NORMAL", player2_character_id=7))
+    conn.close()
+    monkeypatch.undo()
+
+    conn = open_store(tmp_path / "old.db")
+    flags = {r[0]: (r[1], r[2]) for r in conn.execute(
+        "SELECT replay_id, player1_random_pick, player2_random_pick FROM battle")}
+    assert flags == {"RND_OPP": (0, 1), "RND_ME": (1, 0), "NORMAL": (0, 0)}
+    assert conn.execute("SELECT COUNT(*) FROM maintenance").fetchone()[0] == 0
+    conn.close()
+
+
 def test_battle_has_all_lpp6_columns(store):
     cols = [r[1] for r in store.execute("PRAGMA table_info(battle)")]
     assert tuple(cols[:33]) == codes.BATTLE_COLUMNS
-    assert cols[33:] == ["source", "ingested_at"]
+    assert cols[33:] == ["source", "ingested_at", "player1_random_pick", "player2_random_pick"]
 
 
 def test_duplicate_replay_id_rejected(store):

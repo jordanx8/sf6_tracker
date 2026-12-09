@@ -1,7 +1,7 @@
 import { Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, ComposedChart, DefaultZIndexes, Line, ReferenceArea, ReferenceDot, ResponsiveContainer, Tooltip, usePlotArea, useYAxisScale, XAxis, YAxis, ZIndexLayer } from 'recharts'
 import { api, type PointType } from '../api/client'
 import type { PointSample } from '../api/types'
 import { Card, Delta, Empty, Num, SectionTitle } from '../components/common'
@@ -9,6 +9,7 @@ import { defaultFilters, toApiFilters, type FilterState } from '../components/fi
 import { FilterChips } from '../components/FilterChips'
 import { ScreenLayout } from '../components/ScreenLayout'
 import { useCharacters, usePersistedFilters, useSeasons, useSettings } from '../hooks/data'
+import { journeyLabelRequests, placeLabels, streakLengths, streakText } from '../lib/chartLabels'
 import { numericMonthDay } from '../lib/datetime'
 import { charName, dateTime, pct, resultLabel, type CharacterMap } from '../lib/format'
 import { winStreaks, type Streak } from '../lib/momentum'
@@ -30,15 +31,24 @@ export function journeyStreaks(series: PointSample[], min = 4): Streak[] {
   return winStreaks(series.map((p) => p.result), min)
 }
 
-function ChartTooltip({ active, payload, chars, unit }: { active?: boolean; payload?: { payload: PointSample }[]; chars: CharacterMap; unit: string }) {
+export function ChartTooltip({ active, payload, chars, unit, streakAt }: {
+  active?: boolean
+  payload?: { payload: PointSample & { idx?: number } }[]
+  chars: CharacterMap
+  unit: string
+  streakAt?: Map<number, number>
+}) {
   const tokens = useTokens()
+  const chart = useChart()
   if (!active || !payload?.length) return null
   const p = payload[0].payload
+  const streak = p.idx !== undefined ? streakAt?.get(p.idx) : undefined
   return (
     <Box sx={{ bgcolor: tokens.bg.raised, border: `1px solid ${tokens.borderStrong}`, borderRadius: 1, p: 1, fontSize: 12 }}>
       <div style={{ color: tokens.text.secondary }}>{dateTime(p.uploaded_at)}</div>
       <div><Num>{p.value.toLocaleString()}</Num> {unit}{unit === 'LP' && tierFor(p.value) ? ` · ${tierFor(p.value)!.label}` : ''}</div>
       <div style={{ color: resultColor(p.result, tokens) }}>{resultLabel(p.result)} vs {charName(chars, p.opponent_character_id)}</div>
+      {streak && <div style={{ color: chart.streak }} data-testid="tooltip-streak">{streakText(streak)}</div>}
     </Box>
   )
 }
@@ -54,6 +64,43 @@ function Stat({ label, children, sub }: { label: string; children: React.ReactNo
   )
 }
 
+/** Best/low and streak labels, kept apart and inside the plot (design D4). Drawn once the plot has a size. */
+function ChartLabels({ count, best, low, streaks }: {
+  count: number
+  best: { idx: number; value: number }
+  low: { idx: number; value: number }
+  streaks: Streak[]
+}) {
+  const chart = useChart()
+  const plot = usePlotArea()
+  const y = useYAxisScale()
+  if (!plot || plot.width <= 0 || !y) return null
+  const placed = placeLabels(journeyLabelRequests(
+    { idx: best.idx, text: `best ${best.value.toLocaleString()}` },
+    { idx: low.idx, text: `low ${low.value.toLocaleString()}` },
+    streaks, count, plot.width,
+  ), plot.width)
+  const top = plot.y + 12
+  const bottom = plot.y + plot.height - 3
+  const rowY = (id: string) =>
+    id === 'best' ? Math.max(top, (y(best.value) ?? top + 9) - 9)
+    : id === 'low' ? Math.min(bottom, (y(low.value) ?? bottom - 16) + 16)
+    : top
+  const color = (id: string) => (id === 'best' ? chart.best : id === 'low' ? chart.low : chart.streak)
+  return (
+    // Above the band and streak shading, like Recharts' own labels.
+    <ZIndexLayer zIndex={DefaultZIndexes.label}>
+      <g data-testid="journey-labels">
+        {placed.map((l) => (
+          <text key={l.id} data-label={l.id} x={plot.x + l.textX} y={rowY(l.id)} textAnchor={l.anchor} fill={color(l.id)} fontSize={11}>
+            {l.text}
+          </text>
+        ))}
+      </g>
+    </ZIndexLayer>
+  )
+}
+
 export function JourneyChart({ series, kind, chars }: { series: PointSample[]; kind: PointType; chars: CharacterMap }) {
   const chart = useChart()
   const unit = kind.toUpperCase()
@@ -64,6 +111,7 @@ export function JourneyChart({ series, kind, chars }: { series: PointSample[]; k
   const domain: [number, number] = [Math.max(0, lo - pad), hi + pad]
   const bands = bandsFor(kind, domain[0], domain[1])
   const streaks = journeyStreaks(series)
+  const streakAt = streakLengths(streaks)
   // One step per match (time order), so busy days don't collapse into a vertical jump.
   const data = series.map((p, i) => ({ ...p, idx: i }))
   const best = data.reduce((a, b) => (b.value > a.value ? b : a))
@@ -75,26 +123,24 @@ export function JourneyChart({ series, kind, chars }: { series: PointSample[]; k
   return (
     <Box sx={{ height: 360 }} data-testid="journey-chart" data-bands={bands.map((b) => b.label).join('|')}
       data-streaks={streaks.map((s) => s.length).join(',')}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1000, height: 360 }}>
         <ComposedChart data={data} margin={{ top: 18, right: 24, left: 8, bottom: 4 }}>
           {bands.map((b, i) => (
             <ReferenceArea key={b.label} y1={b.from} y2={b.to + (kind === 'lp' ? 1 : 1)} fill={chart.band[i % 2]} fillOpacity={1} ifOverflow="hidden"
               label={{ value: b.label, position: 'insideTopLeft', fill: chart.bandLabel, fontSize: 11 }} />
           ))}
           {streaks.map((s) => (
-            <ReferenceArea key={`s${s.start}`} x1={s.start} x2={s.end} fill={chart.streak} fillOpacity={0.1}
-              label={{ value: `${s.length}-win streak`, position: 'insideTop', fill: chart.streak, fontSize: 11 }} />
+            <ReferenceArea key={`s${s.start}`} x1={s.start} x2={s.end} fill={chart.streak} fillOpacity={0.1} />
           ))}
           <CartesianGrid stroke={chart.grid} vertical={false} strokeDasharray="3 3" />
           <XAxis dataKey="idx" type="number" domain={[0, Math.max(1, data.length - 1)]} stroke={chart.axis} fontSize={chart.axisFontSize}
             tickFormatter={dayOf} allowDecimals={false} />
           <YAxis domain={domain} stroke={chart.axis} fontSize={chart.axisFontSize} width={64} tickFormatter={(v) => Number(v).toLocaleString()} allowDataOverflow />
-          <Tooltip content={<ChartTooltip chars={chars} unit={unit} />} />
+          <Tooltip content={<ChartTooltip chars={chars} unit={unit} streakAt={streakAt} />} />
           <Line type="monotone" dataKey="value" stroke={chart.line} strokeWidth={2} dot={false} isAnimationActive={false} />
-          <ReferenceDot x={best.idx} y={best.value} r={5} fill={chart.best} stroke="none"
-            label={{ value: `best ${best.value.toLocaleString()}`, position: 'top', fill: chart.best, fontSize: 11 }} />
-          <ReferenceDot x={low.idx} y={low.value} r={5} fill={chart.low} stroke="none"
-            label={{ value: `low ${low.value.toLocaleString()}`, position: 'bottom', fill: chart.low, fontSize: 11 }} />
+          <ReferenceDot x={best.idx} y={best.value} r={5} fill={chart.best} stroke="none" />
+          <ReferenceDot x={low.idx} y={low.value} r={5} fill={chart.low} stroke="none" />
+          <ChartLabels count={data.length} best={best} low={low} streaks={streaks} />
         </ComposedChart>
       </ResponsiveContainer>
     </Box>
@@ -125,7 +171,7 @@ export default function Journey() {
     enabled: !!filters,
   })
 
-  if (!state) return <ScreenLayout title="Rank journey"><Empty>Loading...</Empty></ScreenLayout>
+  if (!state) return <ScreenLayout title="Rank Journey"><Empty>Loading...</Empty></ScreenLayout>
   const kind = state.pointType
   const unit = kind.toUpperCase()
   const d = q.data
@@ -143,7 +189,7 @@ export default function Journey() {
   const charLabel = state.filters.myCharacter === null ? 'All characters' : charName(chars, state.filters.myCharacter)
 
   return (
-    <ScreenLayout title="Rank journey" subtitle={charLabel} chips={chips}>
+    <ScreenLayout title="Rank Journey" subtitle={charLabel} chips={chips}>
       {!d && <Empty>Loading...</Empty>}
       {d && d.series.length === 0 && (
         <Card><Empty>No {unit} data for this selection{kind === 'mr' ? ' (MR is only earned in Master league)' : ''}. Pick a character in the "Me" chip to see one climb.</Empty></Card>
@@ -174,7 +220,7 @@ export default function Journey() {
           <Card>
             <Table size="small">
               <TableHead>
-                <TableRow>{['Opponent character', 'Matches', 'Wins', 'Losses', 'Win rate'].map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow>
+                <TableRow>{['Opponent Character', 'Matches', 'Wins', 'Losses', 'Win Rate'].map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow>
               </TableHead>
               <TableBody>
                 {d.by_opponent_character.map((r) => (

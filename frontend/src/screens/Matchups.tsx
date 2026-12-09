@@ -20,12 +20,17 @@ export function narrowFilters(filters: Filters, sel: Selection | null): Filters 
   return sel ? { ...filters, my_character: sel.my, opponent_characters: [sel.opp] } : filters
 }
 
-const TABS = ['Battle log', 'By character', 'By league', 'Trend', 'Time of day', 'Detailed'] as const
+const TABS = ['Battle Log', 'By Character', 'By League', 'Trend', 'Time of Day', 'Detailed'] as const
 
 interface Saved {
   filters: FilterState
   mode: ViewMode
   tab: number
+}
+
+/** The one-off view opened from a friend's record: every phase and battle type, on the battle log. */
+export function allTimeView(saved: { mode: ViewMode }): Saved {
+  return { filters: defaultFilters(null, { phase: 'all', battleType: null }), mode: saved.mode, tab: 0 }
 }
 
 function DrillDown({ filters, sel, chars, onClear }: { filters: Filters; sel: Selection; chars: CharacterMap; onClear: () => void }) {
@@ -102,19 +107,28 @@ export default function Matchups() {
       tab: Math.min(saved?.tab ?? 0, TABS.length - 1),
     })
   }, [seasons, settings, state])
+  // Only the saved state is persisted; the one-off view below never reaches settings (design D2).
   usePersistedFilters('matchups', state, !!state)
 
   const opponentId = params.get('opponent') ? Number(params.get('opponent')) : null
+  // Opened from a friend's record: all time and every battle type, so the record matches the Friends screen.
+  const oneOffKey = opponentId && params.get('scope') === 'all' ? String(opponentId) : null
+  const [oneOff, setOneOff] = useState<{ key: string; view: Saved } | null>(null)
+  const view = useMemo<Saved | null>(
+    () => (!state ? null : !oneOffKey ? state : oneOff?.key === oneOffKey ? oneOff.view : allTimeView(state)),
+    [state, oneOffKey, oneOff],
+  )
   const filters = useMemo(
-    () => (state ? toApiFilters(state.filters, opponentId ? { opponent_short_id: opponentId } : {}) : null),
-    [state, opponentId],
+    () => (view ? toApiFilters(view.filters, opponentId ? { opponent_short_id: opponentId } : {}) : null),
+    [view, opponentId],
   )
   const grid = useQuery({ queryKey: ['matchups', filters], queryFn: () => api.matchups(filters!), enabled: !!filters })
   const summary = useQuery({ queryKey: ['battles-summary', filters], queryFn: () => api.battles(filters!, 'matches', 0, 1), enabled: !!filters })
   useEffect(() => setSelected(null), [JSON.stringify(filters)])
 
-  if (!state || !filters) return <ScreenLayout title="Matchups"><Empty>Loading...</Empty></ScreenLayout>
-  const set = (patch: Partial<Saved>) => setState({ ...state, ...patch })
+  if (!state || !view || !filters) return <ScreenLayout title="Matchups"><Empty>Loading...</Empty></ScreenLayout>
+  const set = (patch: Partial<Saved>) =>
+    oneOffKey ? setOneOff({ key: oneOffKey, view: { ...view, ...patch } }) : setState({ ...state, ...patch })
   const logFilters = narrowFilters(filters, selected)
   const rec = summary.data?.summary
   const opponentName = opponentId ? (params.get('name') ?? summary.data?.items[0]?.opponent_name ?? `#${opponentId}`) : null
@@ -122,18 +136,18 @@ export default function Matchups() {
   return (
     <ScreenLayout
       title="Matchups"
-      chips={<FilterChips value={state.filters} onChange={(v) => set({ filters: v })} characters={list} seasons={seasons} />}
+      chips={<FilterChips value={view.filters} onChange={(v) => set({ filters: v })} characters={list} seasons={seasons} />}
       aside={
         <Box sx={{ textAlign: 'right' }}>
           <Num size={20}>{rec ? rec.matches.toLocaleString() : '-'}</Num>
-          <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>battles &middot; {pct(rec?.win_rate ?? null)}</Typography>
+          <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>Battles &middot; {pct(rec?.win_rate ?? null)}</Typography>
         </Box>
       }
     >
       {opponentId && rec && (
         <Alert severity="info" sx={{ mb: 1.5 }}
           action={<IconButton size="small" aria-label="Clear opponent" onClick={() => setParams({})}><CloseIcon fontSize="small" /></IconButton>}>
-          Head-to-head vs <Box component="b" sx={{ color: tokens.them }}>{opponentName}</Box>: {rec.wins} W - {rec.losses} L{rec.draws ? ` - ${rec.draws} D` : ''} ({pct(rec.win_rate)}) in the selected range
+          Head-to-head vs <Box component="b" sx={{ color: tokens.them }}>{opponentName}</Box>: {rec.wins} W - {rec.losses} L{rec.draws ? ` - ${rec.draws} D` : ''} ({pct(rec.win_rate)}) {oneOffKey ? 'across all your matches' : 'in the selected range'}
         </Alert>
       )}
       <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'minmax(0, 1.7fr) minmax(300px, 1fr)', alignItems: 'stretch' }}>
@@ -161,21 +175,21 @@ export default function Matchups() {
       <SectionTitle>
         {selected ? `Battles: ${charName(chars, selected.my)} vs ${charName(chars, selected.opp)}` : 'Battles'}
       </SectionTitle>
-      <Tabs value={state.tab} onChange={(_, t) => set({ tab: t })} sx={{ borderBottom: `1px solid ${tokens.border}`, mb: 1.5 }}>
+      <Tabs value={view.tab} onChange={(_, t) => set({ tab: t })} sx={{ borderBottom: `1px solid ${tokens.border}`, mb: 1.5 }}>
         {TABS.map((t) => <Tab key={t} label={t} />)}
       </Tabs>
       <Box sx={{ minHeight: 420 }}>
-        {state.tab === 0 && (
+        {view.tab === 0 && (
           <Box sx={{ height: 620 }}>
-            <BattleLogTab filters={logFilters} mode={state.mode} setMode={(m) => set({ mode: m })} chars={chars}
+            <BattleLogTab filters={logFilters} mode={view.mode} setMode={(m) => set({ mode: m })} chars={chars}
               onOpponent={(id, name) => setParams({ opponent: String(id), name })} />
           </Box>
         )}
-        {state.tab === 1 && <WinRateByCharacter filters={logFilters} chars={chars} />}
-        {state.tab === 2 && <LeagueTab filters={logFilters} />}
-        {state.tab === 3 && <TrendTab filters={logFilters} />}
-        {state.tab === 4 && <TimeTab filters={logFilters} />}
-        {state.tab === 5 && <DetailedTab filters={logFilters} chars={chars} />}
+        {view.tab === 1 && <WinRateByCharacter filters={logFilters} chars={chars} />}
+        {view.tab === 2 && <LeagueTab filters={logFilters} />}
+        {view.tab === 3 && <TrendTab filters={logFilters} />}
+        {view.tab === 4 && <TimeTab filters={logFilters} />}
+        {view.tab === 5 && <DetailedTab filters={logFilters} chars={chars} />}
       </Box>
     </ScreenLayout>
   )

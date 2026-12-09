@@ -29,13 +29,15 @@ The Session screen is shown at the top of this page.
 - A **heat grid** of your characters against every character you've faced: blue for winning, red for losing, fainter where you've played fewer games.
 - Click a cell for that matchup's record, sets and latest games. The battle log below narrows to it.
 - A full **battle log** with search, viewable as individual matches, consecutive sets, or totals per opponent, plus win rates by character, league, day and time of day.
+- When a player picks **Random**, the match counts as the fighter they actually played. A dice icon in the battle log marks an opponent's Random pick.
 
 ![The Matchups screen: a heat grid of win rates by character pairing above the battle log](docs/images/matchups.png)
 
-### Rank journey: your climb
-- LP or MR over a phase, drawn over the **league bands** (Platinum 5, Diamond 1, ...), with your best and lowest points marked and win streaks highlighted.
+### Rank Journey: your climb
+- LP or MR over a phase, drawn over the **league bands** (Platinum 5, Diamond 1, ...), with your best and lowest points marked and win streaks of 4 or more highlighted.
+- Labels never overlap: when streaks are close together, the longest is labeled. Hover any point in a streak to see its length.
 
-![The Rank journey screen: an LP line climbing from Platinum 5 into Diamond 1, with best and low points marked and a win streak shaded](docs/images/journey.png)
+![The Rank Journey screen: an LP line climbing from Platinum 5 into Diamond 1, with best and low points marked and a win streak shaded](docs/images/journey.png)
 
 ### Calendar: your seasons
 - A heatmap of the **days you played** in each phase, colored by win rate, and the **hours of the day** you play.
@@ -48,7 +50,8 @@ offline), the app uses the highest MR in your stored matches and marks it "from 
 
 ### Friends: who's on
 - Your mutual Buckler friends, **online first**: Buckler's status for each (for example Menu), and which **Battle Hub** server or **custom room** they're in, including whether the room needs a passcode.
-- When each friend **last played**, their main with MR (or LP), and **your record against them** from your match history. Hover the record to split it by mode.
+- When each friend **last played**, their main with MR (or LP), and **your record against them** from your match history. Hover the record to split it by mode, or click it to open every match against that friend in the Matchups battle log.
+- **Search** (top right) filters the list by name.
 - The list is fetched when you open the screen and reused for 5 minutes. **Refresh** (top right) gets it again right away, and the header says how long ago it was checked.
 
 ![The Friends screen: friends listed online first with their status, Battle Hub server or custom room, when they last played, their main with MR, and your record against them](docs/images/friends.png)
@@ -56,7 +59,7 @@ offline), the app uses the highest MR in your stored matches and marks it "from 
 Screenshots use real match data with player names replaced, in the Night theme. The
 Friends screenshot uses made-up friends.
 
-Session, Matchups, Rank journey and Calendar are filtered with the chips under
+Session, Matchups, Rank Journey and Calendar are filtered with the chips under
 their title: your character, the opponent's character, phase or date range, mode
 (Ranked, Casual, Battle Hub, Custom Room) and their input type (Classic or Modern).
 
@@ -92,7 +95,7 @@ about a minute, and the Session screen updates on its own.
 
 - **Start a fresh session:** use the **Since** chip on the Session screen, then
   "Start a new session now". This resets the session stats and the LP/MR change.
-- **LP or MR:** use the toggle at the top of Session and Rank journey.
+- **LP or MR:** use the toggle at the top of Session and Rank Journey.
 - **Day or Night:** choose **Settings → Theme**. **Match Windows** (the default)
   follows your Windows light or dark app mode and switches with it; **Night** and
   **Day** stay put.

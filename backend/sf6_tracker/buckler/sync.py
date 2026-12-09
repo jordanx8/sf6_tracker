@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from ..codes import BATTLE_COLUMNS
+from ..codes import BATTLE_COLUMNS, RANDOM_CHARACTER_ID, RANDOM_PICK_COLUMNS
 from ..db import connect, current_phase, migrate
 from ..events import EventBus
 from ..paths import DataPaths
@@ -36,6 +36,41 @@ ROTATING_TYPES = (2, 3, 4)  # Casual, Hub, Custom: one of them per cycle, Ranked
 # ----------------------------------------------------------------------------- storage helpers
 
 
+RANDOM_REPAIR = "random_repair"  # maintenance marker: the one full battle-log walk has run
+
+
+def needs_random_repair(conn: sqlite3.Connection) -> bool:
+    """Stored matches still hold the Random id and the one-time repair walk has not run yet."""
+    if conn.execute("SELECT 1 FROM maintenance WHERE name = ?", (RANDOM_REPAIR,)).fetchone():
+        return False
+    return conn.execute(
+        "SELECT 1 FROM battle WHERE player1_character_id = ? OR player2_character_id = ? LIMIT 1",
+        (RANDOM_CHARACTER_ID, RANDOM_CHARACTER_ID),
+    ).fetchone() is not None
+
+
+def repair_random_picks(conn: sqlite3.Connection, rows: list[dict[str, Any]]) -> int:
+    """Give stored matches that still hold the Random id the character actually played. Returns rows fixed."""
+    fixed = 0
+    conn.execute("BEGIN")
+    try:
+        for r in rows:
+            for p in ("player1", "player2"):
+                played = r.get(f"{p}_character_id")
+                if not r.get(f"{p}_random_pick") or played in (None, RANDOM_CHARACTER_ID):
+                    continue
+                fixed += conn.execute(
+                    f"UPDATE battle SET {p}_character_id = ?, {p}_random_pick = 1 "
+                    f"WHERE replay_id = ? AND {p}_character_id = ?",
+                    (played, r["replay_id"], RANDOM_CHARACTER_ID),
+                ).rowcount
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+    return fixed
+
+
 def known_replay_ids(conn: sqlite3.Connection, ids: list[str]) -> set[str]:
     if not ids:
         return set()
@@ -44,14 +79,15 @@ def known_replay_ids(conn: sqlite3.Connection, ids: list[str]) -> set[str]:
 
 
 def insert_battles(conn: sqlite3.Connection, rows: list[dict[str, Any]], now: int) -> int:
-    cols = list(BATTLE_COLUMNS) + ["source", "ingested_at"]
+    cols = list(BATTLE_COLUMNS) + list(RANDOM_PICK_COLUMNS) + ["source", "ingested_at"]
     sql = (f"INSERT INTO battle({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))}) "
            "ON CONFLICT(replay_id) DO NOTHING")
     added = 0
     conn.execute("BEGIN")
     try:
         for r in rows:
-            added += conn.execute(sql, [r[c] for c in BATTLE_COLUMNS] + ["buckler", now]).rowcount
+            values = [r[c] for c in BATTLE_COLUMNS] + [r.get(c, 0) for c in RANDOM_PICK_COLUMNS]
+            added += conn.execute(sql, values + ["buckler", now]).rowcount
         conn.execute("COMMIT")
     except Exception:
         conn.execute("ROLLBACK")
@@ -387,7 +423,12 @@ class SyncWorker:
             kinds = (1, ROTATING_TYPES[self._cycle % len(ROTATING_TYPES)])
             self._cycle += 1
 
+        # Once, after Random picks started being stored as the fighter played: walk every page so
+        # stored Random matches Buckler still lists get their real character (design D7).
+        repair_walk = not self._backfilled and needs_random_repair(conn)
+
         new_rows: dict[str, dict[str, Any]] = {}
+        random_known: list[dict[str, Any]] = []
         for kind in kinds:
             for page in range(1, MAX_PAGES + 1):
                 log_page = parse_battlelog(client.battlelog(me, kind, page))
@@ -397,10 +438,16 @@ class SyncWorker:
                 for r in rows:
                     if r["replay_id"] not in known:
                         new_rows.setdefault(r["replay_id"], r)
+                    elif r.get("player1_random_pick") or r.get("player2_random_pick"):
+                        random_known.append(r)
                 last = log_page.total_page is not None and page >= log_page.total_page
-                if not rows or known or last:
+                if not rows or (known and not repair_walk) or last:
                     break
         added = insert_battles(conn, list(new_rows.values()), now) if new_rows else 0
+        repaired = repair_random_picks(conn, random_known) if random_known else 0
+        if repair_walk:
+            conn.execute("INSERT OR REPLACE INTO maintenance(name, done_at) VALUES (?, ?)", (RANDOM_REPAIR, now))
+            log.info("Random-pick repair walk done: %d match(es) fixed", repaired)
         self._backfilled = True
 
         if added or load_profile(conn, me) is None:
@@ -409,6 +456,8 @@ class SyncWorker:
             self.bus.publish("data_changed", {"reason": "peaks"})
         if added:
             self.bus.publish("data_changed", {"reason": "sync", "added": added})
+        elif repaired:
+            self.bus.publish("data_changed", {"reason": "random_repair", "repaired": repaired})
         return added
 
     def refresh_peaks(self, conn: sqlite3.Connection, client: BucklerClient, me: int, now: int) -> int:

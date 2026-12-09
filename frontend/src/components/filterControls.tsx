@@ -54,10 +54,10 @@ export function toApiFilters(f: FilterState, extra: Partial<Filters> = {}): Filt
 }
 
 export function phaseLabel(p: PhaseChoice): string {
-  return p === 'all' ? 'All time' : p === 'custom' ? 'Custom range' : `Phase ${p}`
+  return p === 'all' ? 'All Time' : p === 'custom' ? 'Custom Range' : `Phase ${p}`
 }
 
-export function CharacterSelect({ label, value, onChange, characters, allLabel = 'All characters' }: {
+export function CharacterSelect({ label, value, onChange, characters, allLabel = 'All Characters' }: {
   label: string
   value: number | null
   onChange: (v: number | null) => void
@@ -111,8 +111,8 @@ export function PhaseSelect({ value, onChange, seasons, dateFrom, dateTo, onDate
               Phase {p.phase_id}{p.phase_id === seasons?.current ? ' (current)' : ''}
             </MenuItem>
           ))}
-          <MenuItem value="all">All time</MenuItem>
-          <MenuItem value="custom">Custom range</MenuItem>
+          <MenuItem value="all">All Time</MenuItem>
+          <MenuItem value="custom">Custom Range</MenuItem>
         </Select>
       </FormControl>
       {value === 'custom' && (

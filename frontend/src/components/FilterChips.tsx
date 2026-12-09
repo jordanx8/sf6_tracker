@@ -83,7 +83,7 @@ export function FilterChips({ value, onChange, characters, seasons, showOpponent
         </FilterChip>
       )}
       {showInput && (
-        <FilterChip label="Their input" value={inputLabel} active={!(value.classic && value.modern)}>
+        <FilterChip label="Their Input" value={inputLabel} active={!(value.classic && value.modern)}>
           <Stack>
             <FormControlLabel control={<Checkbox size="small" checked={value.classic} onChange={(e) => set({ classic: e.target.checked })} />} label="Classic" />
             <FormControlLabel control={<Checkbox size="small" checked={value.modern} onChange={(e) => set({ modern: e.target.checked })} />} label="Modern" />

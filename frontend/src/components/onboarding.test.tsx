@@ -65,7 +65,7 @@ describe('empty store', () => {
   it.each([
     ['/session', 'Session'],
     ['/matchups', 'Matchups'],
-    ['/journey', 'Rank journey'],
+    ['/journey', 'Rank Journey'],
     ['/calendar', 'Calendar'],
   ])('%s points to Settings, which offers the import', async (path, title) => {
     renderApp(path)
