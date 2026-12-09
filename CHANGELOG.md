@@ -3,7 +3,22 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
-## [0.6.0] - 2026-12-09
+## [0.6.1] - 2026-12-09
+
+### Added
+- **Friends**: a search box filters the list by name. Click a friend's record to open every match against them in the Matchups battle log, across all phases and modes, so the numbers match. Your saved Matchups filters stay as they were.
+- Battle log rows show a dice icon when the opponent picked Random.
+- Rank Journey: hover a point inside a win streak to see the streak's length.
+
+### Changed
+- When a player picks Random, the match now counts as the fighter they actually played, everywhere in the app. Matches you already have are fixed on the first sync after updating, for as far back as Buckler still lists them (about the last 100 per mode). Older Random matches show as "Random" instead of "#254".
+- Rank Journey: streak labels no longer pile on top of each other or on the best/low labels. When streaks are close together the longest one is labeled, and labels at the edges stay inside the chart.
+- Consistent capitalization: "Rank Journey", the Matchups tabs (Battle Log, By Character, ...), filter labels (Their Input, All Time, All Characters) and table column names.
+- Battle log columns after Opponent are now Character, Control, LP and MR instead of "Player2 ...".
+
+### Fixed
+- The battle log's losses column read "Loses".
+
 
 ### Added
 - **Friends** screen (new icon in the left rail): your mutual Buckler friends at a glance.
