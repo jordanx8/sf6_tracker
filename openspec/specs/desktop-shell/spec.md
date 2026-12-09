@@ -26,7 +26,7 @@ Only one instance of the app SHALL run at a time. Launching it again SHALL bring
 - **THEN** no second instance starts and the existing window is focused
 
 ### Requirement: Navigation shell
-The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, and Calendar. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Versus theme, and SHALL show the app icon at the top of the rail.
+The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, and Calendar. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Versus theme in the variant the user chose, and SHALL show the app icon at the top of the rail.
 
 #### Scenario: Switch screens
 - **WHEN** the user clicks the Matchups icon
@@ -40,7 +40,6 @@ The app SHALL present a left navigation rail with entries for Session, Matchups,
 - **WHEN** any screen is open
 - **THEN** the app icon is shown at the top of the rail, above the Session entry
 
-
 ### Requirement: Status bar
 The app SHALL show a status line with the latest sync activity and its time (for example, "Finish fetch" with a timestamp), and SHALL show errors there.
 
@@ -49,12 +48,17 @@ The app SHALL show a status line with the latest sync activity and its time (for
 - **THEN** the status line shows the completion and its time
 
 ### Requirement: Window state and preferences persist
-The app SHALL remember window size and position and user preferences between runs. Preferences include the LP/MR toggle, opponent-name visibility, sync interval, and the last used filters per screen.
+The app SHALL remember window size and position and user preferences between runs. Preferences include the LP/MR toggle, opponent-name visibility, sync interval, theme, and the last used filters per screen.
 
 #### Scenario: Restore window
 - **GIVEN** the user resized and moved the window, then closed the app
 - **WHEN** the app is relaunched
 - **THEN** the window opens at the same size and position
+
+#### Scenario: Theme remembered
+- **GIVEN** the user chose Day in Settings, then closed the app
+- **WHEN** the app is relaunched
+- **THEN** it opens in Day
 
 ### Requirement: User data location
 The app SHALL keep all user data (match store, backups, login session, settings, logs) in a per-user application data directory, separate from the installed program files. Updating or reinstalling the app MUST NOT delete it.
