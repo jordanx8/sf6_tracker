@@ -50,7 +50,7 @@ export function FilterChip({ label, value, children, active }: {
   )
 }
 
-export function FilterChips({ value, onChange, characters, seasons, showOpponent = true, showInput = true, showBattleType = true }: {
+export function FilterChips({ value, onChange, characters, seasons, showOpponent = true, showInput = true, showBattleType = true, allowAllMine = true, mineLabel = 'Me' }: {
   value: FilterState
   onChange: (v: FilterState) => void
   characters: { id: number; name: string }[]
@@ -58,14 +58,19 @@ export function FilterChips({ value, onChange, characters, seasons, showOpponent
   showOpponent?: boolean
   showInput?: boolean
   showBattleType?: boolean
+  /** false: the Me chip needs one character (no "All Characters"). */
+  allowAllMine?: boolean
+  /** Label of the user's character chip: "Me" beside the "vs" chip, "Character" where it stands alone. */
+  mineLabel?: string
 }) {
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch })
   const name = (id: number | null) => (id === null ? 'All' : characters.find((c) => c.id === id)?.name ?? `#${id}`)
   const inputLabel = value.classic && value.modern ? 'Classic + Modern' : value.classic ? 'Classic' : value.modern ? 'Modern' : 'None'
   return (
     <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }} data-testid="filter-chips">
-      <FilterChip label="Me" value={name(value.myCharacter)} active={value.myCharacter !== null}>
-        <CharacterSelect label="My Character" value={value.myCharacter} characters={characters} onChange={(v) => set({ myCharacter: v })} />
+      <FilterChip label={mineLabel} value={name(value.myCharacter)} active={value.myCharacter !== null}>
+        <CharacterSelect label="My Character" value={value.myCharacter} characters={characters} allowAll={allowAllMine}
+          onChange={(v) => set({ myCharacter: v })} />
       </FilterChip>
       {showOpponent && (
         <FilterChip label="vs" value={name(value.opponentCharacter)} active={value.opponentCharacter !== null}>

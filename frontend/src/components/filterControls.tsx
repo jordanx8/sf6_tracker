@@ -57,12 +57,14 @@ export function phaseLabel(p: PhaseChoice): string {
   return p === 'all' ? 'All Time' : p === 'custom' ? 'Custom Range' : `Phase ${p}`
 }
 
-export function CharacterSelect({ label, value, onChange, characters, allLabel = 'All Characters' }: {
+export function CharacterSelect({ label, value, onChange, characters, allLabel = 'All Characters', allowAll = true }: {
   label: string
   value: number | null
   onChange: (v: number | null) => void
   characters: { id: number; name: string }[]
   allLabel?: string
+  /** false: one character must be picked, with no "All" entry. */
+  allowAll?: boolean
 }) {
   const labelId = useId()
   return (
@@ -71,11 +73,11 @@ export function CharacterSelect({ label, value, onChange, characters, allLabel =
       <Select
         labelId={labelId}
         label={label}
-        value={value === null ? 'all' : String(value)}
+        value={value === null ? (allowAll ? 'all' : '') : String(value)}
         onChange={(e) => onChange(e.target.value === 'all' ? null : Number(e.target.value))}
         MenuProps={{ slotProps: { paper: { sx: { maxHeight: 420 } } } }}
       >
-        <MenuItem value="all">{allLabel}</MenuItem>
+        {allowAll && <MenuItem value="all">{allLabel}</MenuItem>}
         {characters.map((c) => (
           <MenuItem key={c.id} value={String(c.id)}>{c.name}</MenuItem>
         ))}

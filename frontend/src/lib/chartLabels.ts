@@ -79,6 +79,49 @@ export function journeyLabelRequests(
   ]
 }
 
+/** A box in plot pixels (y grows downward). */
+export interface Rect {
+  x1: number
+  x2: number
+  y1: number
+  y2: number
+}
+
+/** The box a placed label covers when its baseline is at `y`. */
+export function placedRect(l: PlacedLabel, y: number): Rect {
+  const w = labelWidth(l.text)
+  const x1 = l.anchor === 'start' ? l.textX : l.anchor === 'end' ? l.textX - w : l.textX - w / 2
+  return { x1, x2: x1 + w, y1: y - LABEL_ASCENT, y2: y + 2 }
+}
+
+const LABEL_ASCENT = 10
+const BAND_LABEL_X = 5
+
+/**
+ * League band labels, each at the top left of the part of its band the chart shows. A label sits below
+ * `reservedTop` (the streak label row), is left out when its band is too thin to hold it, and is left out
+ * when it would overlap a label in `avoid` (best/low) or another band label. `top`/`bottom` and the
+ * returned baselines are plot pixels.
+ */
+export function placeBandLabels(
+  bands: { text: string; top: number; bottom: number }[],
+  reservedTop: number,
+  avoid: Rect[],
+): { text: string; y: number }[] {
+  const kept: Rect[] = []
+  const out: { text: string; y: number }[] = []
+  for (const b of bands) {
+    const boxTop = Math.max(b.top + 3, reservedTop)
+    const box = { x1: BAND_LABEL_X, x2: BAND_LABEL_X + labelWidth(b.text), y1: boxTop, y2: boxTop + LABEL_ASCENT + 2 }
+    if (box.y2 > b.bottom - 1) continue
+    const hit = (r: Rect) => box.x1 < r.x2 && box.x2 > r.x1 && box.y1 < r.y2 && box.y2 > r.y1
+    if (avoid.some(hit) || kept.some(hit)) continue
+    kept.push(box)
+    out.push({ text: b.text, y: boxTop + LABEL_ASCENT })
+  }
+  return out
+}
+
 /** Match index -> length of the win streak it belongs to. */
 export function streakLengths(streaks: Streak[]): Map<number, number> {
   const m = new Map<number, number>()

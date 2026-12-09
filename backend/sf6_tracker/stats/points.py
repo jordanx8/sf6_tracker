@@ -7,7 +7,7 @@ from enum import Enum
 from typing import Any
 
 from ..codes import is_real_lp, is_real_mr
-from .core import record
+from .core import max_streaks, record
 from .filters import Filters, select_battles
 from .winrates import by_opponent_character
 
@@ -47,6 +47,8 @@ def point_history(conn: sqlite3.Connection, f: Filters, point_type: PointType) -
     return {
         "point_type": point_type.value,
         "summary": record(r["player1_result"] for r in rows),
+        # Longest runs of wins and losses over every match in range (draws break both).
+        "streaks": max_streaks([r["player1_result"] for r in rows]),
         "series": series,
         "stats": stats,
         "by_opponent_character": by_opponent_character(conn, f),

@@ -36,6 +36,8 @@ The Session screen is shown at the top of this page.
 ### Rank Journey: your climb
 - LP or MR over a phase, drawn over the **league bands** (Platinum 5, Diamond 1, ...), with your best and lowest points marked and win streaks of 4 or more highlighted.
 - Labels never overlap: when streaks are close together, the longest is labeled. Hover any point in a streak to see its length.
+- Your **longest win and lose streaks** in the range (for example 13 W · 9 L), next to your best, low and average.
+- Your record against each opponent character, sortable by any column.
 
 ![The Rank Journey screen: an LP line climbing from Platinum 5 into Diamond 1, with best and low points marked and a win streak shaded](docs/images/journey.png)
 
@@ -62,6 +64,9 @@ Friends screenshot uses made-up friends.
 Session, Matchups, Rank Journey and Calendar are filtered with the chips under
 their title: your character, the opponent's character, phase or date range, mode
 (Ranked, Casual, Battle Hub, Custom Room) and their input type (Classic or Modern).
+Rank Journey always shows one character's ranked matches, since that's where LP and MR
+change: it has no mode chip, and its Character chip starts on the character of your
+latest ranked match.
 
 ## Getting started
 

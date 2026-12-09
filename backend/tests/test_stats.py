@@ -205,6 +205,7 @@ def test_points_exclude_placement(conn):
     assert s["max"] == {"value": 19448, "at": 400}
     assert s["avg"] == round((19000 + 19448 + 19263) / 3)
     assert out["summary"]["matches"] == 5  # placement matches still counted
+    assert out["streaks"] == {"max_win_streak": 3, "max_lose_streak": 2}  # placement wins count too
     mr = point_history(conn, Filters(), PointType.MR)
     assert [p["value"] for p in mr["series"]] == [1500, 1490]
 
@@ -212,6 +213,7 @@ def test_points_exclude_placement(conn):
 def test_points_empty(conn):
     out = point_history(conn, Filters(my_character=1), PointType.MR)
     assert out["series"] == [] and out["stats"]["current"] is None
+    assert out["streaks"] == {"max_win_streak": 0, "max_lose_streak": 0}
 
 
 # ---------------------------------------------------------------- 4.6 monitor

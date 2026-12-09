@@ -1,6 +1,6 @@
 // Rank Journey label placement (point-history "Win streaks highlighted").
 import { describe, expect, it } from 'vitest'
-import { journeyLabelRequests, labelWidth, placeLabels, streakLengths, streakText, type PlacedLabel } from './chartLabels'
+import { journeyLabelRequests, labelWidth, placeBandLabels, placedRect, placeLabels, streakLengths, streakText, type PlacedLabel } from './chartLabels'
 import type { Streak } from './momentum'
 
 const W = 1400
@@ -53,6 +53,30 @@ describe('placeLabels', () => {
       { id: 'low', text: 'low 1,500', x: 500, row: 'bottom' },
     ], W)
     expect(placed.map((l) => l.id)).toEqual(['best', 'low'])
+  })
+})
+
+describe('placeBandLabels', () => {
+  const RESERVED = 16 // below the streak row
+
+  it('puts a band starting at the top of the plot below the streak row', () => {
+    expect(placeBandLabels([{ text: 'Master', top: 0, bottom: 300 }], RESERVED, [])).toEqual([{ text: 'Master', y: 26 }])
+  })
+
+  it('puts a lower band at its own top', () => {
+    expect(placeBandLabels([{ text: 'Diamond 5', top: 120, bottom: 300 }], RESERVED, [])[0].y).toBe(133)
+  })
+
+  it('leaves out a band too thin for its label, so labels never pile up', () => {
+    // A 6 px sliver of 2300 MR above 2200 MR (the crowded top-left corner).
+    const out = placeBandLabels([{ text: '2300 MR', top: 0, bottom: 6 }, { text: '2200 MR', top: 6, bottom: 200 }], RESERVED, [])
+    expect(out.map((b) => b.text)).toEqual(['2200 MR'])
+  })
+
+  it('leaves out a band label that would cover the best label', () => {
+    const best: PlacedLabel = { id: 'best', text: 'best 2,274', x: 0, row: 'top', textX: 0, anchor: 'start' }
+    expect(placeBandLabels([{ text: 'Master', top: 0, bottom: 300 }], RESERVED, [placedRect(best, 26)])).toEqual([])
+    expect(placeBandLabels([{ text: 'Master', top: 0, bottom: 300 }], RESERVED, [placedRect(best, 200)])).toHaveLength(1)
   })
 })
 

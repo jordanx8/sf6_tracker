@@ -115,6 +115,7 @@ export interface PointsResponse {
     avg: number | null
   }
   by_opponent_character: WinRateRow[]
+  streaks: { max_win_streak: number; max_lose_streak: number }
 }
 
 export interface CharacterUsage {
