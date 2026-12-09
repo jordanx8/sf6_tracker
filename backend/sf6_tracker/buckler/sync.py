@@ -17,7 +17,7 @@ from ..events import EventBus
 from ..paths import DataPaths
 from ..profiles import load_profile, save_profile
 from ..settings import Settings
-from .client import BucklerClient, BucklerError, SessionExpired
+from .client import BucklerClient, BucklerError, NotLoggedIn, SessionExpired
 from .login import LoginCancelled, Session, clear_session, interactive_login, load_session
 from .models import parse_battlelog, replay_to_battle
 from .normalize import summarize_act_characters, summarize_play
@@ -327,15 +327,7 @@ class SyncWorker:
         try:
             added = self.run_cycle(conn)
         except SessionExpired:
-            log.info("Buckler session expired")
-            clear_session(self.paths)
-            with self._lock:
-                self.session = None
-                if self._client:
-                    self._client.close()
-                self._client = None
-            self._set(state="session_expired", logged_in=False, message="Session expired - log in to Buckler",
-                      last_error="Session expired")
+            self._expire_session()
             return None
         except (httpx.HTTPError, BucklerError, ValueError) as e:
             self.failures += 1
@@ -350,12 +342,39 @@ class SyncWorker:
                   last_added=added)
         return self.interval()
 
+    def _expire_session(self) -> None:
+        """Buckler rejected the session: pause sync and ask the user to log in (never opens a window)."""
+        log.info("Buckler session expired")
+        clear_session(self.paths)
+        with self._lock:
+            self.session = None
+            if self._client:
+                self._client.close()
+            self._client = None
+        self._set(state="session_expired", logged_in=False, message="Session expired - log in to Buckler",
+                  last_error="Session expired")
+
     def client(self) -> BucklerClient:
         with self._lock:
             if self._client is None:
                 assert self.session is not None
                 self._client = self._client_factory(self.session)
             return self._client
+
+    def fetch_friends(self) -> dict[str, Any]:
+        """The friend list page, on demand (the Friends screen) - never part of a sync cycle.
+
+        Raises ``NotLoggedIn`` without a session and ``SessionExpired`` (after
+        pausing sync, as a cycle would) when Buckler rejects it.
+        """
+        with self._lock:
+            if self.session is None:
+                raise NotLoggedIn(self._status.get("state") or "logged_out")
+        try:
+            return self.client().friends()
+        except SessionExpired:
+            self._expire_session()
+            raise
 
     def run_cycle(self, conn: sqlite3.Connection) -> int:
         assert self.session is not None

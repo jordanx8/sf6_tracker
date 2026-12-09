@@ -4,6 +4,7 @@ import type { components } from './schema'
 import type {
   BattleLogResponse,
   ImportStatus,
+  FriendsResponse,
   ImportSummary,
   Meta,
   MonitorData,
@@ -67,6 +68,7 @@ export const api = {
       'GET',
       `/api/monitor?battle_type=${battle_type}` + (session_start ? `&session_start=${session_start}` : ''),
     ),
+  friends: (refresh = false) => request<FriendsResponse>('GET', `/api/friends${refresh ? '?refresh=true' : ''}`),
   seasons: () => request<SeasonList>('GET', '/api/seasons'),
   season: (phaseId: number) => request<SeasonDetail>('GET', `/api/seasons/${phaseId}`),
   settings: () => request<SettingsData>('GET', '/api/settings'),

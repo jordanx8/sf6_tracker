@@ -49,6 +49,14 @@ class NotFound(BucklerError):
     pass
 
 
+class NotLoggedIn(BucklerError):
+    """No Buckler session to use; ``state`` is the sync state to report (logged_out, session_expired...)."""
+
+    def __init__(self, state: str = "logged_out"):
+        super().__init__(state)
+        self.state = state
+
+
 def _looks_logged_out(resp: httpx.Response) -> bool:
     if resp.status_code in (401, 403):
         return True
@@ -148,6 +156,10 @@ class BucklerClient:
     def battlelog(self, short_id: int, battle_type: int = 1, page: int = 1) -> dict:
         kind = BATTLELOG_KINDS[battle_type]
         return self.next_data(f"profile/{short_id}/{kind}", {"sid": short_id, "page": page}, short_id=short_id)
+
+    def friends(self, page: int = 1) -> dict:
+        """The logged-in user's mutual friends (``fighterslist/friend``): ``friend_list[]`` of fighter banners."""
+        return self.next_data("fighterslist/friend", {"page": page} if page > 1 else None)
 
     def _act(self, path: str, body: dict[str, Any]) -> Any:
         start = time.monotonic()

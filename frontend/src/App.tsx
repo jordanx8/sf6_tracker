@@ -2,6 +2,7 @@ import BoltIcon from '@mui/icons-material/Bolt'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined'
 import GridViewIcon from '@mui/icons-material/GridViewOutlined'
 import LoginIcon from '@mui/icons-material/Login'
+import PeopleIcon from '@mui/icons-material/PeopleOutlined'
 import SettingsIcon from '@mui/icons-material/SettingsOutlined'
 import SyncIcon from '@mui/icons-material/Sync'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
@@ -21,6 +22,7 @@ import { configureTimeFormat } from './lib/datetime'
 import { timeOnly } from './lib/format'
 import { LEGACY_SCREENS, resolveScreen, SCREEN_LABELS, type ScreenId } from './lib/nav'
 import Calendar from './screens/Calendar'
+import Friends from './screens/Friends'
 import Journey from './screens/Journey'
 import Matchups from './screens/Matchups'
 import Session from './screens/Session'
@@ -31,6 +33,7 @@ const RAIL: { id: ScreenId; icon: ReactNode }[] = [
   { id: 'matchups', icon: <GridViewIcon /> },
   { id: 'journey', icon: <TrendingUpIcon /> },
   { id: 'calendar', icon: <CalendarMonthIcon /> },
+  { id: 'friends', icon: <PeopleIcon /> },
 ]
 
 function RailLink({ id, icon }: { id: ScreenId; icon: ReactNode }) {
@@ -164,6 +167,8 @@ export default function App() {
               <Route path="/matchups" element={screen('matchups', <Matchups />)} />
               <Route path="/journey" element={screen('journey', <Journey />)} />
               <Route path="/calendar" element={screen('calendar', <Calendar />)} />
+              {/* Friends come from Buckler, not the match store, so an empty store doesn't hide them. */}
+              <Route path="/friends" element={<Friends />} />
               {Object.entries(LEGACY_SCREENS).map(([old, id]) => (
                 <Route key={old} path={`/${old}`} element={<Navigate to={`/${id}${location.search}`} replace />} />
               ))}

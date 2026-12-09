@@ -22,6 +22,17 @@ log shows 821 consecutive 404s after one redeploy.
 | Phase data | `POST api/profile/play/act/<kind>` with a JSON body; the result is under `response` | `leagueinfo` and `highest/master_rating_info`: `{targetShortId, targetSeasonId, locale, peak}` → `character_league_infos[].league_info`. `characterwinrate`: `{targetShortId, targetSeasonId, targetModeId, lang}` → `character_win_rates[]`. `targetModeId` 1 = all modes (what LPP6 showed), 2 = Ranked. |
 | MR ranking | `GET _next/data/<id>/en/ranking/master.json?…` | Required base parameters: `character_filter=1&character_id=luke&platform=1&user_status=1&home_filter=1&home_category_id=0&home_id=0&league_rank=0&page=1&season_type=1`. Per character: `character_filter=4&character_id=<tool name, e.g. gouki>`. Per country: `home_filter=3&home_category_id=7&home_id=<home id>`. Your position: `master_rating_ranking.my_ranking_info.order` (0 = not ranked there) out of `total_count`. |
 
+| Mutual friends | `GET _next/data/<id>/en/fighterslist/friend.json` | Confirmed 2026-12-09. `pageProps.friend_list[]` (58 friends came on one page; `page` is present, page size unknown). Each entry: `registered_at` (friends since) and a full `fighter_banner_info` like the profile's: `personal_info.{short_id, fighter_id, platform_name}`, `last_play_at` (last *played*, not last online), `favorite_character_{id,name}` + `favorite_character_league_info.{league_point, master_rating}`, `friendship` (3 = mutual), and `online_status_info` (below). Fetched only when the Friends screen opens, at most every 5 minutes. |
+
+`online_status_info.online_status` is 1 for "Offline"; any other value is online.
+The display text is `online_status_data.online_status_name` - seen so far:
+"Offline" (1) and "Menu" (2), so the app shows that text as-is rather than
+mapping codes. A friend in a Battle Hub has `battlehub_id`,
+`battlehub_region_name` and `battlehub_formated_server_no` set; one in a custom
+room has `custom_room_room_id` and `custom_room_required_pass_code`. (Hub and
+room states were not seen live yet; the test fixture fakes them from the field
+names.)
+
 The overall MR rank ("All") comes from the profile:
 `fighter_banner_info.favorite_character_league_info.master_rating_ranking`.
 

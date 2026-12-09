@@ -18,6 +18,7 @@ from . import __version__, regional
 from .codes import BATTLE_TYPE_LABELS
 from .db import connect, current_phase, open_store
 from .events import EventBus, sse_stream
+from .friends import FriendsCache
 from .lpp6_import import Lpp6ImportError, run_import
 from .paths import DataPaths, default_lpp6_dir
 from .settings import Settings
@@ -37,6 +38,7 @@ class SyncControl(Protocol):
     def status(self) -> dict[str, Any]: ...
     def refresh(self) -> None: ...
     def start_login(self) -> None: ...
+    def fetch_friends(self) -> dict[str, Any]: ...
 
 
 class NoSync:
@@ -51,6 +53,11 @@ class NoSync:
 
     def start_login(self) -> None:
         pass
+
+    def fetch_friends(self) -> dict[str, Any]:
+        from .buckler.client import NotLoggedIn
+
+        raise NotLoggedIn("disabled")
 
 
 # ----------------------------------------------------------------------------- request bodies
@@ -91,7 +98,7 @@ def frontend_dir() -> Path | None:
 def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventBus | None = None,
                settings: Settings | None = None, app_started_at: int | None = None,
                static_dir: Path | None = None, updates: UpdateChecker | None = None,
-               time_format: dict[str, Any] | None = None) -> FastAPI:
+               time_format: dict[str, Any] | None = None, friends: FriendsCache | None = None) -> FastAPI:
     conn = open_store(paths.db)  # runs migrations once
     conn.close()
 
@@ -104,6 +111,8 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     # Read once at startup: the user's Windows clock style and date order (time-format spec).
     app.state.time_format = time_format if time_format is not None else regional.time_format()
     app.state.updates = updates or UpdateChecker(app.state.settings, app.state.bus, paths=paths)
+    # Fetched only when the Friends screen asks, reused for 5 minutes (friends-list spec).
+    app.state.friends = friends or FriendsCache(app.state.sync.fetch_friends)
 
     def db() -> Iterator:
         c = connect(paths.db)
@@ -171,6 +180,12 @@ def create_app(paths: DataPaths, *, sync: SyncControl | None = None, bus: EventB
     @app.get("/api/seasons/{phase_id}")
     def season(phase_id: int, c=Depends(db)) -> dict[str, Any]:
         return season_stats.phase_detail(c, phase_id)
+
+    # ------------------------------------------------------------------- friends
+
+    @app.get("/api/friends")
+    def friends_list(refresh: bool = False, c=Depends(db)) -> dict[str, Any]:
+        return app.state.friends.get(c, refresh=refresh)
 
     # ------------------------------------------------------------------- settings
 

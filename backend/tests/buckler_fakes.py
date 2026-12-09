@@ -89,6 +89,11 @@ class FakeClient:
             "highest": {"character_league_infos": [{"character_id": 10, "league_info": {"master_rating": 1750}}]},
         }
 
+    def friends(self, page=1):
+        self.calls.append(("friends", page))
+        self._maybe_fail()
+        return json.loads((FIXTURES / "friend.json").read_text(encoding="utf-8"))["pageProps"]
+
     def master_ranking(self, character_tool_name=None, home_id=None):
         self.calls.append(("ranking", character_tool_name, home_id))
         mine = {"order": 167 if home_id else 3602, "character_id": 22}

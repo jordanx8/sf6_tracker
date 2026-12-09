@@ -1,0 +1,400 @@
+{
+ "pageProps": {
+  "friend_list": [
+   {
+    "fighter_banner_info": {
+     "allow_cross_play": true,
+     "battle_input_type": 0,
+     "custom_room_invite_setting": 1,
+     "enjoy_total_point": 100,
+     "favorite_character_id": 10,
+     "favorite_character_league_info": {
+      "league_point": 225000,
+      "league_rank": 36,
+      "master_league": 36,
+      "master_rating": 1569,
+      "master_rating_ranking": 100000
+     },
+     "favorite_character_play_point": {
+      "battle_hub": 1000,
+      "fighting_ground": 200000,
+      "world_tour": 0
+     },
+     "friend_request_flag": false,
+     "friendship": 3,
+     "home_id": 186,
+     "inside_rank": 2,
+     "is_circle_invite": false,
+     "is_circle_member": false,
+     "last_play_at": 1794598600,
+     "main_circle": {
+      "circle_id": "",
+      "circle_name": "",
+      "data_exist": false,
+      "emblem": {},
+      "leader": {
+       "fighter_id": "",
+       "platform_id": 0,
+       "short_id": 0
+      }
+     },
+     "max_content_play_time": {
+      "content_type": 2,
+      "play_time": 500000
+     },
+     "mobile_linkage": false,
+     "online_status_info": {
+      "battlehub_admission_restriction": 0,
+      "battlehub_id": "",
+      "battlehub_platform_id": 0,
+      "battlehub_region_id": 0,
+      "battlehub_server_no": 0,
+      "custom_room_master_short_id": 0,
+      "custom_room_platform_id": 0,
+      "custom_room_publish_setting": 1,
+      "custom_room_region_id": 0,
+      "custom_room_required_network_connection_quality": 0,
+      "custom_room_required_pass_code": false,
+      "custom_room_room_id": "",
+      "online_status": 1,
+      "online_status_data": {
+       "online_status_name": "Offline",
+       "online_status_type": 1
+      },
+      "battlehub_region_name": "",
+      "battlehub_formated_server_no": "0000"
+     },
+     "personal_info": {
+      "fighter_id": "FriendOffline",
+      "platform_id": 1,
+      "short_id": 3000000001,
+      "platform_name": "PlayStation",
+      "platform_tool_name": "ps"
+     },
+     "play_time_zone": {
+      "end_hour": 22,
+      "end_minute": 0,
+      "start_hour": 20,
+      "start_minute": 30
+     },
+     "profile_comment": {
+      "profile_tag_id": 8,
+      "tag_option_id": 0
+     },
+     "title_plate": 1,
+     "favorite_character_name": "KEN",
+     "favorite_character_tool_name": "ken",
+     "title_data": {
+      "title_data_id": 1,
+      "title_data_grade_id": 1,
+      "title_data_grade_name": "Gold",
+      "title_data_plate_id": 1,
+      "title_data_plate_name": "Test Title",
+      "title_data_val": "Test"
+     },
+     "home_name": "United States"
+    },
+    "registered_at": 1765000000
+   },
+   {
+    "fighter_banner_info": {
+     "allow_cross_play": true,
+     "battle_input_type": 0,
+     "custom_room_invite_setting": 1,
+     "enjoy_total_point": 100,
+     "favorite_character_id": 1,
+     "favorite_character_league_info": {
+      "league_point": 180000,
+      "league_rank": 36,
+      "master_league": 36,
+      "master_rating": 1500,
+      "master_rating_ranking": 100000
+     },
+     "favorite_character_play_point": {
+      "battle_hub": 1000,
+      "fighting_ground": 200000,
+      "world_tour": 0
+     },
+     "friend_request_flag": false,
+     "friendship": 3,
+     "home_id": 186,
+     "inside_rank": 2,
+     "is_circle_invite": false,
+     "is_circle_member": false,
+     "last_play_at": 1796841400,
+     "main_circle": {
+      "circle_id": "",
+      "circle_name": "",
+      "data_exist": false,
+      "emblem": {},
+      "leader": {
+       "fighter_id": "",
+       "platform_id": 0,
+       "short_id": 0
+      }
+     },
+     "max_content_play_time": {
+      "content_type": 2,
+      "play_time": 500000
+     },
+     "mobile_linkage": false,
+     "online_status_info": {
+      "battlehub_admission_restriction": 0,
+      "battlehub_id": "",
+      "battlehub_platform_id": 0,
+      "battlehub_region_id": 0,
+      "battlehub_server_no": 0,
+      "custom_room_master_short_id": 0,
+      "custom_room_platform_id": 0,
+      "custom_room_publish_setting": 1,
+      "custom_room_region_id": 0,
+      "custom_room_required_network_connection_quality": 0,
+      "custom_room_required_pass_code": false,
+      "custom_room_room_id": "",
+      "online_status": 2,
+      "online_status_data": {
+       "online_status_name": "Menu",
+       "online_status_type": 1
+      },
+      "battlehub_region_name": "",
+      "battlehub_formated_server_no": "0000"
+     },
+     "personal_info": {
+      "fighter_id": "FriendMenu",
+      "platform_id": 1,
+      "short_id": 3000000002,
+      "platform_name": "CrossPlatform",
+      "platform_tool_name": "ps"
+     },
+     "play_time_zone": {
+      "end_hour": 22,
+      "end_minute": 0,
+      "start_hour": 20,
+      "start_minute": 30
+     },
+     "profile_comment": {
+      "profile_tag_id": 8,
+      "tag_option_id": 0
+     },
+     "title_plate": 1,
+     "favorite_character_name": "RYU",
+     "favorite_character_tool_name": "ryu",
+     "title_data": {
+      "title_data_id": 1,
+      "title_data_grade_id": 1,
+      "title_data_grade_name": "Gold",
+      "title_data_plate_id": 1,
+      "title_data_plate_name": "Test Title",
+      "title_data_val": "Test"
+     },
+     "home_name": "United States"
+    },
+    "registered_at": 1766000000
+   },
+   {
+    "fighter_banner_info": {
+     "allow_cross_play": true,
+     "battle_input_type": 0,
+     "custom_room_invite_setting": 1,
+     "enjoy_total_point": 100,
+     "favorite_character_id": 2,
+     "favorite_character_league_info": {
+      "league_point": 90000,
+      "league_rank": 36,
+      "master_league": 36,
+      "master_rating": 0,
+      "master_rating_ranking": 100000
+     },
+     "favorite_character_play_point": {
+      "battle_hub": 1000,
+      "fighting_ground": 200000,
+      "world_tour": 0
+     },
+     "friend_request_flag": false,
+     "friendship": 3,
+     "home_id": 186,
+     "inside_rank": 2,
+     "is_circle_invite": false,
+     "is_circle_member": false,
+     "last_play_at": 1796837800,
+     "main_circle": {
+      "circle_id": "",
+      "circle_name": "",
+      "data_exist": false,
+      "emblem": {},
+      "leader": {
+       "fighter_id": "",
+       "platform_id": 0,
+       "short_id": 0
+      }
+     },
+     "max_content_play_time": {
+      "content_type": 2,
+      "play_time": 500000
+     },
+     "mobile_linkage": false,
+     "online_status_info": {
+      "battlehub_admission_restriction": 0,
+      "battlehub_id": "hub-test-1",
+      "battlehub_platform_id": 0,
+      "battlehub_region_id": 2,
+      "battlehub_server_no": 42,
+      "custom_room_master_short_id": 0,
+      "custom_room_platform_id": 0,
+      "custom_room_publish_setting": 1,
+      "custom_room_region_id": 0,
+      "custom_room_required_network_connection_quality": 0,
+      "custom_room_required_pass_code": false,
+      "custom_room_room_id": "",
+      "online_status": 3,
+      "online_status_data": {
+       "online_status_name": "Battle Hub",
+       "online_status_type": 1
+      },
+      "battlehub_region_name": "North America",
+      "battlehub_formated_server_no": "0042"
+     },
+     "personal_info": {
+      "fighter_id": "FriendHub",
+      "platform_id": 1,
+      "short_id": 3000000003,
+      "platform_name": "PlayStation",
+      "platform_tool_name": "ps"
+     },
+     "play_time_zone": {
+      "end_hour": 22,
+      "end_minute": 0,
+      "start_hour": 20,
+      "start_minute": 30
+     },
+     "profile_comment": {
+      "profile_tag_id": 8,
+      "tag_option_id": 0
+     },
+     "title_plate": 1,
+     "favorite_character_name": "LUKE",
+     "favorite_character_tool_name": "luke",
+     "title_data": {
+      "title_data_id": 1,
+      "title_data_grade_id": 1,
+      "title_data_grade_name": "Gold",
+      "title_data_plate_id": 1,
+      "title_data_plate_name": "Test Title",
+      "title_data_val": "Test"
+     },
+     "home_name": "United States"
+    },
+    "registered_at": 1767000000
+   },
+   {
+    "fighter_banner_info": {
+     "allow_cross_play": true,
+     "battle_input_type": 0,
+     "custom_room_invite_setting": 1,
+     "enjoy_total_point": 100,
+     "favorite_character_id": 7,
+     "favorite_character_league_info": {
+      "league_point": 300000,
+      "league_rank": 36,
+      "master_league": 36,
+      "master_rating": 1710,
+      "master_rating_ranking": 100000
+     },
+     "favorite_character_play_point": {
+      "battle_hub": 1000,
+      "fighting_ground": 200000,
+      "world_tour": 0
+     },
+     "friend_request_flag": false,
+     "friendship": 3,
+     "home_id": 186,
+     "inside_rank": 2,
+     "is_circle_invite": false,
+     "is_circle_member": false,
+     "last_play_at": 1796844400,
+     "main_circle": {
+      "circle_id": "",
+      "circle_name": "",
+      "data_exist": false,
+      "emblem": {},
+      "leader": {
+       "fighter_id": "",
+       "platform_id": 0,
+       "short_id": 0
+      }
+     },
+     "max_content_play_time": {
+      "content_type": 2,
+      "play_time": 500000
+     },
+     "mobile_linkage": false,
+     "online_status_info": {
+      "battlehub_admission_restriction": 0,
+      "battlehub_id": "",
+      "battlehub_platform_id": 0,
+      "battlehub_region_id": 0,
+      "battlehub_server_no": 0,
+      "custom_room_master_short_id": 3000000004,
+      "custom_room_platform_id": 0,
+      "custom_room_publish_setting": 1,
+      "custom_room_region_id": 0,
+      "custom_room_required_network_connection_quality": 0,
+      "custom_room_required_pass_code": true,
+      "custom_room_room_id": "room-test-1",
+      "online_status": 4,
+      "online_status_data": {
+       "online_status_name": "Custom Room",
+       "online_status_type": 1
+      },
+      "battlehub_region_name": "",
+      "battlehub_formated_server_no": "0000"
+     },
+     "personal_info": {
+      "fighter_id": "FriendRoom",
+      "platform_id": 1,
+      "short_id": 3000000004,
+      "platform_name": "PlayStation",
+      "platform_tool_name": "ps"
+     },
+     "play_time_zone": {
+      "end_hour": 22,
+      "end_minute": 0,
+      "start_hour": 20,
+      "start_minute": 30
+     },
+     "profile_comment": {
+      "profile_tag_id": 8,
+      "tag_option_id": 0
+     },
+     "title_plate": 1,
+     "favorite_character_name": "JP",
+     "favorite_character_tool_name": "jp",
+     "title_data": {
+      "title_data_id": 1,
+      "title_data_grade_id": 1,
+      "title_data_grade_name": "Gold",
+      "title_data_plate_id": 1,
+      "title_data_plate_name": "Test Title",
+      "title_data_val": "Test"
+     },
+     "home_name": "United States"
+    },
+    "registered_at": 1768000000
+   }
+  ],
+  "page": 1,
+  "common": {
+   "statusCode": 200,
+   "isError": false,
+   "loginUser": {
+    "platformId": 1,
+    "shortId": 1000000001,
+    "fighterId": "TestPlayer",
+    "flg": true,
+    "regionId": 2
+   },
+   "appEnv": "prd"
+  },
+  "__lang": "en"
+ }
+}

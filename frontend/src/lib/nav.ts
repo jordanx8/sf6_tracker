@@ -1,13 +1,14 @@
 // Screen routes, and migration of names saved by the pre-redesign layout.
 import type { SettingsData } from '../api/types'
 
-export type ScreenId = 'session' | 'matchups' | 'journey' | 'calendar'
+export type ScreenId = 'session' | 'matchups' | 'journey' | 'calendar' | 'friends'
 
 export const SCREEN_LABELS: Record<ScreenId, string> = {
   session: 'Session',
   matchups: 'Matchups',
   journey: 'Rank journey',
   calendar: 'Calendar',
+  friends: 'Friends',
 }
 
 /** Old screen name -> new screen id (desktop-shell "Saved screen survives the rename"). */

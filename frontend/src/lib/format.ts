@@ -1,4 +1,4 @@
-import type { Character } from '../api/types'
+import type { Character, FriendLocation } from '../api/types'
 import { clockWithSeconds, dateAndTime } from './datetime'
 
 export const RESULT = { DRAW: 0, WIN: 1, LOSE: 2 } as const
@@ -74,4 +74,14 @@ export function fromLocalInput(v: string): number | null {
   if (!v) return null
   const t = new Date(v).getTime()
   return Number.isNaN(t) ? null : Math.floor(t / 1000)
+}
+
+/** Where an online friend is, e.g. "Battle Hub · North America, server 0042" or "Custom room · passcode". */
+export function locationText(loc: FriendLocation | null): string | null {
+  if (!loc) return null
+  if (loc.kind === 'hub') {
+    const parts = [loc.region, loc.server ? `server ${loc.server}` : null].filter(Boolean)
+    return parts.length ? `Battle Hub · ${parts.join(', ')}` : 'Battle Hub'
+  }
+  return loc.passcode ? 'Custom room · passcode' : 'Custom room · open'
 }

@@ -22,6 +22,32 @@ export function useSeasons() {
   return useQuery({ queryKey: ['seasons'], queryFn: api.seasons, staleTime: 60_000 })
 }
 
+/**
+ * The mutual friend list (friends-list spec). Asked for every time the Friends
+ * screen opens - the backend answers from its 5-minute cache - and never in the
+ * background: no focus or interval refetches, and new matches don't trigger one.
+ */
+export function useFriends() {
+  return useQuery({
+    queryKey: ['friends'],
+    queryFn: () => api.friends(false),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** Fetch the friend list from Buckler now, skipping the 5-minute cache. */
+export function useRefreshFriends() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.friends(true),
+    onSuccess: (data) => qc.setQueryData(['friends'], data),
+  })
+}
+
 export function useSettings() {
   return useQuery({ queryKey: ['settings'], queryFn: api.settings, staleTime: Infinity })
 }
@@ -87,7 +113,7 @@ export function useLiveEvents() {
         qc.setQueryData<UpdateStatus>(['update'], (old) => (old ? { ...old, install } : old))
       })
       es.addEventListener('data_changed', () => {
-        qc.invalidateQueries({ predicate: (q) => !['settings', 'sync', 'update'].includes(String(q.queryKey[0])) })
+        qc.invalidateQueries({ predicate: (q) => !['settings', 'sync', 'update', 'friends'].includes(String(q.queryKey[0])) })
       })
       es.addEventListener('settings_changed', () => qc.invalidateQueries({ queryKey: ['monitor'] }))
       es.onerror = () => {

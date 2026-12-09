@@ -114,3 +114,70 @@ def summarize_act_characters(season_id: int, league_infos: list | None, win_rate
         decided = s["battle_count"]
         s["win_rate"] = round(100.0 * s["win_count"] / decided, 2) if decided else None
     return sorted(out, key=lambda s: -s["battle_count"])
+
+
+OFFLINE_STATUS = 1  # Buckler's online_status for "Offline"; every other value is some kind of online
+
+
+def _int(v: Any) -> int | None:
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def _str(v: Any) -> str | None:
+    return v if isinstance(v, str) and v else None
+
+
+def friend_location(status: dict | None) -> dict[str, Any] | None:
+    """Where an online friend is: a Battle Hub server or a custom room, else ``None``."""
+    status = status if isinstance(status, dict) else {}
+    if _str(status.get("battlehub_id")):
+        return {
+            "kind": "hub",
+            "region": _str(status.get("battlehub_region_name")),
+            "server": _str(status.get("battlehub_formated_server_no")) or (
+                f"{status['battlehub_server_no']:04d}" if _int(status.get("battlehub_server_no")) else None),
+        }
+    if _str(status.get("custom_room_room_id")):
+        return {"kind": "room", "passcode": status.get("custom_room_required_pass_code") is True}
+    return None
+
+
+def summarize_friend(entry: dict | None) -> dict[str, Any] | None:
+    """One ``fighterslist/friend`` entry as the flat shape the Friends screen reads.
+
+    ``None`` when the entry has no short id (nothing to key it by). The status
+    name is Buckler's own text so statuses we have not seen still read right.
+    """
+    entry = entry if isinstance(entry, dict) else {}
+    banner = entry.get("fighter_banner_info") if isinstance(entry.get("fighter_banner_info"), dict) else {}
+    personal = banner.get("personal_info") if isinstance(banner.get("personal_info"), dict) else {}
+    short_id = _int(personal.get("short_id"))
+    if not short_id:
+        return None
+    status = banner.get("online_status_info") if isinstance(banner.get("online_status_info"), dict) else {}
+    code = _int(status.get("online_status"))
+    name = _str(_get(status, "online_status_data", "online_status_name"))
+    online = code is not None and code != OFFLINE_STATUS
+    league = _league(banner.get("favorite_character_league_info"))
+    return {
+        "short_id": short_id,
+        "fighter_id": _str(personal.get("fighter_id")) or str(short_id),
+        "platform": _str(personal.get("platform_name")),
+        "online": online,
+        "status_code": code,
+        "status_name": name or ("Offline" if code == OFFLINE_STATUS else "Unknown"),
+        "location": friend_location(status) if online else None,
+        "last_play_at": _int(banner.get("last_play_at")),
+        "friend_since": _int(entry.get("registered_at")),
+        "character_id": _int(banner.get("favorite_character_id")),
+        "character_name": _str(banner.get("favorite_character_name")),
+        "league_point": _int(league["league_point"]),
+        "master_rating": _int(league["master_rating"]),
+    }
+
+
+def summarize_friends(page_props: dict | None) -> list[dict[str, Any]]:
+    """All usable entries of a ``fighterslist/friend`` page, in Buckler's order."""
+    entries = (page_props or {}).get("friend_list") if isinstance(page_props, dict) else None
+    out = [summarize_friend(e) for e in entries or [] if isinstance(e, dict)]
+    return [f for f in out if f is not None]

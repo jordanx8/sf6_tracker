@@ -293,3 +293,42 @@ export interface UpdateResult {
   at: number
   url?: string
 }
+
+/** Where an online friend is (friends-list "Online status and location"). */
+export type FriendLocation =
+  | { kind: 'hub'; region: string | null; server: string | null }
+  | { kind: 'room'; passcode: boolean }
+
+export interface FriendRecord {
+  total: RecordStats
+  /** Battle type id (as a string key) -> record. */
+  by_type: Record<string, RecordStats>
+}
+
+export interface Friend {
+  short_id: number
+  fighter_id: string
+  platform: string | null
+  online: boolean
+  status_code: number | null
+  /** Buckler's own status text, e.g. "Offline" or "Menu". */
+  status_name: string
+  location: FriendLocation | null
+  /** Last *played*, epoch seconds - not last online. */
+  last_play_at: number | null
+  friend_since: number | null
+  character_id: number | null
+  character_name: string | null
+  league_point: number | null
+  master_rating: number | null
+  /** The user's all-time record against this friend; null if never played. */
+  record: FriendRecord | null
+}
+
+export interface FriendsResponse {
+  state: 'ok' | 'logged_out' | 'session_expired' | 'disabled' | 'offline' | 'error'
+  error: string | null
+  /** When the shown list was fetched from Buckler (null if never). */
+  fetched_at: number | null
+  friends: Friend[]
+}

@@ -61,6 +61,7 @@ def capture(paths: DataPaths, out_dir: Path) -> int:
         "act": lambda: act.setdefault("v", client.act_data(me, season)),
         "ranking_character": lambda: client.master_ranking(tool),
         "ranking_region": lambda: client.master_ranking(tool, home),
+        "friend": lambda: client.friends(),
     }
     ok = 0
     for name, job in jobs.items():

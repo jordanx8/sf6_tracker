@@ -146,3 +146,14 @@ export function hourLabel(hour: number): string {
   const pm = cfg?.pm || 'PM'
   return `${hour % 12 || 12} ${hour < 12 ? am : pm}`
 }
+
+/** How long ago, compactly: "just now", "5m ago", "3h ago", "26d ago", "3y ago". */
+export function ago(ts: number | null | undefined, now: number = Date.now() / 1000): string {
+  if (!ts) return '-'
+  const s = Math.max(0, Math.floor(now - ts))
+  if (s < 60) return 'just now'
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
+  if (s < 365 * 86400) return `${Math.floor(s / 86400)}d ago`
+  return `${Math.floor(s / (365 * 86400))}y ago`
+}
