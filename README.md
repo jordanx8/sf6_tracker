@@ -3,7 +3,8 @@
 **A Street Fighter 6 ranked companion for Windows.** SF6 Tracker follows your
 matches as you play: LP and MR, your form this session, and who you just faced.
 It also keeps your whole match history on your own PC, so you can dig into
-matchups, track your climb and see how each season went.
+matchups, track your climb and see how each season went, and shows which of
+your friends are on.
 
 It reads your data from Capcom's Buckler's Boot Camp site using your own login,
 and stores everything locally. It's a free, unofficial replacement for LPP6
@@ -45,11 +46,19 @@ The Session screen is shown at the top of this page.
 Peak MR comes from Buckler. When Buckler has no peak for a phase (older phases, or while
 offline), the app uses the highest MR in your stored matches and marks it "from matches".
 
-Screenshots use real match data with player names replaced, in the Night theme.
+### Friends: who's on
+- Your mutual Buckler friends, **online first**: Buckler's status for each (for example Menu), and which **Battle Hub** server or **custom room** they're in, including whether the room needs a passcode.
+- When each friend **last played**, their main with MR (or LP), and **your record against them** from your match history. Hover the record to split it by mode.
+- The list is fetched when you open the screen and reused for 5 minutes. **Refresh** (top right) gets it again right away, and the header says how long ago it was checked.
 
-Every screen is filtered with the chips under its title: your character, the
-opponent's character, phase or date range, mode (Ranked, Casual, Battle Hub,
-Custom Room) and their input type (Classic or Modern).
+![The Friends screen: friends listed online first with their status, Battle Hub server or custom room, when they last played, their main with MR, and your record against them](docs/images/friends.png)
+
+Screenshots use real match data with player names replaced, in the Night theme. The
+Friends screenshot uses made-up friends.
+
+Session, Matchups, Rank journey and Calendar are filtered with the chips under
+their title: your character, the opponent's character, phase or date range, mode
+(Ranked, Casual, Battle Hub, Custom Room) and their input type (Classic or Modern).
 
 ## Getting started
 
@@ -92,7 +101,8 @@ about a minute, and the Session screen updates on its own.
 - **Session expired:** Capcom logins expire from time to time. When that
   happens, a **Log in to Buckler** button appears; log in again the same way.
 - **Offline:** everything still works from your stored history. The status bar
-  at the bottom says when the data isn't live.
+  at the bottom says when the data isn't live. The Friends screen needs Buckler,
+  so offline it shows the last list it fetched, if any.
 
 ## Updates
 
@@ -114,11 +124,14 @@ You can turn the check off in **Settings → Updates**.
 ## Your data and privacy
 
 - **Everything stays on your PC**, in `%LOCALAPPDATA%\sf6_tracker`: your match
-  history, LPP6 backups, settings, logs and the Buckler login session.
+  history, LPP6 backups, settings, logs and the Buckler login session. Your
+  friend list is only kept in memory while the app runs; it's never saved.
 - **Your password is never seen or stored.** You type it into Capcom's own page;
   the app keeps only the session cookies needed to stay logged in.
 - **The app only talks to:**
-  - Buckler's Boot Camp (`streetfighter.com`), to read your profile and matches.
+  - Buckler's Boot Camp (`streetfighter.com`), to read your profile and matches, and
+    your friend list when you open the Friends screen (at most every 5 minutes
+    unless you click Refresh).
   - GitHub, once per launch, for the update check, and to download an update when
     you click **Update now**. Those requests carry no personal data.
 - **To remove everything:** delete the program folder and `%LOCALAPPDATA%\sf6_tracker`.
@@ -130,6 +143,7 @@ You can turn the check off in **Settings → Updates**.
 |---|---|
 | The login window keeps showing a Cloudflare check | Complete it in that window. If it loops, close the window and try again from the login button. |
 | Logged in but nothing syncs | After the Capcom login, make sure you picked your platform on Buckler's "select platform" page. |
+| Friends says "Log in to Buckler" or "Couldn't reach Buckler" | The friend list comes live from Buckler. Log in with the button, or click Refresh once you're back online. |
 | "Fail fetch" in the status bar | Buckler may be down or under maintenance. The app retries automatically, backing off up to 5 minutes. |
 | "Couldn't check for updates" in Settings | You're offline, or GitHub is rate-limiting. The app works normally; download releases from the Releases page instead. |
 | v0.2.0 crashes at launch with "Failed to resolve Python.Runtime.Loader.Initialize" | Windows blocked the downloaded files. Use v0.2.1 or later, which fixes this. For v0.2.0, right-click the zip → Properties → **Unblock** before extracting. |
