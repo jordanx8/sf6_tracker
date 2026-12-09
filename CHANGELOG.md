@@ -3,6 +3,15 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
+## [0.6.0] - 2026-12-09
+
+### Added
+- **Friends** screen (new icon in the left rail): your mutual Buckler friends at a glance.
+  - Who's online, with Buckler's status (for example Menu), and which Battle Hub server or custom room they're in, including whether the room needs a passcode.
+  - When each friend last played, their main character with MR (or LP), and your all-time record against them. Hover the record to see it by mode (Ranked, Casual, Battle Hub, Custom Room).
+  - Online friends are listed first, then everyone by most recent play.
+- The friend list is fetched when you open the screen and reused for 5 minutes; **Refresh** gets it again right away, and the header shows how long ago it was checked. It's never fetched in the background, and nothing about your friends is saved.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
