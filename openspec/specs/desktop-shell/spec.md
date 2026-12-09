@@ -26,7 +26,7 @@ Only one instance of the app SHALL run at a time. Launching it again SHALL bring
 - **THEN** no second instance starts and the existing window is focused
 
 ### Requirement: Navigation shell
-The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, and Calendar. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Versus theme in the variant the user chose, and SHALL show the app icon at the top of the rail.
+The app SHALL present a left navigation rail with entries for Session, Matchups, Rank journey, Calendar, and Friends. Each screen SHALL show its filters as a compact row of chips under the screen title instead of a side panel. The app SHALL use the Versus theme in the variant the user chose, and SHALL show the app icon at the top of the rail.
 
 #### Scenario: Switch screens
 - **WHEN** the user clicks the Matchups icon
@@ -39,6 +39,10 @@ The app SHALL present a left navigation rail with entries for Session, Matchups,
 #### Scenario: App icon in the rail
 - **WHEN** any screen is open
 - **THEN** the app icon is shown at the top of the rail, above the Session entry
+
+#### Scenario: Open Friends from the rail
+- **WHEN** the user clicks the Friends icon
+- **THEN** the Friends screen is shown, and the Session screen's live data continues updating in the background
 
 ### Requirement: Status bar
 The app SHALL show a status line with the latest sync activity and its time (for example, "Finish fetch" with a timestamp), and SHALL show errors there.
