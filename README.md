@@ -18,9 +18,11 @@ that can import your LPP6 history.
 
 ### Session: tonight at a glance
 - Your current **LP or MR** and how much you've gained or lost this session, with a trend line, plus your **peak MR this phase** for the character you're playing.
+- Your **record this session** (wins-losses, matches and win rate), right in the headline.
 - **Sets** played this session, your **momentum** ("On a roll: 3 wins in a row", "Tilting") and the current matchup's win rate.
 - A **scouting card** for the opponent you just played: their character, LP/MR, your overall record against them, and their mains this phase with peak MR.
 - Further down: your last-100 and phase win rates, Master Rating ranking (country, character, overall), battle-stat averages, and Drive and SA gauge usage.
+- The **battle history** shows each match's running set score against that opponent (0-1, 1-1, 2-1) and, for ranked matches, the LP or MR it gained or lost. Hover a match for its round score.
 - An **Opponent names** switch hides names, which is handy when streaming.
 
 The Session screen is shown at the top of this page.

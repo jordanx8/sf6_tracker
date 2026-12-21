@@ -4,8 +4,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import type { BattleLogResponse, Character, MonitorData, SeasonList } from '../api/types'
-import { Headline, MomentumCard, ScoutingCard, SetStrip } from '../screens/Session'
+import type { BattleLogResponse, Character, MonitorData, RecentBattle, SeasonList } from '../api/types'
+import { Headline, HistoryRow, MomentumCard, ScoutingCard, SetStrip } from '../screens/Session'
 import { ChartTooltip, JourneyChart } from '../screens/Journey'
 import { CharacterCell } from './analyticsTabs'
 import { momentum } from '../lib/momentum'
@@ -154,6 +154,47 @@ describe('ViewModeSelect and OpponentName', () => {
 
 // ------------------------------------------------------------ 3.1 / 3.2 / 3.3 / 3.4 session
 
+const historyBattle = (i: number, over: Partial<RecentBattle>): RecentBattle => ({
+  replay_id: `R${i}`, uploaded_at: 1796000000 + i * 120, battle_type: 1, result: 1,
+  my_character_id: 22, my_input_type: 0, my_lp: 0, my_mr: 0,
+  opponent_name: 'DaneBR', opponent_short_id: 9, opponent_character_id: 7, opponent_input_type: 0,
+  opponent_lp: 0, opponent_mr: 0, my_round_wins: 2, opponent_round_wins: 1,
+  my_random_pick: false, opponent_random_pick: false,
+  set_wins: 0, set_losses: 0, lp_change: null, mr_change: null,
+  ...over,
+} as RecentBattle)
+
+describe('Session battle history', () => {
+  const row = (b: RecentBattle, kind: 'lp' | 'mr' = 'mr') => <HistoryRow b={b} kind={kind} chars={CHARS} showName />
+
+  it('shows the running set score, not the round score', () => {
+    const set = [
+      historyBattle(2, { result: 1, set_wins: 2, set_losses: 1 }),
+      historyBattle(1, { result: 1, set_wins: 1, set_losses: 1 }),
+      historyBattle(0, { result: 2, set_wins: 0, set_losses: 1, my_round_wins: 0, opponent_round_wins: 2 }),
+    ]
+    wrap(<>{set.map((b) => <div key={b.replay_id}>{row(b)}</div>)}</>)
+    expect(screen.getAllByTestId('set-score').map((e) => e.textContent)).toEqual(['2-1', '1-1', '0-1'])
+  })
+
+  it('shows the change for the LP/MR toggle, and nothing when it is unknown', () => {
+    const b = historyBattle(0, { mr_change: 12, lp_change: 87 })
+    const { rerender } = wrap(row(b, 'mr'))
+    expect(screen.getByTestId('point-change')).toHaveTextContent('+12')
+    rerender(<ThemeProvider theme={theme}>{row(b, 'lp')}</ThemeProvider>)
+    expect(screen.getByTestId('point-change')).toHaveTextContent('+87')
+    rerender(<ThemeProvider theme={theme}>{row(historyBattle(1, { mr_change: -14 }), 'mr')}</ThemeProvider>)
+    expect(screen.getByTestId('point-change')).toHaveTextContent('-14')
+    rerender(<ThemeProvider theme={theme}>{row(historyBattle(2, {}), 'mr')}</ThemeProvider>)
+    expect(screen.getByTestId('point-change')).toBeEmptyDOMElement()
+  })
+
+  it('keeps the round score in the hover text', () => {
+    wrap(row(historyBattle(0, { my_round_wins: 2, opponent_round_wins: 1 })))
+    expect(screen.getByTestId('history-row').getAttribute('title')).toMatch(/ · rounds 2-1$/)
+  })
+})
+
 describe('Session pieces', () => {
   it('headline shows value, change and the session trend', () => {
     wrap(<Headline value={1619} delta={19} kind="mr" trend={[1600, 1610, 1602, 1619]} character="AKUMA" />)
@@ -180,6 +221,21 @@ describe('Session pieces', () => {
   it('headline without a known peak shows no peak line', () => {
     wrap(<Headline value={1600} delta={0} kind="mr" trend={[]} character="AKUMA" peak={null} />)
     expect(screen.queryByTestId('headline-peak')).toBeNull()
+  })
+
+  it('headline shows the session record large, with matches and win rate', () => {
+    wrap(<Headline value={1619} delta={19} kind="mr" trend={[]} character="AKUMA"
+      session={{ matches: 18, wins: 10, losses: 8, draws: 0, win_rate: 55.56 }} />)
+    const s = screen.getByTestId('headline-session')
+    expect(s).toHaveTextContent('This session')
+    expect(s).toHaveTextContent('10-8')
+    expect(s).toHaveTextContent('18 matches · 55.56%')
+  })
+
+  it('headline session record with no matches yet', () => {
+    wrap(<Headline value={1600} delta={0} kind="mr" trend={[]} character="AKUMA"
+      session={{ matches: 0, wins: 0, losses: 0, draws: 0, win_rate: null }} />)
+    expect(screen.getByTestId('headline-session')).toHaveTextContent('0-0No matches yet')
   })
 
   it('headline with no session matches shows 0 and no trend', () => {

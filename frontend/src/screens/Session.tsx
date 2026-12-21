@@ -20,7 +20,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 import { api } from '../api/client'
-import type { BattleLogResponse, CharacterUsage, MonitorData, PhasePeak } from '../api/types'
+import type { BattleLogResponse, CharacterUsage, MonitorData, PhasePeak, RecentBattle, RecordStats } from '../api/types'
 import { Card, Delta, Empty, FromMatches, GaugeCard, Num, OpponentName, RecordLine, ResultBadge, SectionTitle, SetMarker } from '../components/common'
 import { BattleTypeSelect } from '../components/filterControls'
 import { FilterChip } from '../components/FilterChips'
@@ -40,13 +40,15 @@ export function sessionTrend(series: number[], current: number | null): number[]
   return out
 }
 
-export function Headline({ value, delta, kind, trend, character, peak }: {
+export function Headline({ value, delta, kind, trend, character, peak, session }: {
   value: number | null
   delta: number | null
   kind: 'lp' | 'mr'
   trend: number[]
   character: string
   peak?: PhasePeak | null
+  /** The session's record for the selected battle type (live-monitor "Session headline with trend"). */
+  session?: RecordStats
 }) {
   const tokens = useTokens()
   const chart = useChart()
@@ -82,8 +84,48 @@ export function Headline({ value, delta, kind, trend, character, peak }: {
             <Typography sx={{ fontSize: 12, color: tokens.text.muted, pt: 4 }}>The trend appears after your first match this session.</Typography>
           )}
         </Box>
+        {session && (
+          <Box sx={{ minWidth: 130, textAlign: 'right' }} data-testid="headline-session">
+            <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>This session</Typography>
+            <Box sx={{ mt: 0.5 }}>
+              <Num size={30} color={tokens.win}>{session.wins}</Num>
+              <Num size={30} color={tokens.text.muted}>-</Num>
+              <Num size={30} color={tokens.loss}>{session.losses}</Num>
+            </Box>
+            <Typography sx={{ fontSize: 13, color: tokens.text.secondary }}>
+              {session.matches === 0 ? 'No matches yet' : <>{session.matches} {session.matches === 1 ? 'match' : 'matches'} &middot; {pct(session.win_rate)}</>}
+            </Typography>
+          </Box>
+        )}
       </Stack>
     </Card>
+  )
+}
+
+// ---------------------------------------------------------------- battle history
+
+/**
+ * One battle history entry: result, the running set score against that opponent, the LP/MR change of a
+ * Rank match (per the toggle), the opponent and the time. The round score is in the hover text.
+ */
+export function HistoryRow({ b, kind, chars, showName }: { b: RecentBattle; kind: 'lp' | 'mr'; chars: CharacterMap; showName: boolean }) {
+  const tokens = useTokens()
+  const change = kind === 'mr' ? b.mr_change : b.lp_change
+  return (
+    <Stack direction="row" spacing={1} data-testid="history-row"
+      sx={{ py: 0.6, alignItems: 'center', borderBottom: `1px solid ${tokens.border}` }}
+      title={`${dateTime(b.uploaded_at)} · rounds ${b.my_round_wins}-${b.opponent_round_wins}`}>
+      <ResultBadge result={b.result} />
+      <Box data-testid="set-score"><Num>{b.set_wins}-{b.set_losses}</Num></Box>
+      <Typography sx={{ flex: 1, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <OpponentName name={b.opponent_name} hidden={!showName} />
+      </Typography>
+      <Box data-testid="point-change" sx={{ minWidth: 30, textAlign: 'right', fontSize: 12, '& > span': { ml: 0 } }}>
+        <Delta value={change} />
+      </Box>
+      <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>{charName(chars, b.opponent_character_id)}</Typography>
+      <Typography sx={{ fontSize: 11, color: tokens.text.muted, minWidth: 40, textAlign: 'right', whiteSpace: 'nowrap' }}>{clock(b.uploaded_at)}</Typography>
+    </Stack>
   )
 }
 
@@ -293,7 +335,7 @@ function UsageTable({ rows, chars }: { rows: CharacterUsage[]; chars: CharacterM
   )
 }
 
-function Details({ data, chars, showName }: { data: MonitorData; chars: CharacterMap; showName: boolean }) {
+function Details({ data, chars, showName, kind }: { data: MonitorData; chars: CharacterMap; showName: boolean; kind: 'lp' | 'mr' }) {
   const tokens = useTokens()
   const myChar = charName(chars, data.me.character_id)
   const phaseChip = data.phase !== null ? `Phase ${data.phase}` : null
@@ -357,15 +399,7 @@ function Details({ data, chars, showName }: { data: MonitorData; chars: Characte
         >
           {data.recent.length === 0 && <Empty>No matches.</Empty>}
           {data.recent.slice(0, 15).map((b) => (
-            <Stack key={b.replay_id} direction="row" spacing={1.25} sx={{ py: 0.6, alignItems: 'center', borderBottom: `1px solid ${tokens.border}` }} title={dateTime(b.uploaded_at)}>
-              <ResultBadge result={b.result} />
-              <Num>{b.my_round_wins}-{b.opponent_round_wins}</Num>
-              <Typography sx={{ flex: 1, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                <OpponentName name={b.opponent_name} hidden={!showName} />
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>{charName(chars, b.opponent_character_id)}</Typography>
-              <Typography sx={{ fontSize: 11, color: tokens.text.muted, minWidth: 40, textAlign: 'right', whiteSpace: 'nowrap' }}>{clock(b.uploaded_at)}</Typography>
-            </Stack>
+            <HistoryRow key={b.replay_id} b={b} kind={kind} chars={chars} showName={showName} />
           ))}
         </Card>
       </Box>
@@ -451,7 +485,7 @@ export default function Session() {
       chips={chips}
     >
       <Stack spacing={1.25}>
-        <Headline value={current} delta={delta} kind={kind} trend={trend} character={myCharName} peak={data.me.phase_peak} />
+        <Headline value={current} delta={delta} kind={kind} trend={trend} character={myCharName} peak={data.me.phase_peak} session={data.session} />
         <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
           <SetStrip log={sets.data} />
           <MomentumCard m={momentum(sessionResults)} />
@@ -463,11 +497,8 @@ export default function Session() {
         </Box>
         <ScoutingCard data={data} chars={chars} showName={ms.show_opponent_name}
           onOpen={data.opponent ? () => navigate(`/matchups?opponent=${data.opponent!.short_id}`) : undefined} />
-        <Typography sx={{ fontSize: 12, color: tokens.text.muted }}>
-          This session: <Num>{data.session.matches}</Num> matches &middot; <Num>{data.session.wins}-{data.session.losses}</Num> &middot; {pct(data.session.win_rate)}
-        </Typography>
       </Stack>
-      <Details data={data} chars={chars} showName={ms.show_opponent_name} />
+      <Details data={data} chars={chars} showName={ms.show_opponent_name} kind={kind} />
     </ScreenLayout>
   )
 }

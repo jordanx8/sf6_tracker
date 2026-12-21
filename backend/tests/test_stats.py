@@ -263,6 +263,76 @@ def test_monitor_prefers_fresh_profile_points(conn):
     assert (m["me"]["mr"], m["me"]["lp"]) == (1600, 373157)
 
 
+def recent_by_id(m):
+    return {b["replay_id"]: b for b in m["recent"]}
+
+
+def test_monitor_running_set_score(conn):
+    p = phase_range(conn, 14)[0] + 10_000
+    insert_battles(conn, [
+        match(0, ts=p, result=W, opp=5),
+        match(1, ts=p + 100, result=L, opp=9),   # DaneBR: lose, win, draw, win
+        match(2, ts=p + 200, result=W, opp=9),
+        match(3, ts=p + 300, result=D, opp=9),
+        match(4, ts=p + 400, result=W, opp=9),
+        match(5, ts=p + 500, result=L, opp=5),   # a new set against an earlier opponent
+    ])
+    r = recent_by_id(mon.monitor(conn, session_start=p, now=p + 600))
+    assert [(r[f"M{i:05d}"]["set_wins"], r[f"M{i:05d}"]["set_losses"]) for i in range(6)] == [
+        (1, 0), (0, 1), (1, 1), (1, 1), (2, 1), (0, 1)]
+
+
+def test_monitor_set_cut_off_by_the_recent_list_counts_from_its_start(conn):
+    p = phase_range(conn, 14)[0] + 10_000
+    opps = [100 + i for i in range(mon.RECENT_LIMIT + 4)]
+    opps[2:6] = [7, 7, 7, 7]  # a four-match set, all won, straddling the 30-row cut
+    insert_battles(conn, [match(i, ts=p + i * 100, result=W, opp=o) for i, o in enumerate(opps)])
+    r = recent_by_id(mon.monitor(conn, session_start=p, now=p + 10**5))
+    assert "M00003" not in r and (r["M00004"]["set_wins"], r["M00005"]["set_wins"]) == (3, 4)
+
+
+def test_monitor_point_change_per_ranked_match(conn):
+    p = phase_range(conn, 14)[0] + 10_000
+    insert_battles(conn, [
+        match(0, ts=p, result=W, my_char=27, mr=1500, lp=18900),
+        match(1, ts=p + 100, result=L, my_char=27, mr=1512, lp=18987),
+        match(2, ts=p + 150, result=W, my_char=2, mr=1700, lp=25000),   # another character in between
+        match(3, ts=p + 200, result=W, my_char=27, mr=1498, lp=18950),
+        match(4, ts=p + 250, result=W, my_char=27, battle_type=2, mr=9999, lp=99999),  # Casual: not used
+    ])
+    m = mon.monitor(conn, session_start=p, now=p + 300, battle_type=None)
+    r = recent_by_id(m)
+    assert (r["M00000"]["mr_change"], r["M00000"]["lp_change"]) == (12, 87)
+    assert (r["M00001"]["mr_change"], r["M00001"]["lp_change"]) == (-14, -37)
+    # Latest Rank match of each character: unknown until a profile fetched after it.
+    assert (r["M00003"]["mr_change"], r["M00002"]["mr_change"]) == (None, None)
+    assert (r["M00004"]["mr_change"], r["M00004"]["lp_change"]) == (None, None)  # not a Rank match
+
+
+def test_monitor_latest_point_change_from_a_fresh_profile(conn):
+    p = phase_range(conn, 14)[0] + 10_000
+    insert_battles(conn, [match(0, ts=p, result=W, my_char=27, mr=1498, lp=18950)])
+    me = conn.execute("SELECT player1_short_id FROM battle").fetchone()[0]
+    summary = {"character_league": [{"character_id": 27, "league_point": 19030, "master_rating": 1515}]}
+    save_profile(conn, me, summary, now=p - 50)  # fetched before the match: ignored
+    assert recent_by_id(mon.monitor(conn, session_start=p, now=p + 100))["M00000"]["mr_change"] is None
+    save_profile(conn, me, summary, now=p + 60)
+    b = recent_by_id(mon.monitor(conn, session_start=p, now=p + 100))["M00000"]
+    assert (b["mr_change"], b["lp_change"]) == (17, 80)
+
+
+def test_monitor_point_change_blank_across_phases_and_for_placeholders(conn):
+    end13 = phase_range(conn, 13)[1]
+    insert_battles(conn, [
+        match(0, ts=end13 - 500, result=W, mr=1600, lp=20000),   # last Phase 13 match
+        match(1, ts=end13 + 500, result=W, mr=1500, lp=-1),       # Phase 14, placement LP
+        match(2, ts=end13 + 900, result=L, mr=1516, lp=600),
+    ])
+    r = recent_by_id(mon.monitor(conn, session_start=end13, now=end13 + 1000))
+    assert (r["M00000"]["mr_change"], r["M00000"]["lp_change"]) == (None, None)  # next one is another phase
+    assert (r["M00001"]["mr_change"], r["M00001"]["lp_change"]) == (16, None)   # placement LP: no LP change
+
+
 def test_monitor_opponent_record_and_matchup(conn):
     p = phase_range(conn, 14)[0] + 10_000
     insert_battles(conn, [

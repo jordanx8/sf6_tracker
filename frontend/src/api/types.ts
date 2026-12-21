@@ -37,6 +37,16 @@ export interface TimeFormat {
   hour12: boolean | null
 }
 
+/** A Session battle history entry (live-monitor "Recent battle history and streaks", "Point change per ranked match"). */
+export interface RecentBattle extends Battle {
+  /** The user's set record against this opponent up to and including this match. */
+  set_wins: number
+  set_losses: number
+  /** LP/MR this Rank match gained or lost; null when unknown, across a phase, a placeholder, or not ranked. */
+  lp_change: number | null
+  mr_change: number | null
+}
+
 export interface Battle {
   replay_id: string
   uploaded_at: number
@@ -174,7 +184,7 @@ export interface MonitorData {
   last_100: RecordStats & { character_id: number | null }
   matchup: (RecordStats & { my_character_id: number; opponent_character_id: number; phase: number | null }) | null
   vs_all: RecordStats & { my_character_id: number | null; phase: number | null }
-  recent: Battle[]
+  recent: RecentBattle[]
   opponent: {
     short_id: number
     name: string
