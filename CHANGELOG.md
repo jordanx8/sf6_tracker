@@ -3,6 +3,22 @@
 All notable changes to SF6 Tracker. Versions follow [semantic versioning](https://semver.org/).
 Download releases from the [Releases page](https://github.com/jordanx8/sf6_tracker/releases).
 
+## [0.7.0] - 2026-12-21
+
+### Added
+- **Session battle history**: each match shows the running score of the set against that opponent (0-1, 1-1, 2-1) instead of the round score. A set is back-to-back matches against the same opponent, counted from its first match even when that one is further back than the list shows.
+- **Session battle history**: ranked matches show the LP or MR they gained or lost (for example +16 or -12), following the LP/MR switch. The newest match fills in once the app has fetched your profile after it.
+- **Rank Journey**: your longest win and lose streaks in the range, next to Best, Low and Average (for example 13 W · 9 L).
+- **Rank Journey**: the "By opponent character" table sorts by any column. Click a header to sort, and click again to reverse.
+
+### Changed
+- **Session**: your record this session (wins-losses, matches and win rate) is now shown large in the headline, instead of a small line under the last opponent.
+- **Session**: hover a battle history match to see its round score, next to its date and time.
+- **Rank Journey** always shows one character's ranked matches, since that's where LP and MR change. The Mode filter is gone, the character filter is labeled **Character** and has no All Characters option, and it starts on the character of your latest ranked match.
+
+### Fixed
+- **Rank Journey**: league band labels (like "Master" or "2200 MR") no longer pile on top of each other or the streak labels in the chart's top-left corner. A band too thin to fit its label now shows none.
+
 ## [0.6.1] - 2026-12-09
 
 ### Added
@@ -19,6 +35,7 @@ Download releases from the [Releases page](https://github.com/jordanx8/sf6_track
 ### Fixed
 - The battle log's losses column read "Loses".
 
+## [0.6.0] - 2026-12-09
 
 ### Added
 - **Friends** screen (new icon in the left rail): your mutual Buckler friends at a glance.
